@@ -2,4 +2,4 @@
 
 Everything runs locally. No network access anywhere in this package.
 """
-__version__ = "0.1.0"
+__version__ = "0.3"
