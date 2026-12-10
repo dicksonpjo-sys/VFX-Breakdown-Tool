@@ -1,161 +1,187 @@
 # What professional VFX breakdowns do, and what this tool could learn from them
 
-Research note, December 2026. Written for the owner in plain language.
+Research note, 10 December 2026. Written for the owner in plain language.
 
-**How this was researched.** This chat's network only allowed the search engine, not the
-article pages themselves, so every claim below comes from the search engine's quoted extracts
-of the named page, not from reading the whole page. The quotes are the engine's, the source
-URL follows each group of claims. Treat exact numbers as rules of thumb from blogs and
-interviews, not studio standards.
+**How this was researched.** After the network was opened, every page named below was
+downloaded and read in full. Quotes are copied from those pages. Three sites refused automated
+reading (ActionVFX, befores & afters, ScreenSkills) and are left out. Nothing from Reddit
+r/vfx or fxguide turned up in searches, so they are not cited. Where a number is given it is a
+rule of thumb from an interview or a blog, not an industry standard.
 
 ## 1. Visual techniques professionals use
 
-**Wipes (A over B).** The default device everywhere. A moving line separates the plate from
-the finished shot on the same frame. Image Engine's editors call "simple A over B wipes"
-common, alongside "re-times and freeze-frames" to move between layers. ActionVFX says
-"linear wipes are ideal for showcasing before and afters". *Possible today: yes, this is what
-the tool does.*
-Sources: https://vfxvoice.com/image-engine-and-the-art-of-the-vfx-breakdown/ ,
-https://www.actionvfx.com/blog/how-to-create-an-eye-catching-vfx-breakdown-or-showreel-that-will-set-you-apart
-
-**Freeze frame, then break down.** For "a very dynamic shot with a lot of movement or
-animation happening... you usually want to freeze on a frame and then do your breakdown on a
-frozen image." For a locked-off wide, "let the shot play out in real-time and have the wipes
-happen simultaneously." So the choice between a still and a playing wipe depends on how much
-the plate moves. *Possible: yes. The tool could measure motion in the plate and pick.*
-Source: https://vfxvoice.com/image-engine-and-the-art-of-the-vfx-breakdown/
-
-**Finished shot first, then take it apart.** Several guides say to "show the finished shot
-first, since a breakdown that starts on a greenscreen plate asks the reviewer to imagine the
-payoff", or to "start with a brief glimpse of the finished shot, then deconstruct it layer by
-layer." *Possible: yes, the comp already exists; play a short bit of it before the plate.*
-Sources: https://www.actionvfx.com/blog/how-to-avoid-common-vfx-reel-mistakes ,
-https://filmustage.com/blog/how-to-create-a-stunning-vfx-breakdown/
-
-**Side by side at the end.** "Side-by-side comparisons at the end reinforce how far the shot
-has come." A hosting guide warns that "small grids, mismatched timing, weak contrast, and
-inconsistent crops" make a before/after impossible to judge, so the two halves must be
-frame-synced and the same size. *Possible: yes, plate and comp share resolution and frame
-rate by rule.* Sources: ActionVFX guide above; https://uncompressed.io/guides/vfx-breakdown-reel-hosting
-
-**Layer stacks, wireframe and grey passes, 3D orbits.** Studio reels show "bare grey geometry,
-textures and lighting" stages and "pull the layers apart in 3D space with the camera orbiting".
-ActionVFX recommends "3D layer breakouts and camera orbits for depth". An academic study
-describes breakdowns that "freeze the shot in order to turn it into a kind of three-dimensional
-digital space." Wireframe and clay passes need the CG scene, which this tool does not have.
-A fake 3D "stack" is possible though: freeze the frame, slide each flat asset apart on a
-slight perspective tilt, then collapse them back into the comp. *Wireframe/clay: not possible
-from flat assets. Card stack from flat layers: possible.*
-Sources: https://hollywoodcgfx.com/vfx-breakdowns/ , ActionVFX guide above,
-https://doi.org/10.1177/17468477231155541
-
-**Only show a layer if it explains a change.** "Show each pass only if it explains a decision.
-A depth pass earns its place when the next view shows how it controls atmospheric falloff."
-"Use split screens, wipes, masks, outlines, arrows, and controlled zooms only when they direct
-attention." *Possible: skip or merge assets that change few pixels of the comp.*
+**The two signature moves: the wipe and the stack.** "Two moves give a breakdown its signature
+look... The wipe. A line slides across the frame with the plate on one side and the finished
+shot on the other. It is the fastest way to show what changed without cutting away, which is
+why almost every reel leans on it. The stack. Elements pile onto the shot one at a time while
+the frame keeps playing. Often the layers get pulled apart in 3D space with the camera orbiting
+around them." "Those two do most of the work. The rest is pacing and music." *Wipe: the tool
+does it. Stack over a playing shot: the tool's template E is close. 3D orbit: needs a 3D scene,
+not possible from flat assets, but a flat card stack is (see idea 6).*
 Source: https://hollywoodcgfx.com/vfx-breakdowns/
 
-**Labels.** Many sources want text: "label every shot with your role", use "black bars naming
-the software and the work", and keep labels "concise so the sequence works during silent
-autoplay". This tool deliberately draws no text. That is a defensible choice for a client
-breakdown, but note the industry leans the other way.
-Sources: https://www.artivoxa.com/professional-vfx-breakdown-video-linkedin/ ,
-https://beforesandafters.com/2019/09/04/real-tips-for-your-reel/ ,
-https://www.vanarts.com/news-article/vfx-showreel-tips-what-studios-look-for-when-hiring-artist/
+**A over B wipes, re-times and freeze frames.** At Image Engine, "Simple A over B wipes are
+common, as are re-times and freeze-frames to swap between layers", using transitions that
+"don't distract from the goal of the breakdown or aren't totally out of keeping with the source
+material." The Logan breakdown "included run-throughs of the shot (forward and in reverse), and
+a quick side-by-side comparison of the before and after." *All possible: the tool already has
+replay (B) and rewind (C); side-by-side is idea 4.*
+Source: https://vfxvoice.com/image-engine-and-the-art-of-the-vfx-breakdown/
 
-**Matte and tracking passes.** Showing the alpha matte and tracking markers is common in
-breakdowns, and the tool's template F (matte flash) already does the matte part.
-Tracking markers need the original 3D track and are not possible from flat assets.
+**Freeze for busy shots, play for calm ones.** "For a very dynamic shot with a lot of movement
+or animation happening, you usually want to freeze on a frame and then do your breakdown on a
+frozen image. In contrast, if the shot is a locked off camera and a large wide of a big
+environment, it might work better to just let the shot play out in real-time and have the wipes
+happen simultaneously." *Possible: measure plate motion and choose (idea 3).* Same source.
+
+**Finished shot first, finish on it again.** "Open on the finished shot. Let the final play
+once at full frame so the viewer sees the result before the pieces. A breakdown that starts on
+a greenscreen plate asks the reviewer to imagine the payoff." "End the shot on the final again.
+Returning to the full-frame result closes the loop." Filmustage's typical rhythm agrees:
+"Opening Impact: A 2-3 second reveal of the final shot starts things off." *Possible: idea 1.*
+Sources: https://uncompressed.io/guides/vfx-breakdown-reel-hosting ,
+https://filmustage.com/blog/the-art-of-vfx-breakdown-understanding-the-basics/
+
+**One comparison device per shot, and hold still while comparing.** "A wipe for before and
+after on the same frame, a side-by-side when the viewer needs both at once, a grid only when
+four layers truly matter. Hold still frames long enough to compare; a moving wipe over moving
+footage hides the detail it is meant to show." Source: uncompressed.io guide above.
+
+**Only show a layer if it explains a change.** "A pass should appear because it explains an
+image-making decision, not merely because it exists." "Each stage should explain a visible
+change in the next." "Use split screens, wipes, masks, outlines, arrows, and controlled zooms
+only when they direct attention." *Possible: drop assets that barely change the comp (idea 7).*
+Source: https://www.artivoxa.com/professional-vfx-breakdown-video-linkedin/
+
+**Picture-in-picture and context cuts for variety.** Image Engine editor Ted Proctor:
+"Picture-in-picture breakdowns and cutting to surrounding finals in context are just some of the
+ways that we try to keep the breakdowns more interesting." *Picture-in-picture of the plate
+in a corner while the comp plays is possible from plate and comp alone.* Source: VFX Voice above.
+
+**Slow-motion and zoom on key moments.** "It's possible to slow down particularly impressive
+effects sequences to 50% speed" and "subtle zooms and pans guide the viewer's eye".
+*Possible: a slow replay of the comp, or a push-in during a wipe (zoom during wipes is already
+on the Phase 2 list).* Source: Filmustage above.
+
+**Wireframe, grey and depth passes.** Studio reels show "bare grey geometry, then its textures
+and lighting". Such renders "may never have been produced during the actual work. Those get
+made specially, after the fact." *Not possible from flat assets: there is no 3D scene.*
+Source: hollywoodcgfx above.
+
+**Labels.** "Name each layer on screen. A short label per stage, such as Plate, Roto, CG,
+Lighting, Comp, in the same corner every time." "Burn in essential stage labels and ensure the
+visual progression works without narration." Jorge Razon (20-year VFX supervisor): "Include
+breakdown descriptions where applicable." The tool deliberately draws no text; the industry
+leans the other way, so a switch is worth having (idea 11).
+Sources: uncompressed.io, artivoxa and https://www.cgspectrum.com/blog/vfx-jobs-demo-reel-interview-tips
 
 ## 2. Pacing conventions
 
-- Stage length: "two to four seconds per stage is enough. A breakdown that lingers is a
-  breakdown that will be scrubbed past." Another blog says "1.5-2 seconds of screen time for
-  each technical layer" and "two to three seconds... per layer transition".
-  Sources: https://www.actionvfx.com/blog/how-to-create-an-eye-catching-vfx-breakdown-or-showreel-that-will-set-you-apart ,
-  https://filmustage.com/blog/the-art-of-vfx-breakdown-understanding-the-basics/
-- Number of wipes: CG Spectrum says "3-4 quick wipes is all you need" per shot.
+- "Breakdowns are good, don't drag it out. 3-4 quick wipes is all you need." Students: reel
+  under 1 minute; 1 to 2 years' experience: under 2 minutes.
   Source: https://www.cgspectrum.com/blog/vfx-jobs-demo-reel-interview-tips
-- Whole reel: "anything past two minutes stops getting watched"; students under one minute.
-  Sources: https://hollywoodcgfx.com/vfx-breakdowns/ , https://beforesandafters.com/2019/09/04/real-tips-for-your-reel/
-- Music: "pick a track that supports the VFX rather than competing with it, and cut the shots
-  to fit the music"; "don't rush through shots so fast the viewer can't follow".
-  Source: https://www.actionvfx.com/blog/how-to-make-a-great-vfx-sizzle-reel
-- Shortening later layers: an After Effects wipe rig uses a "decay" value so "setting a decay
-  percentage then speeds up the later layers", so the first wipes are slow and later ones quick.
+- "Two to three seconds is enough per layer transition"; in the rhythm section, "Each technical
+  layer gets 1.5-2 seconds of screen time", final showcase "3-4 seconds at the end", and
+  "Audio beats sync with our transitions."
+  Source: https://filmustage.com/blog/the-art-of-vfx-breakdown-understanding-the-basics/
+- "Hold each shot long enough for viewers to read the label and inspect the change. Fast editing
+  can create energy, but cuts that hide the evidence undermine the purpose."
+  Source: https://www.artivoxa.com/professional-vfx-breakdown-video-linkedin/
+- Music "can often define the beats and rhythm of the reel" (Image Engine). "A breakdown cut to
+  the wrong track is unwatchable no matter how good the work is" (hollywoodcgfx). Razon:
+  "Keep the music fairly conservative, nobody listens to it anyway."
+- Shortening later wipes: an After Effects rig drives each layer's wipe from a shared "delay"
+  and "trans_time" slider offset by layer index, so one knob sets the whole cascade.
   Source: https://creativecow.net/forums/thread/linear-wipe-through-multiple-layers/
 
 ## 3. Boring versus exciting
 
-- Image Engine's editor: "wipes can become too repetitive and the breakdowns become boring
-  regardless of the complexity of the layers that are being transitioned to." Their fix is
-  variety in transitions, chosen so they "don't distract from the breakdown's purpose".
-  Source: https://vfxvoice.com/image-engine-and-the-art-of-the-vfx-breakdown/
-- "Pick one comparison device per shot": a wipe for before/after on the same frame, a
-  side-by-side when the viewer needs both at once, a grid only when four layers truly matter.
-  Source: https://www.actionvfx.com/blog/how-to-avoid-common-vfx-reel-mistakes
-- "Not every strong final shot can support a strong breakdown." Same source.
-- Audience matters: for future clients the breakdown "might show the whole process", for
-  general audiences "showcasing spectacle may matter more". Source: VFX Voice above.
-- Repeated footage "gives the impression that you don't have enough to fill a reel".
-  Source: https://www.adobe.com/fi/learn/premiere-pro/web/demo-reel-tips
+- "Sometimes wipes can become too repetitive and the breakdowns become boring regardless of the
+  complexity of the layers that are being transitioned to. We try to use some variation whenever
+  possible." (Ted Proctor, Image Engine) Source: VFX Voice above.
+- "First and foremost, a breakdown's most important purpose is to show the extent of the work
+  that was done on a shot." (Jeremy Szostak) Same source.
+- Audience: for future clients "you might show the whole process"; for a bigger audience
+  "most of the time befores and afters are enough." (Joao Sita) Same source.
+- "Long interface tours and repeated beauty renders add duration without adding understanding."
+  Source: artivoxa above.
+- Compression kills the comparison: split frames "share one bitrate", grain "is easily smoothed
+  away", and "burned-in labels, wireframe lines and matte edges are high-contrast detail, which is
+  where ringing shows." Source: uncompressed.io above. *Good news: the tool copies the comp
+  section without re-encoding.*
+- The academic view: breakdowns "operate in a register of speed, fluidity, and efficacy".
+  Source: https://eprints.whiterose.ac.uk/id/eprint/190971/
 
 ## 4. Existing tools and what they have that this tool lacks
 
-- **TT_Breakdown (Nuke, 2026):** wipe, transform (scale, rotation, XY move) and dissolve
-  transitions that "can be combined", a wipe line that can be turned off, up to 50 inputs.
-  https://www.nukepedia.com/tools/gizmos/other/tt_breakdown/
-- **Breakdown_Maker (Nuke, Max van Leeuwen):** "play before breakdown", "rewind to begin" with a
-  speed control, a "Hold" switch to play or pause during the breakdown, a loop mode, up to 40
-  inputs. https://www.nukepedia.com/tools/gizmos/other/breakdown_maker/ ,
-  https://maxvanleeuwen.com/project/nuke-tool-breakdown-maker/
-- **CY Breakdown (Nuke):** up to 10 inputs, a dividing line with adjustable colour and
-  thickness. https://www.nukepedia.com/tools/gizmos/other/cy-breakdown/
-- **Breakdown_Tool (Nuke, 2013):** output modes including "a card stack and an animated layer
-  sequence". https://www.nukepedia.com/tools/gizmos/other/breakdown_tool/
-- **Prolost Breakdown Wipe (After Effects):** linear wipe with "a configurable line", controls
-  for line width, colour, duration and direction. https://proloststore.com/faq/breakdownwipe
-- **Resolve:** before/after wipes are built by hand with a rectangle mask in Fusion.
-  https://siit.co/guestposts/how-to-create-a-wipe-transition-effect-in-davinci-resolve/
+- **TT_Breakdown** (Nuke, July 2026): "Wipe animation with line that can be disabled. Transform
+  animation with scale rotation and XY transforms. Dissolve animation", which "can be combined";
+  up to 50 inputs. https://www.nukepedia.com/tools/gizmos/other/tt_breakdown/
+- **Breakdown_Maker** (Nuke, Max van Leeuwen): "Play first version", "Play last version" (for a
+  reverse breakdown), "Rewind to begin" with a Speed value, "Hold: play or pause the video during
+  the breakdown", Loop mode, and per-wipe "Length, Overlap, Angle, Feather, Falloff, Line, Color,
+  Width". https://maxvanleeuwen.com/project/nuke-tool-breakdown-maker/
+- **Breakdowner** (Nuke, 2013): "Freeze Frame" and "Continuous Play" modes, "Wipe" and "Cross
+  Dissolve", four speeds "(5, 10, 15 and 20 frames)", wipe direction and edge blur, and an
+  "Edited" output that plays the whole shot first.
+  https://www.nukepedia.com/tools/gizmos/other/breakdowner/
+- **Breakdown_Tool** (Nuke, 2013): "Card Stack - drops each input onto its own card and spaces
+  them out in 3d space... viewed from a camera at around a 45 degree angle"; "Differencer -
+  differences each input with the one before it"; "Frame Hold".
+  https://www.nukepedia.com/tools/gizmos/other/breakdown_tool/
+- **CY Breakdown** (Nuke, 2025): up to 10 inputs, "a customizable dividing line with adjustable
+  color and thickness". https://www.nukepedia.com/tools/gizmos/other/cy-breakdown/
+- **Prolost Breakdown Wipe** (After Effects, Stu Maschwitz): "a simple linear wipe with a
+  configurable line... You can control the width and color of the line, the duration of the wipe,
+  and the direction." https://proloststore.com/faq/breakdownwipe
+- **Method Studios style (Fusion write-up):** layers projected onto geometry and "image planes"
+  with a camera move designed for the breakdown; "for the breakdown it's all treated like a 2D
+  element." https://www.comp-fu.com/2012/05/vfx-breakdown-effect-breakdown/
 
-This tool already matches most of these (line wipes, replay, rewind, hold, matte flash,
-random variety) and beats them on automation. What it lacks: transform transitions (slide,
-scale, rotate in), dissolve as a transition type, combined transitions, a card-stack view,
-a side-by-side ending, a loop, and any text option.
+This tool already matches most of these (line wipes, replay, rewind, hold, matte flash, random
+variety) and beats them on automation and on the untouched final comp. What it lacks:
+transform transitions (slide, scale, rotate in), dissolve, combined transitions, a card-stack
+view, a difference view, a side-by-side ending, a loop render, and any text option.
 
 ## Ideas for the tool, ranked
 
 1. **Comp teaser first.** Play 1 to 2 seconds of the final comp before the plate, then cut to
-   the plate and start the breakdown. Guides agree the viewer needs the payoff first.
+   the plate and start the breakdown. Every guide read says the viewer needs the payoff first.
    Effort: small.
 2. **Pacing presets with decay.** Settings for "fast / normal / slow" where the first wipe
    takes about 2 seconds and each later wipe is a set percentage shorter, so 3 to 4 assets
-   land in 6 to 8 seconds. Matches the 2 to 4 second per stage rule. Effort: small.
+   land in 6 to 8 seconds. Matches the 1.5 to 3 second per layer rule and "3-4 quick wipes".
+   Effort: small.
 3. **Motion-aware freeze.** Measure how much the plate moves. Busy plates get a freeze frame
    and wipes on the still; calm or locked-off plates keep playing under the wipes.
-   This is Image Engine's stated rule. Effort: medium.
+   This is Image Engine's stated rule and Breakdowner's two modes. Effort: medium.
 4. **Side-by-side finale.** Before the full comp plays, show plate and comp split down the
    middle, frame-synced, for 2 seconds, then slide the divider to reveal the full comp.
    Effort: small.
 5. **Slide and scale transitions.** Add "slide in from an edge" and "scale up from centre"
-   as alternatives to the wipe, and allow a wipe plus a slight push as a combined move.
-   Breaks the "wipes get repetitive" problem the editors name. Effort: medium.
+   as alternatives to the wipe, and allow a wipe plus a slight push as a combined move, as
+   TT_Breakdown does. Answers the "wipes get repetitive" complaint. Effort: medium.
 6. **Card-stack explode.** On a frozen frame, tilt the picture a few degrees and slide each
    asset layer apart with a small offset, hold, then collapse them back into the comp. A
-   2D fake of the 3D layer orbit that studio reels use. Effort: large.
+   2D fake of Breakdown_Tool's card stack and the studio 3D orbit. Effort: large.
 7. **Skip assets that barely change the picture.** Compare the comp with and without an
    asset; if the difference is tiny, merge it into the previous wipe or drop it. Keeps the
-   count near the 3 to 4 wipe sweet spot. Effort: medium.
+   count near 3 to 4 wipes. Effort: medium.
 8. **Asset order by visual weight.** Sort assets so the biggest, most visible change wipes
    in first (or last, as a hero), instead of a random order. Effort: small.
 9. **Dissolve as a transition type.** A soft cross-dissolve, with or without the edge line,
    as one more style in the random pool, as TT_Breakdown and Breakdowner offer.
    Effort: small.
-10. **Optional end hold and loop.** Hold the last comp frame for a set time, and an option to
+10. **Optional end hold and loop.** Hold the last comp frame 3 to 4 seconds, and an option to
     render a seamless loop version for social or a lobby screen. Effort: small.
 11. **Optional minimal label track.** Off by default to honour the no-text rule, but a switch
-    that burns a thin lower bar with the shot name and asset count, since most hiring and
-    client guides want labels. Effort: medium.
+    that burns a thin bar, same corner every time, with the shot name and stage, since the
+    guides read all want labels. Effort: medium.
 12. **Grading before/after wipe.** If the comp differs from the plate mainly in colour, use a
-    wipe with no edge line and a longer feather, the look colourists use for grade
-    comparisons. Effort: small (already planned as Phase 2 grading wipes).
+    wipe with no edge line and a longer feather. Effort: small (already planned as Phase 2
+    grading wipes).
+
+Two extras surfaced by the full read, not ranked because they were not in the owner's pick list:
+a **picture-in-picture plate** (small plate inset in a corner while the comp plays, Image
+Engine's variety trick, effort small) and a **difference view** (flash the comp-minus-plate
+difference image before an asset wipes in, as Breakdown_Tool's Differencer does, effort small).
