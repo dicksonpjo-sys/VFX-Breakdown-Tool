@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Main window</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#f0a62b}a:hover{color:#f7b94f}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; box-sizing: border-box; background: #1b1c1f; color: #e4e5e8; font-family: Inter, 'Segoe UI', system-ui, sans-serif; font-size: 12px; display: flex; flex-direction: column; border-radius: 8px; overflow: hidden; border: 1px solid #36373c">
+
+  <!-- menu bar -->
+  <div style="height: 26px; background: #202124; border-bottom: 1px solid #2d2e33; display: flex; align-items: center; padding: 0 10px; gap: 2px; font-size: 12px; color: #c2c4ca">
+    <span style="padding: 0 8px">File</span><span style="padding: 0 8px">Help</span>
+  </div>
+
+  <!-- top bar -->
+  <div style="height: 52px; background: #242528; border-bottom: 1px solid #36373c; display: flex; align-items: center; padding: 0 20px; gap: 14px">
+    <span style="font-size: 13px; font-weight: 700; color: #e4e5e8">VFX BREAKDOWN TOOL</span>
+    <span style="font-size: 10px; font-weight: 600; color: #f0a62b; border: 1px solid #5a4a26; border-radius: 10px; padding: 2px 8px">v0.3</span>
+    <span style="width: 1px; height: 20px; background: #36373c"></span>
+    <span style="color: #a0a3ab">Project</span><span style="font-weight: 600">Demo_Reel</span>
+    <span style="color: #5f626a">›</span>
+    <span style="color: #a0a3ab">Shot</span><span style="font-weight: 600">SH010</span>
+    <span style="flex: 1"></span>
+    <span style="display: flex; align-items: center; gap: 8px; color: #a0a3ab"><span style="width: 8px; height: 8px; border-radius: 50%; background: #4fc27a"></span>Offline · nothing leaves this machine</span>
+  </div>
+
+  <!-- body -->
+  <div style="flex: 1; display: flex; gap: 16px; padding: 16px 20px">
+
+    <!-- sidebar -->
+    <div style="width: 232px; background: #242528; border: 1px solid #36373c; border-radius: 8px; display: flex; flex-direction: column; padding: 14px; gap: 10px">
+      <div style="font-size: 10px; font-weight: 700; color: #a0a3ab">PROJECT</div>
+      <div style="background: #1e1f22; border: 1px solid #2f3035; border-radius: 6px; padding: 10px 12px">
+        <div style="font-size: 13px; font-weight: 600">Demo_Reel</div>
+        <div style="color: #74777f; font-size: 11px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">D:\VFX\VFXBreakdownTool\Projects\Demo_Reel</div>
+      </div>
+      <div style="display: flex; gap: 8px">
+        <button style="flex: 1; height: 30px; background: #33343a; border: 1px solid #44454c; border-radius: 6px; color: #e4e5e8; font: inherit; font-weight: 500">New</button>
+        <button style="flex: 1; height: 30px; background: #33343a; border: 1px solid #44454c; border-radius: 6px; color: #e4e5e8; font: inherit; font-weight: 500">Open</button>
+      </div>
+      <div style="height: 1px; background: #36373c; margin: 4px 0"></div>
+      <div style="display: flex; align-items: center; justify-content: space-between"><span style="font-size: 10px; font-weight: 700; color: #a0a3ab">SHOTS</span><span style="font-size: 10px; color: #74777f">3</span></div>
+      <div style="flex: 1; background: #1e1f22; border: 1px solid #2f3035; border-radius: 6px; padding: 6px; display: flex; flex-direction: column; gap: 2px">
+        <div style="height: 30px; display: flex; align-items: center; padding: 0 10px; border-radius: 4px; background: #3a3b41; border-left: 3px solid #f0a62b; font-weight: 600">SH010</div>
+        <div style="height: 30px; display: flex; align-items: center; padding: 0 13px; border-radius: 4px; color: #c2c4ca">SH020</div>
+        <div style="height: 30px; display: flex; align-items: center; padding: 0 13px; border-radius: 4px; color: #c2c4ca">SH030</div>
+      </div>
+      <button style="height: 30px; background: #33343a; border: 1px solid #44454c; border-radius: 6px; color: #e4e5e8; font: inherit; font-weight: 500">+ Add shot</button>
+      <button style="height: 30px; background: transparent; border: 1px solid #3c3d43; border-radius: 6px; color: #a0a3ab; font: inherit">Open shot folder</button>
+    </div>
+
+    <!-- middle -->
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 16px; min-width: 0">
+      <div style="flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px">
+
+        <!-- INPUT card -->
+        <div style="background: #242528; border: 1px solid #36373c; border-radius: 8px; display: flex; flex-direction: column; padding: 14px; gap: 10px">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span style="width: 22px; height: 22px; border-radius: 6px; background: #f0a62b; color: #1a1205; font-weight: 700; font-size: 11px; display: flex; align-items: center; justify-content: center">1</span>
+            <span style="font-size: 13px; font-weight: 700">INPUT</span>
+            <span style="flex: 1"></span>
+            <span style="font-size: 10px; font-weight: 600; color: #4fc27a; background: #1f3328; border-radius: 10px; padding: 3px 9px">1 file</span>
+          </div>
+          <div style="color: #a0a3ab; line-height: 1.4">The plate. One video file straight from editorial.</div>
+          <div style="flex: 1; background: #1e1f22; border: 1px solid #2f3035; border-radius: 6px; padding: 8px; display: flex; flex-direction: column; gap: 6px">
+            <div style="display: flex; gap: 10px; align-items: center; padding: 6px; border-radius: 5px; background: #26272b">
+              <div style="width: 72px; height: 40px; border-radius: 4px; background: linear-gradient(135deg, #3b5a7a, #1c2a3a 60%, #4a3a2a); flex: none"></div>
+              <div style="min-width: 0">
+                <div style="font-weight: 600; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">SH010_plate_v002.mov</div>
+                <div style="color: #74777f; font-size: 11px; margin-top: 2px">ProRes HQ · 3840×2160 · 24 fps · 7.2 s · 412 MB</div>
+              </div>
+            </div>
+          </div>
+          <div style="height: 28px; background: #1e1f22; border: 1px solid #36373c; border-radius: 6px; display: flex; align-items: center; padding: 0 10px; justify-content: space-between; color: #c2c4ca"><span>Use: SH010_plate_v002.mov (newest)</span><span style="color: #74777f">▾</span></div>
+          <div style="display: flex; gap: 8px">
+            <button style="flex: 1; height: 28px; background: transparent; border: 1px solid #3c3d43; border-radius: 6px; color: #a0a3ab; font: inherit">Add files…</button>
+            <button style="flex: 1; height: 28px; background: transparent; border: 1px solid #3c3d43; border-radius: 6px; color: #a0a3ab; font: inherit">Open folder</button>
+          </div>
+        </div>
+
+        <!-- ASSETS card -->
+        <div style="background: #242528; border: 1px solid #36373c; border-radius: 8px; display: flex; flex-direction: column; padding: 14px; gap: 10px">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span style="width: 22px; height: 22px; border-radius: 6px; background: #f0a62b; color: #1a1205; font-weight: 700; font-size: 11px; display: flex; align-items: center; justify-content: center">2</span>
+            <span style="font-size: 13px; font-weight: 700">ASSETS</span>
+            <span style="flex: 1"></span>
+            <span style="font-size: 10px; font-weight: 600; color: #4fc27a; background: #1f3328; border-radius: 10px; padding: 3px 9px">4 files</span>
+          </div>
+          <div style="color: #a0a3ab; line-height: 1.4">Everything used in the shot: stock, paint-overs, PNGs, AI clips. One wipe per file.</div>
+          <div style="flex: 1; background: #1e1f22; border: 1px solid #2f3035; border-radius: 6px; padding: 8px; display: flex; flex-direction: column; gap: 6px">
+            <div style="display: flex; gap: 10px; align-items: center; padding: 6px; border-radius: 5px; background: #26272b">
+              <div style="width: 72px; height: 40px; border-radius: 4px; background: linear-gradient(160deg, #7a3a1a, #d4762a 55%, #3a1a0a); flex: none"></div>
+              <div style="min-width: 0"><div style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">fire_element_01.mp4</div><div style="color: #74777f; font-size: 11px; margin-top: 2px">H.264 · 1920×1080 · 2.0 s · will be upscaled</div></div>
+            </div>
+            <div style="display: flex; gap: 10px; align-items: center; padding: 6px; border-radius: 5px; background: #26272b">
+              <div style="width: 72px; height: 40px; border-radius: 4px; background: repeating-conic-gradient(#2a2b30 0 25%, #1b1c1f 0 50%) 0 0 / 10px 10px; flex: none; position: relative; overflow: hidden"><div style="position: absolute; left: 18px; top: 8px; width: 24px; height: 24px; border-radius: 50%; background: #e0b040"></div></div>
+              <div style="min-width: 0"><div style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">paintover_sky.png</div><div style="color: #74777f; font-size: 11px; margin-top: 2px">PNG still with alpha · 3840×2160 · 18 MB</div></div>
+            </div>
+            <div style="display: flex; gap: 10px; align-items: center; padding: 6px; border-radius: 5px; background: #26272b">
+              <div style="width: 72px; height: 40px; border-radius: 4px; background: linear-gradient(180deg, #2a3a4a, #6a7a8a); flex: none"></div>
+              <div style="min-width: 0"><div style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">smoke_stock_04.mov</div><div style="color: #74777f; font-size: 11px; margin-top: 2px">ProRes 4444 · 3840×2160 · 4.1 s · 1.2 GB</div></div>
+            </div>
+            <div style="display: flex; gap: 10px; align-items: center; padding: 6px; border-radius: 5px; background: #26272b">
+              <div style="width: 72px; height: 40px; border-radius: 4px; background: linear-gradient(135deg, #4a2a5a, #8a4a9a); flex: none"></div>
+              <div style="min-width: 0"><div style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">ai_debris_pass.mp4</div><div style="color: #74777f; font-size: 11px; margin-top: 2px">H.264 · 1280×720 · 3.0 s · will be upscaled</div></div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px">
+            <button style="flex: 1; height: 28px; background: transparent; border: 1px solid #3c3d43; border-radius: 6px; color: #a0a3ab; font: inherit">Add files…</button>
+            <button style="flex: 1; height: 28px; background: transparent; border: 1px solid #3c3d43; border-radius: 6px; color: #a0a3ab; font: inherit">Open folder</button>
+          </div>
+        </div>
+
+        <!-- OUTPUT card (empty state) -->
+        <div style="background: #242528; border: 1px solid #36373c; border-radius: 8px; display: flex; flex-direction: column; padding: 14px; gap: 10px">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span style="width: 22px; height: 22px; border-radius: 6px; background: #f0a62b; color: #1a1205; font-weight: 700; font-size: 11px; display: flex; align-items: center; justify-content: center">3</span>
+            <span style="font-size: 13px; font-weight: 700">OUTPUT</span>
+            <span style="flex: 1"></span>
+            <span style="font-size: 10px; font-weight: 600; color: #a0a3ab; background: #2b2c30; border-radius: 10px; padding: 3px 9px">empty</span>
+          </div>
+          <div style="color: #a0a3ab; line-height: 1.4">The final comp from Nuke. Never re-encoded.</div>
+          <div style="flex: 1; background: #1e1f22; border: 1px dashed #4a4b52; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #74777f; text-align: center; padding: 20px">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#5f626a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+            <div style="color: #c2c4ca; font-weight: 600">Drop the final comp here</div>
+            <div>or use Add files…</div>
+          </div>
+          <div style="display: flex; gap: 8px">
+            <button style="flex: 1; height: 28px; background: transparent; border: 1px solid #3c3d43; border-radius: 6px; color: #a0a3ab; font: inherit">Add files…</button>
+            <button style="flex: 1; height: 28px; background: transparent; border: 1px solid #3c3d43; border-radius: 6px; color: #a0a3ab; font: inherit">Open folder</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- status / generate bar -->
+      <div style="background: #242528; border: 1px solid #36373c; border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: center; gap: 14px">
+          <span style="width: 10px; height: 10px; border-radius: 50%; background: #74777f; flex: none"></span>
+          <div style="flex: 1; min-width: 0">
+            <div style="font-size: 13px; font-weight: 600">Not ready yet</div>
+            <div style="color: #a0a3ab; margin-top: 2px">The OUTPUT folder is empty. Drop the final comp from Nuke into it.</div>
+          </div>
+          <button style="height: 34px; padding: 0 16px; background: #33343a; border: 1px solid #44454c; border-radius: 6px; color: #e4e5e8; font: inherit; font-weight: 500">Settings</button>
+          <button disabled style="height: 42px; padding: 0 34px; background: #3a3324; border: 1px solid #3a3324; border-radius: 8px; color: #7a6a45; font: inherit; font-size: 14px; font-weight: 700">GENERATE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- footer -->
+  <div style="height: 28px; border-top: 1px solid #2d2e33; display: flex; align-items: center; padding: 0 20px; color: #74777f; font-size: 11px">
+    <span>Breakdowns are saved in the shot's BREAKDOWN folder, auto-versioned.</span><span style="flex: 1"></span><span>v0.3</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
