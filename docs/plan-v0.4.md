@@ -22,3 +22,7 @@ current behaviour as the default. Candidates, all selectable per shot:
 9. Label bar with shot name and asset count. Off by default.
 
 Status: parked until v0.3 is reviewed and joined. Next step then: a Plan chat writes the spec.
+
+Extras found in the full-page research (not yet offered to the owner, to ask in the Plan chat):
+10. Picture-in-picture plate inset (Image Engine's variety trick). On/off.
+11. Difference-view flash (Breakdown_Tool's "Differencer"): shows only the pixels that changed. On/off.
