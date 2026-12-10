@@ -20,7 +20,7 @@ from typing import Callable, Optional
 
 import numpy as np
 
-from .compositor import Stack, WipeMaskBuilder, blend, ease
+from .compositor import Stack, WipeMaskBuilder, blend, ease, emphasize_before
 from . import media
 from .media import FrameReader, FrameWriter, concat_copy, frame_hashes, probe, read_single_frame
 from .project import Shot
@@ -143,7 +143,7 @@ def render(shot: Shot, plan: Plan, output_path: str, progress: Optional[Progress
                             idx = min(seg.index + i, shot.plate.frame_count - 1)
                             frame = next(reader, last)
                             last = frame
-                            a = seg.before.compose(idx, frame)
+                            a = emphasize_before(seg.before.compose(idx, frame), seg.spec.before_dim, seg.spec.before_saturation)
                             b = seg.after.compose(idx, frame)
                             p = sched[i]
                             writer.write(blend(a, b, masks.mask(p), masks.line_mask(p), lc, lb))
@@ -152,7 +152,7 @@ def render(shot: Shot, plan: Plan, output_path: str, progress: Optional[Progress
                                 progress(done, total, seg.describe())
                     else:
                         plate = plate_frames.get(seg.index)
-                        a = seg.before.compose(seg.index, plate)
+                        a = emphasize_before(seg.before.compose(seg.index, plate), seg.spec.before_dim, seg.spec.before_saturation)
                         b = seg.after.compose(seg.index, plate)
                         for i in range(seg.frames):
                             p = sched[i]
@@ -169,7 +169,7 @@ def render(shot: Shot, plan: Plan, output_path: str, progress: Optional[Progress
 
                 elif isinstance(seg, MorphToComp):
                     plate = plate_frames.get(seg.index)
-                    a = seg.stack.compose(seg.index, plate)
+                    a = emphasize_before(seg.stack.compose(seg.index, plate), seg.spec.before_dim, seg.spec.before_saturation)
                     b = read_single_frame(shot.comp, seg.index)
                     masks = WipeMaskBuilder(seg.spec, W, H)
                     for i in range(seg.frames):

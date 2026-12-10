@@ -41,6 +41,9 @@ class Settings:
     line_width_px: int = 6                # edge line width on hard wipes, in pixels at 1080p (scaled up for 4K; 0 = none)
     line_brightness: float = 0.85         # 0..1, how white the edge line is
     line_color: str = "#FFFFFF"           # edge line colour
+    glow_px: int = 40                     # soft glow around the edge line, pixels at 1080p (0 = none)
+    before_dim: float = 0.8               # brightness of the not-yet-revealed side during a wipe (1 = off)
+    before_saturation: float = 0.5        # saturation of the not-yet-revealed side during a wipe (1 = off)
     direction: str = "random"             # random | forward | reverse
     angle_min: float = 15.0               # angled wipes pick an angle between these (degrees)
     angle_max: float = 35.0

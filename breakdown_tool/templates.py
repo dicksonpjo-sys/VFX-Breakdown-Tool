@@ -162,7 +162,8 @@ def pick_wipe_specs(rng: random.Random, count: int, st: Settings) -> list[WipeSp
             style=style, direction=direction, angle_deg=angle,
             softness=rng.uniform(st.softness_min, st.softness_max) if style.startswith("soft") else 0.0,
             line=not style.startswith("soft"), line_width_px=st.line_width_px,
-            line_brightness=st.line_brightness, line_color=hex_to_rgb(st.line_color),
+            line_brightness=st.line_brightness, line_color=hex_to_rgb(st.line_color), glow_px=st.glow_px,
+            before_dim=st.before_dim, before_saturation=st.before_saturation,
         )
         specs.append(spec)
     return specs
@@ -247,7 +248,8 @@ def build_plan(shot: Shot, seed: Optional[int] = None, template: Optional[str] =
     specs = pick_wipe_specs(rng, len(assets), st)
     layers = [Layer(a, W, H, st.upscale_filter) for a in assets]
 
-    morph_spec = WipeSpec(style="soft_vertical", direction=rng.choice([1, -1]), softness=st.morph_softness, line=False)
+    morph_spec = WipeSpec(style="soft_vertical", direction=rng.choice([1, -1]), softness=st.morph_softness, line=False,
+                          before_dim=st.before_dim, before_saturation=st.before_saturation)
 
     segs: list[Segment] = []
     base = Stack(W, H)
