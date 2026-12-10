@@ -73,7 +73,9 @@ Copy that whole `dist\VFXBreakdownTool` folder to any Windows PC; no installatio
    - OUTPUT: the final comp from Nuke.
    Files are copied into the shot folder. Dropping another version of a file never overwrites;
    the newest version (`_v###`) is used and a drop-down lets you pick another.
-4. Press **GENERATE**. The breakdown is written to the shot's `BREAKDOWN` folder as
+4. Press **GENERATE**. The **Breakdown options** window opens: pick the breakdown style (or Random),
+   the wipe type (or a random mix), direction, edge line, wipe timing and automatic asset-frame
+   matching, then press GENERATE in that window. Your choices are remembered. The breakdown is written to the shot's `BREAKDOWN` folder as
    `<comp name>_breakdown_v001.mov` (auto-versioned). **Open video** plays it.
 5. **File > Settings** changes pacing, edge line width/colour/brightness, wipe direction, angles,
    feather, which wipe styles and templates are allowed, and the verification switch.

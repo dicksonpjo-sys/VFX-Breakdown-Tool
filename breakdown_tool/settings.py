@@ -55,6 +55,10 @@ class Settings:
     allow_soft: bool = True
     morph_softness: float = 0.35          # feather of the final morph into the comp
 
+    # ---- choices made in the window that opens when GENERATE is pressed
+    template_choice: str = "random"       # random | A..G
+    wipe_style_choice: str = "random"     # random | vertical | horizontal | angled | soft_vertical | soft_angled
+
     # ---- templates
     allowed_templates: list[str] = field(default_factory=lambda: ALL_TEMPLATES[:])
     avoid_repeat_template: bool = True    # never the same template twice in a row
@@ -68,6 +72,8 @@ class Settings:
     upscale_filter: str = "lanczos"       # lanczos | cubic
 
     def wipe_styles(self) -> list[str]:
+        if self.wipe_style_choice and self.wipe_style_choice != "random":
+            return [self.wipe_style_choice]
         styles = []
         if self.allow_vertical:
             styles.append("vertical")

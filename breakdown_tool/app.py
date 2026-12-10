@@ -15,7 +15,7 @@ from typing import Optional
 
 from PySide6.QtCore import Qt, QThread, Signal, QSettings, QUrl
 from PySide6.QtGui import QAction, QDesktopServices, QDragEnterEvent, QDropEvent, QFont
-from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFileDialog,
+from PySide6.QtWidgets import (QApplication, QCheckBox, QColorDialog, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFileDialog,
                                QFormLayout, QFrame, QGridLayout, QGroupBox, QHBoxLayout, QInputDialog, QLabel, QLineEdit,
                                QListWidget, QMainWindow, QMessageBox, QProgressBar, QPushButton, QScrollArea, QSpinBox,
                                QTabWidget, QVBoxLayout, QWidget)
@@ -364,6 +364,163 @@ class SettingsDialog(QDialog):
         return st
 
 
+# --------------------------------------------------------------------------- options shown before each render
+
+WIPE_CHOICES = [
+    ("random", "Random mix (a different wipe per asset)"),
+    ("vertical", "Vertical line"),
+    ("horizontal", "Horizontal line"),
+    ("angled", "Angled line"),
+    ("soft_vertical", "Soft edge, vertical"),
+    ("soft_angled", "Soft edge, angled"),
+]
+TEMPLATE_HELP = {
+    "A": "Plate plays, then cuts to the asset frame and wipes each asset in.",
+    "B": "Plate plays, replays up to the asset frame, then the wipes.",
+    "C": "Plate plays, rewinds fast to the asset frame, then the wipes.",
+    "D": "Plate plays and stops at each asset's frame for its wipe.",
+    "E": "Each wipe parks half way, showing before and after side by side.",
+    "F": "Each asset's black-and-white matte flashes before it wipes in.",
+    "G": "Quick flips between plate and final comp, then the wipes.",
+}
+
+
+class GenerateDialog(QDialog):
+    """Pick the breakdown style and transition before the video is made."""
+
+    def __init__(self, st: Settings, shot: Shot, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("Breakdown options")
+        self.setMinimumWidth(560)
+        self.st = st
+        self.open_more = False
+        lay = QVBoxLayout(self)
+        lay.setSpacing(12)
+
+        head = QLabel(f"Plate: {Path(shot.plate.path).name}   |   Final comp: {Path(shot.comp.path).name}   |   "
+                      f"Assets: {len(shot.assets)}")
+        head.setObjectName("muted")
+        head.setWordWrap(True)
+        lay.addWidget(head)
+
+        box1 = QGroupBox("1. Breakdown style")
+        f = QFormLayout(box1)
+        self.template = QComboBox()
+        self.template.addItem("Random (different from the last shot)", "random")
+        for k in ALL_TEMPLATES:
+            self.template.addItem(f"{k}. {TEMPLATES[k]}", k)
+        self.template.setCurrentIndex(max(0, self.template.findData(st.template_choice)))
+        self.template_help = QLabel()
+        self.template_help.setObjectName("muted")
+        self.template_help.setWordWrap(True)
+        self.template.currentIndexChanged.connect(self._update_help)
+        f.addRow("Style", self.template)
+        f.addRow("", self.template_help)
+        lay.addWidget(box1)
+
+        box2 = QGroupBox("2. Transition")
+        f = QFormLayout(box2)
+        self.wipe = QComboBox()
+        for key, label in WIPE_CHOICES:
+            self.wipe.addItem(label, key)
+        self.wipe.setCurrentIndex(max(0, self.wipe.findData(st.wipe_style_choice)))
+        f.addRow("Wipe type", self.wipe)
+        self.direction = QComboBox()
+        for key, label in [("random", "Random"), ("forward", "Left to right / top to bottom"),
+                           ("reverse", "Right to left / bottom to top")]:
+            self.direction.addItem(label, key)
+        self.direction.setCurrentIndex(max(0, self.direction.findData(st.direction)))
+        f.addRow("Direction", self.direction)
+        self.line_on = QCheckBox("Show a bright line on the wipe edge")
+        self.line_on.setChecked(st.line_width_px > 0 or st.glow_px > 0)
+        f.addRow("Edge line", self.line_on)
+        self.line_width = QSpinBox()
+        self.line_width.setRange(1, 60)
+        self.line_width.setSuffix(" px")
+        self.line_width.setValue(max(1, st.line_width_px))
+        f.addRow("Line width", self.line_width)
+        self.color = st.line_color
+        self.color_btn = QPushButton()
+        self.color_btn.clicked.connect(self._pick_color)
+        self._paint_color()
+        f.addRow("Line colour", self.color_btn)
+        self.line_on.toggled.connect(lambda on: (self.line_width.setEnabled(on), self.color_btn.setEnabled(on)))
+        self.line_width.setEnabled(self.line_on.isChecked())
+        self.color_btn.setEnabled(self.line_on.isChecked())
+        lay.addWidget(box2)
+
+        box3 = QGroupBox("3. Timing")
+        f = QFormLayout(box3)
+        self.wipe_dur = QDoubleSpinBox()
+        self.wipe_dur.setRange(0.1, 5)
+        self.wipe_dur.setSingleStep(0.1)
+        self.wipe_dur.setSuffix(" s")
+        self.wipe_dur.setValue(st.wipe_duration)
+        f.addRow("Wipe duration", self.wipe_dur)
+        self.hold_after = QDoubleSpinBox()
+        self.hold_after.setRange(0, 5)
+        self.hold_after.setSingleStep(0.1)
+        self.hold_after.setSuffix(" s")
+        self.hold_after.setValue(st.hold_after_wipe)
+        f.addRow("Hold after each wipe", self.hold_after)
+        self.match = QCheckBox("Find the plate frame each asset image was made from")
+        self.match.setChecked(st.auto_match_asset_frame)
+        f.addRow("Asset frames", self.match)
+        lay.addWidget(box3)
+
+        row = QHBoxLayout()
+        more = QPushButton("More settings...")
+        more.clicked.connect(self._more)
+        row.addWidget(more)
+        row.addStretch()
+        cancel = QPushButton("Cancel")
+        cancel.clicked.connect(self.reject)
+        row.addWidget(cancel)
+        go = QPushButton("GENERATE")
+        go.setObjectName("generate")
+        go.setDefault(True)
+        go.clicked.connect(self.accept)
+        row.addWidget(go)
+        lay.addLayout(row)
+        self._update_help()
+
+    def _update_help(self):
+        k = self.template.currentData()
+        self.template_help.setText(TEMPLATE_HELP.get(k, "A style is picked at random, never the same as the previous shot."))
+
+    def _paint_color(self):
+        self.color_btn.setText(self.color.upper())
+        self.color_btn.setStyleSheet(f"border-left: 18px solid {self.color};")
+
+    def _pick_color(self):
+        from PySide6.QtGui import QColor
+        c = QColorDialog.getColor(QColor(self.color), self, "Edge line colour")
+        if c.isValid():
+            self.color = c.name()
+            self._paint_color()
+
+    def _more(self):
+        self.open_more = True
+        self.reject()
+
+    def result_settings(self) -> Settings:
+        st = self.st
+        st.template_choice = self.template.currentData()
+        st.wipe_style_choice = self.wipe.currentData()
+        st.direction = self.direction.currentData()
+        if self.line_on.isChecked():
+            st.line_width_px = self.line_width.value()
+            if st.glow_px <= 0:
+                st.glow_px = Settings().glow_px
+        else:
+            st.line_width_px, st.glow_px = 0, 0
+        st.line_color = self.color
+        st.wipe_duration = self.wipe_dur.value()
+        st.hold_after_wipe = self.hold_after.value()
+        st.auto_match_asset_frame = self.match.isChecked()
+        return st
+
+
 # --------------------------------------------------------------------------- main window
 
 class MainWindow(QMainWindow):
@@ -508,7 +665,7 @@ class MainWindow(QMainWindow):
         self.foot_left.setObjectName("muted")
         fl.addWidget(self.foot_left)
         fl.addStretch()
-        v = QLabel("v0.1, Phase 1")
+        v = QLabel("v0.2")
         v.setObjectName("muted")
         fl.addWidget(v)
         root.addWidget(foot)
@@ -655,8 +812,17 @@ class MainWindow(QMainWindow):
         except Exception as e:  # noqa: BLE001
             QMessageBox.warning(self, "Not ready", str(e))
             return
+        dlg = GenerateDialog(self.st, shot, self)
+        if dlg.exec() != QDialog.Accepted:
+            if dlg.open_more:
+                self.open_settings()
+                self.generate()          # back to the options window with the new settings
+            return
+        self.st = dlg.result_settings()
+        settings_mod.save(self.st)
+        template = None if self.st.template_choice == "random" else self.st.template_choice
         out = default_output_path(shot, self.shot_folder.folder("BREAKDOWN"))
-        self.worker = RenderWorker(shot, None, None, out, self.st)
+        self.worker = RenderWorker(shot, None, template, out, self.st)
         self.worker.progress.connect(self.on_progress)
         self.worker.finished_ok.connect(self.on_done)
         self.worker.failed.connect(self.on_failed)
