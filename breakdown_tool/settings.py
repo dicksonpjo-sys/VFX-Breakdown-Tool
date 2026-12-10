@@ -60,7 +60,8 @@ class Settings:
     avoid_repeat_template: bool = True    # never the same template twice in a row
 
     # ---- asset frame choice (Phase 1 rule, replaced by Phase 3 detection)
-    asset_frame_zone: str = "middle"      # middle | start | end | random
+    asset_frame_zone: str = "middle"      # middle | start | end | random (used when no frame match is found)
+    auto_match_asset_frame: bool = True   # still assets are wiped in on the plate frame they were made from
 
     # ---- output
     verify_comp: bool = True              # hash-check the final comp section after export

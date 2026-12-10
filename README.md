@@ -13,6 +13,9 @@ against the file you supplied.
 Phase 1 (done): folders and drop zones, projects/shots/versions, templates A to G, one wipe per
 asset, upscale-only fitting, export matching the comp's codec/resolution/fps, untouched final
 comp with verification, settings panel, command-line runner.
+Also done: each still asset is matched to the plate frame it was made from, and its wipe happens
+on exactly that frame (no jump). The breakdown part uses the final comp's time scale, so the joined
+file has the right length, and ProRes is written at Apple's standard data rate (no oversized files).
 Phase 2 (next): Re-roll button, template lock in the window, zoom during wipes, grading wipes
 (grain, noise, chromatic aberration). Phase 3: smart asset placement and frame selection.
 
@@ -88,6 +91,11 @@ Each render is logged in the shot's `history.json` with its template and seed.
 | E | Split screen | Each wipe parks mid-frame while the shot keeps playing |
 | F | Matte flash | The asset's black-and-white matte flashes before it wipes in |
 | G | Before / after | Quick flips between plate and comp, then the wipes |
+
+Asset frames: every still asset (PNG, JPG, TIFF...) is compared with every plate frame and wiped
+in on the frame it matches best. Assets from different frames get their own stop: the plate plays
+on to the next asset's frame. If no frame matches clearly, the Settings rule (middle, start, end,
+random) is used and render.log says so. Turn this off in Settings > Templates.
 
 Random per shot: template (never the same twice in a row), asset order, wipe style (never
 repeated within a shot), direction, angle, feather. All wipes are 2D.

@@ -11,6 +11,7 @@ from pathlib import Path
 
 from .project import ShotError, load_shot
 from .render import default_output_path, render
+from .matching import find_asset_frames
 from .templates import build_plan
 from . import settings as settings_mod
 
@@ -40,6 +41,9 @@ def main(argv=None) -> int:
         print(f"Note  : {w}")
 
     st = settings_mod.load()
+    if st.auto_match_asset_frame:
+        for note in find_asset_frames(shot):
+            print(f"Match : {note}")
     plan = build_plan(shot, seed=args.seed, template=args.template, settings=st)
     print()
     print(plan.summary())

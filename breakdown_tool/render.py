@@ -193,7 +193,11 @@ def render(shot: Shot, plan: Plan, output_path: str, progress: Optional[Progress
         progress(done, total, "Written")
         out_info = probe(output_path)
         expected = breakdown_frames + shot.comp.frame_count
-        media.log(f"OUTPUT: {out_info.frame_count} frames, expected {expected}")
+        media.log(f"OUTPUT: {out_info.frame_count} frames, {out_info.duration:.2f} s, expected {expected} frames")
+        expected_s = expected / shot.comp.fps_float
+        if out_info.duration > expected_s * 1.05 + 1.0:
+            raise RuntimeError(f"The joined file says it lasts {out_info.duration:.0f} s but should last {expected_s:.1f} s "
+                               f"(timing mismatch between the breakdown part and the final comp). See {media.LOG_PATH}.")
         if abs(out_info.frame_count - expected) > 2:
             raise RuntimeError(f"The joined file has {out_info.frame_count} frames, expected {expected} "
                                f"(breakdown {breakdown_frames} + comp {shot.comp.frame_count}). The join failed. "

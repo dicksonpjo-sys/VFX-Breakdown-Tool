@@ -25,6 +25,7 @@ from .project import Shot, ShotError, load_shot
 from .projects import Project, ShotFolder, default_projects_root, list_projects, newest_version
 from .render import RenderResult, default_output_path, render
 from .settings import ALL_TEMPLATES, Settings
+from .matching import find_asset_frames
 from .templates import TEMPLATES, build_plan
 
 ACCENT = "#f5a623"
@@ -80,6 +81,11 @@ class RenderWorker(QThread):
 
     def run(self):
         try:
+            for a in self.shot.assets:
+                a.anchor_frame = None
+            if getattr(self.st, "auto_match_asset_frame", True):
+                self.progress.emit(0, 1, "Finding the plate frame of each asset")
+                find_asset_frames(self.shot, self.progress.emit, cancel=lambda: self._cancel)
             plan = build_plan(self.shot, seed=self.seed, template=self.template, settings=self.st)
             res = render(self.shot, plan, self.out_path, progress=self.progress.emit,
                          verify=self.st.verify_comp, cancel=lambda: self._cancel)
@@ -318,7 +324,8 @@ class SettingsDialog(QDialog):
             self.template_checks[key] = c
             f.addRow(c)
         f.addRow("Never the same template twice in a row", check("avoid_repeat_template"))
-        f.addRow("Asset frame picked from", combo("asset_frame_zone", ["middle", "start", "end", "random"]))
+        f.addRow("Find each still asset's plate frame automatically", check("auto_match_asset_frame"))
+        f.addRow("Otherwise, asset frame picked from", combo("asset_frame_zone", ["middle", "start", "end", "random"]))
         tabs.addTab(tpl, "Templates")
 
         # Output tab
