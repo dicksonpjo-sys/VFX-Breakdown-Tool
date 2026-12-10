@@ -99,10 +99,14 @@ VFX_Breakdown_Tool_v0.3.zip
 ```
 All .bat and .txt files inside the ZIP must have CRLF line endings. Exclude .git, docs/, dist/, Projects/, settings.json, .venv, __pycache__. Print the final size. Test: unzip into a temp folder and check the tree.
 
-## 5. Report (fill in, then push and message the Desk)
-- Commit id, branch.
-- Screenshot paths and what you checked in them.
-- Render test result (verified yes/no, seconds).
-- ZIP size and path; where the ZIP can be rebuilt from (`python tools/build_handover_zip.py`).
-- Anything not done or not testable here (e.g. the .bat on real Windows), in plain words.
-Message your parent session (send_message to "@parent") with the above. Do not create a pull request.
+## 5. Report
+
+- **Branch:** `claude/great-babbage-49sell`. Work commits: `351d14d` (window), `42aec09` (launcher, docs, ZIP builder), `787fdbe` (wheels). The report commit follows them.
+- **Screenshots** (`docs/screenshots/`, 1280x800 for the main window): `main_ready`, `main_rendering` (37%, amber dot, percent, progress bar), `main_done` (green dot, Open video, Show in folder, GENERATE AGAIN), `main_empty_shot` (dashed empty states, "Not ready yet"), `main_versions`, `main_hover` (amber card border), `main_cancelled`, `main_failed`, `options`, `settings_pacing`, `settings_wipelook`, `settings_templates`, `settings_output`.
+  Checked: no clipped text except the long info lines and status sub line, which end in "..." on purpose (full text in the tooltip); thumbnails sit in 72x40 boxes; button states and the selected-shot amber bar look right; check marks and arrows are drawn. Fixed after the first look: file rows were too tall, the v0.3 badge was too tall, combo boxes had uneven widths, "random" was clipped in Settings.
+- **Render test:** one full render through the window (worker thread) ran in 9 s and the status said "Done in 9 s. Final comp untouched, verified." `python -m breakdown_tool.cli /tmp/shot --template A` also verified ("identical to the original, frame for frame", 7.7 s). No "Could not parse stylesheet" message appeared.
+- **Buttons driven offscreen (24 steps, none raised):** New, Open, Save (text "Project saved", restored after 3 s), + Add shot, Open shot folder, Add files on all three cards, Open folder x3, version drop-down with "(newest)", File menu items, Help, Settings (cancel, save, restore defaults), colour button, GENERATE (cancel; More settings then back; accept), Cancel render, Open video, Show in folder, failure message path.
+- **ZIP:** `dist/VFX_Breakdown_Tool_v0.3.zip`, 143.6 MB (22 files). The ZIP is not committed. Rebuild with `python tools/build_handover_zip.py` (needs the `wheels/` folder in the repo). Unzipped and checked the tree; `.bat` and `.txt` files are CRLF; no `__pycache__`, `settings.json`, `docs`, `Projects`. The unzipped program imports.
+- **Wheels:** the pre-downloaded folder was gone, so they were downloaded again with the card's pip command: numpy 2.5.5, opencv-python-headless 5.1.0.95, pyside6_essentials 6.12.1, shiboken6 6.12.1 (82 MB at most each).
+- **Choices I made where the card was open:** the "Line colour" setting is now a colour button with a swatch (as in the mockup) instead of a hex text box; Settings tab group names are mine (e.g. "AROUND EACH WIPE", "ALLOWED STYLES"); the Settings text now says "style" instead of "template"; GENERATE AGAIN goes back to GENERATE when another shot is selected; the footer text is fixed (it no longer shows the saved path, that is in the status line); file lists show all files (scroll bar when long) instead of "... and N more"; the "will be upscaled" note was skipped as the card says.
+- **Not done / not testable here:** `run_windows.bat` and the offline install from the Windows wheels could not be run on real Windows (no Windows here). Verified here: Essentials-only venv imports `PySide6.QtWidgets`, cv2, numpy. The wheels are for Python 3.12 only; other Python versions fall back to the online install. The Windows-only "Show in folder" (`explorer /select`) was not run here (the non-Windows branch was). File dialogs stay native Windows dialogs. Fonts here were Inter/DejaVu, not Segoe UI, so letter widths on Windows will differ slightly.
