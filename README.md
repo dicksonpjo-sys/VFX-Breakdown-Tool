@@ -16,17 +16,48 @@ comp with verification, settings panel, command-line runner.
 Phase 2 (next): Re-roll button, template lock in the window, zoom during wipes, grading wipes
 (grain, noise, chromatic aberration). Phase 3: smart asset placement and frame selection.
 
-## Install on Windows (one time)
+## Install on a new Windows PC (step by step, about 15 minutes)
 
-1. Install Python 3.10 or newer from python.org. Tick **Add Python to PATH** in the installer.
-2. Download FFmpeg (gyan.dev "release essentials" zip). Copy `ffmpeg.exe` and `ffprobe.exe`
-   from its `bin` folder into this project's `bin` folder (create `bin` next to `run_windows.bat`).
-3. Double-click `run_windows.bat`. The first run installs the libraries (a few minutes), then
-   the window opens. Later runs open straight away.
+### 1. Install Python
+1. Open https://www.python.org/downloads/windows/ and download the latest **Python 3.12** "Windows installer (64-bit)".
+2. Run it. On the FIRST screen tick **"Add python.exe to PATH"**, then click **Install Now**.
+3. When it says Setup was successful, close it.
 
-To get a true double-click `.exe` that needs no Python on the target machine, double-click
-`build_exe.bat` once (after steps 1 and 2). It writes `dist\VFXBreakdownTool\VFXBreakdownTool.exe`
-with FFmpeg bundled. Copy that whole folder anywhere; it runs by double-click.
+### 2. Get the tool
+1. Download the ZIP: https://github.com/dicksonpjo-sys/VFX-Breakdown-Tool/archive/refs/heads/claude/great-babbage-49sell.zip
+   (if a GitHub page opens instead, click the green **Code** button and choose **Download ZIP**).
+2. In Downloads, right-click `VFX-Breakdown-Tool-claude-great-babbage-49sell.zip` > **Extract All...** and extract to
+   `D:\01 VFX STUDIO CONSOLE` (or any folder you like).
+3. Rename the extracted folder `VFX-Breakdown-Tool-claude-great-babbage-49sell` to `VFXBreakdownTool`.
+4. Open it. You must see `run_windows.bat`, `README.md`, a `breakdown_tool` folder and a `tools` folder directly inside.
+   If you see one more folder with the long name instead, open it and move everything up one level.
+
+### 3. Add FFmpeg
+1. Download https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip
+2. Extract it anywhere and open its `bin` folder.
+3. Inside `VFXBreakdownTool` create a new folder called `bin`.
+4. Copy `ffmpeg.exe` and `ffprobe.exe` into `VFXBreakdownTool\bin`.
+
+### 4. First start
+1. Double-click `run_windows.bat`. A black window appears and installs the libraries. This takes 2 to 5 minutes the first time.
+2. The VFX Breakdown Tool window opens. From now on the first start is instant.
+
+If the window does not open, run `run_windows.bat` again and read the message in the black window. The two usual causes are
+"Python was not found" (step 1, the PATH tick box) and "ffmpeg was not found" (step 3).
+
+### 5. Check it works
+1. **File > New project**, type a name, OK. Then **Add shot**, type a name such as `SH010`, OK.
+2. Drop the plate on the **INPUT** card, one or more assets on **ASSETS**, the final comp on **OUTPUT**.
+3. Press **GENERATE**. The bar fills; the status then reads "Done in ... s. Final comp untouched, verified."
+4. Press **Open video**. You should see: plate, a wipe per asset with a bright edge, a soft morph into the comp, then the full comp.
+
+### Updating later
+Download the ZIP again and copy its `breakdown_tool` folder over the one in `VFXBreakdownTool`, replacing files.
+Your `Projects`, `bin` and `settings.json` are not touched.
+
+### Optional: a double-click .exe that needs no Python
+After steps 1 to 3, double-click `build_exe.bat` once. It writes `dist\VFXBreakdownTool\VFXBreakdownTool.exe` with FFmpeg bundled.
+Copy that whole `dist\VFXBreakdownTool` folder to any Windows PC; no installation is needed there.
 
 ## How to use
 
