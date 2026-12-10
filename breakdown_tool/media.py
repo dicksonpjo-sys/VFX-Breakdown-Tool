@@ -279,7 +279,7 @@ class FrameWriter:
         fps = f"{ref.fps.numerator}/{ref.fps.denominator}"
         cmd = [ffmpeg(), "-v", "error", "-nostdin", "-y",
                "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{width}x{height}", "-r", fps, "-i", "-",
-               "-an", "-r", fps, "-vsync", "cfr", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+               "-an", "-r", fps, "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
                *encoder_args(ref), "-video_track_timescale", str(ref.fps.numerator * (1 if ref.fps.denominator == 1 else 1)),
                out_path]
         self._cmd = cmd
