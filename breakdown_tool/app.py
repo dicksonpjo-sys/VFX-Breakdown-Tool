@@ -288,7 +288,7 @@ class SettingsDialog(QDialog):
         # Wipe look tab
         look = QWidget()
         f = QFormLayout(look)
-        f.addRow("Edge line width", integer("line_width_px", 0, 40, " px"))
+        f.addRow("Edge line width (at 1080p, scales with resolution)", integer("line_width_px", 0, 60, " px"))
         f.addRow("Edge line brightness", dbl("line_brightness", 0, 1, 0.05, ""))
         lc = QLineEdit(st.line_color)
         self.widgets["line_color"] = lc

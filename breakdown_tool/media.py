@@ -45,6 +45,20 @@ def _tool(name: str) -> str:
     )
 
 
+LOG_PATH: Optional[str] = None   # render.py points this at BREAKDOWN/render.log during a render
+
+
+def log(text: str):
+    """Append a line to the render log (if one is active). Never raises."""
+    if not LOG_PATH:
+        return
+    try:
+        with open(LOG_PATH, "a", encoding="utf-8") as f:
+            f.write(text.rstrip() + "\n")
+    except OSError:
+        pass
+
+
 def ffmpeg() -> str:
     return _tool("ffmpeg")
 
@@ -100,7 +114,7 @@ def probe(path: str | os.PathLike) -> MediaInfo:
     """Ask ffprobe about a file and return a MediaInfo."""
     path = str(path)
     ext = Path(path).suffix.lower()
-    cmd = [ffprobe(), "-v", "error", "-select_streams", "v:0", "-count_frames" if ext in IMAGE_EXTENSIONS else "-count_packets",
+    cmd = [ffprobe(), "-v", "error", "-select_streams", "v:0", "-count_packets",
            "-show_entries", "stream=width,height,r_frame_rate,avg_frame_rate,nb_frames,nb_read_frames,nb_read_packets,"
            "codec_name,profile,pix_fmt,bit_rate,duration:format=duration,bit_rate",
            "-of", "json", path]
@@ -283,6 +297,10 @@ class FrameWriter:
         if self._proc.stdin:
             self._proc.stdin.close()
         _, err = self._proc.communicate()
+        log("ENCODE: " + " ".join(self._cmd))
+        log(f"ENCODE wrote {self.frames_written} frames, rc={self._proc.returncode}")
+        if err:
+            log("ENCODE stderr: " + err.decode(errors="replace"))
         if self._proc.returncode != 0:
             raise RuntimeError("ffmpeg encoding failed:\n" + err.decode(errors="replace") + "\n" + " ".join(self._cmd))
 
@@ -310,6 +328,15 @@ def concat_copy(parts: list[str], out_path: str, strip_audio: bool = True):
         cmd += ["-an"]
     cmd += ["-movflags", "+faststart", out_path]
     out = subprocess.run(cmd, capture_output=True, text=True, **_POPEN_FLAGS)
+    log("CONCAT: " + " ".join(cmd))
+    for p in parts:
+        try:
+            info = probe(p)
+            log(f"CONCAT part {p}: {info.codec_name} {info.profile} {info.pix_fmt} {info.width}x{info.height} "
+                f"{info.fps} {info.frame_count} frames")
+        except Exception as e:  # noqa: BLE001
+            log(f"CONCAT part {p}: could not probe: {e}")
+    log(f"CONCAT rc={out.returncode} stderr: {out.stderr}")
     try:
         os.remove(list_path)
     except OSError:

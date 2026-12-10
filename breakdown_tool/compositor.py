@@ -192,7 +192,8 @@ class WipeMaskBuilder:
         edge = progress
         # the field spans 0..1 over the frame's extent along the wipe direction
         extent = self.width if self.spec.style in ("vertical", "soft_vertical") else self.height if self.spec.style == "horizontal" else max(self.width, self.height)
-        half = self.spec.line_width_px / extent / 2.0
+        scale = max(1.0, self.height / 1080.0)          # line width is given for a 1080p frame
+        half = self.spec.line_width_px * scale / extent / 2.0
         band = np.abs(self.field - edge) <= half
         return band.astype(np.float32)
 

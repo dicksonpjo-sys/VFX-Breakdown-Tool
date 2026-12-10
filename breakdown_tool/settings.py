@@ -38,7 +38,7 @@ class Settings:
     flicker_duration: float = 0.2         # template G: length of each flip
 
     # ---- wipe look
-    line_width_px: int = 3                # width of the bright edge line on hard wipes (0 = none)
+    line_width_px: int = 6                # edge line width on hard wipes, in pixels at 1080p (scaled up for 4K; 0 = none)
     line_brightness: float = 0.85         # 0..1, how white the edge line is
     line_color: str = "#FFFFFF"           # edge line colour
     direction: str = "random"             # random | forward | reverse

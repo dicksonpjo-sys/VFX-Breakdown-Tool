@@ -21,7 +21,8 @@ from typing import Callable, Optional
 import numpy as np
 
 from .compositor import Stack, WipeMaskBuilder, blend, ease
-from .media import FrameReader, FrameWriter, concat_copy, frame_hashes, read_single_frame
+from . import media
+from .media import FrameReader, FrameWriter, concat_copy, frame_hashes, probe, read_single_frame
 from .project import Shot
 from .templates import Hold, MatteFlash, MorphToComp, Plan, Play, Wipe
 
@@ -79,6 +80,13 @@ def render(shot: Shot, plan: Plan, output_path: str, progress: Optional[Progress
     tmp.close()
 
     plate_frames = _PlateFrames(shot)
+    media.LOG_PATH = str(out_dir / "render.log")
+    media.log(f"=== render {time.strftime('%Y-%m-%d %H:%M:%S')} -> {output_path}")
+    media.log(f"plate: {shot.plate.path} {shot.plate.codec_name} {shot.plate.profile} {shot.plate.pix_fmt} {shot.plate.frame_count} frames")
+    media.log(f"comp : {shot.comp.path} {shot.comp.codec_name} {shot.comp.profile} {shot.comp.pix_fmt} {shot.comp.frame_count} frames")
+    for a in shot.assets:
+        media.log(f"asset: {a.path} {a.info.codec_name} {a.info.width}x{a.info.height} {a.info.frame_count} frames alpha={a.info.has_alpha}")
+    media.log(plan.summary())
 
     def check_cancel():
         if cancel and cancel():
@@ -176,9 +184,20 @@ def render(shot: Shot, plan: Plan, output_path: str, progress: Optional[Progress
 
         progress(done, total, "Attaching the untouched final comp")
         check_cancel()
+        part_info = probe(tmp_path)
+        if part_info.frame_count < breakdown_frames - 2:
+            raise RuntimeError(f"The breakdown part has {part_info.frame_count} frames but {breakdown_frames} were rendered. "
+                               f"See {media.LOG_PATH}.")
         concat_copy([tmp_path, shot.comp.path], output_path)
         done = total
         progress(done, total, "Written")
+        out_info = probe(output_path)
+        expected = breakdown_frames + shot.comp.frame_count
+        media.log(f"OUTPUT: {out_info.frame_count} frames, expected {expected}")
+        if abs(out_info.frame_count - expected) > 2:
+            raise RuntimeError(f"The joined file has {out_info.frame_count} frames, expected {expected} "
+                               f"(breakdown {breakdown_frames} + comp {shot.comp.frame_count}). The join failed. "
+                               f"See {media.LOG_PATH}.")
 
         verified: Optional[bool] = None
         if verify:
@@ -186,7 +205,8 @@ def render(shot: Shot, plan: Plan, output_path: str, progress: Optional[Progress
             try:
                 orig = frame_hashes(shot.comp.path)
                 outp = frame_hashes(output_path, start=breakdown_frames, count=len(orig))
-                verified = (orig == outp) and len(orig) > 0
+                verified = (orig == outp) and len(orig) > 0 and len(outp) == len(orig)
+                media.log(f"VERIFY: comp {len(orig)} hashes, output tail {len(outp)} hashes, identical={verified}")
                 if not verified:
                     warnings.append("Verification FAILED: the final comp section does not hash-match the original. "
                                     "Please report this; do not deliver the file.")
