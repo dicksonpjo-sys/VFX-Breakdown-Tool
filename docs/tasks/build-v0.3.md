@@ -110,3 +110,11 @@ All .bat and .txt files inside the ZIP must have CRLF line endings. Exclude .git
 - **Wheels:** the pre-downloaded folder was gone, so they were downloaded again with the card's pip command: numpy 2.5.5, opencv-python-headless 5.1.0.95, pyside6_essentials 6.12.1, shiboken6 6.12.1 (82 MB at most each).
 - **Choices I made where the card was open:** the "Line colour" setting is now a colour button with a swatch (as in the mockup) instead of a hex text box; Settings tab group names are mine (e.g. "AROUND EACH WIPE", "ALLOWED STYLES"); the Settings text now says "style" instead of "template"; GENERATE AGAIN goes back to GENERATE when another shot is selected; the footer text is fixed (it no longer shows the saved path, that is in the status line); file lists show all files (scroll bar when long) instead of "... and N more"; the "will be upscaled" note was skipped as the card says.
 - **Not done / not testable here:** `run_windows.bat` and the offline install from the Windows wheels could not be run on real Windows (no Windows here). Verified here: Essentials-only venv imports `PySide6.QtWidgets`, cv2, numpy. The wheels are for Python 3.12 only; other Python versions fall back to the online install. The Windows-only "Show in folder" (`explorer /select`) was not run here (the non-Windows branch was). File dialogs stay native Windows dialogs. Fonts here were Inter/DejaVu, not Segoe UI, so letter widths on Windows will differ slightly.
+
+## 6. Desk check (10 Dec 2026 21:26 UTC)
+Clean clone of b9e8d31. CLI render (template D) verified identical comp, 10.5 s. Window starts offscreen.
+ZIP rebuilt: 143.6 MB, 22 files, tree as specified, CRLF on all .bat/.txt, README links present.
+Offline install dry-run for Windows / Python 3.12 from wheels/: resolves fully (numpy, opencv-headless, PySide6-Essentials, shiboken6).
+Screenshots match the approved design. Known small flaw: Settings > Wipe look, the colour button clips the last hex digit ("#FF880"). Fix with v0.4.
+The ZIP is not committed: at 143.6 MB it is over GitHub's 100 MB per-file limit. Everything in it is in the repo; rebuild with python tools/build_handover_zip.py.
+Not testable here: run_windows.bat on real Windows, explorer "Show in folder", Segoe UI rendering. The artist's test covers these.
