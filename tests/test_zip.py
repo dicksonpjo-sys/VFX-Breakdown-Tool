@@ -31,7 +31,8 @@ def test_zip_tree_and_import(tmp_path):
     for need in ("README.txt", "VFXBreakdownTool/run_windows.bat", "VFXBreakdownTool/bin/ffmpeg.exe", "VFXBreakdownTool/bin/ffprobe.exe",
                  "VFXBreakdownTool/bin/FFMPEG_LICENSE.txt", "VFXBreakdownTool/bin/FFMPEG_SOURCE.txt",
                  "VFXBreakdownTool/breakdown_tool/ui/preview_player.py", "VFXBreakdownTool/breakdown_tool/fonts/Inter-Regular.ttf",
-                 "VFXBreakdownTool/breakdown_tool/ui/letterbox.py"):
+                 "VFXBreakdownTool/breakdown_tool/ui/letterbox.py",
+                 "VFXBreakdownTool/breakdown_tool/assets/app_icon.ico", "VFXBreakdownTool/breakdown_tool/assets/app_icon.png"):
         assert need in names, need
     assert not any("PUT_FFMPEG_HERE" in n for n in names)
     note = z.read("VFXBreakdownTool/bin/FFMPEG_SOURCE.txt").decode()

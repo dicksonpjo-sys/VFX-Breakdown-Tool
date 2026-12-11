@@ -16,7 +16,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Callable, Optional
 
-from . import media
+from . import accel, media
 from .media import FrameWriter
 from .project import Shot
 from .segments import write_segments
@@ -54,6 +54,14 @@ def worker_count(cores: int, cpu_encoder: bool = False) -> int:
     """C // 2 workers (one Python drawer + one multi-threaded encoder each). With a CPU-bound encoder that scales
     badly over threads (libx264 / libx265) one single-threaded encoder per core is faster: workers = C."""
     return max(1, cores if cpu_encoder else cores // 2)
+
+
+def encode_workers(cores: int, spec: EncodeSpec, ref) -> int:
+    """worker_count, but at most MAX_GPU_ENCODERS when the breakdown part goes through a GPU encoder."""
+    workers = worker_count(cores, cpu_encoder=spec.cpu_bound)
+    if spec.fast and accel.is_gpu(spec.enc_args or media.encoder_args(ref, fast=True)):
+        workers = min(workers, accel.MAX_GPU_ENCODERS)     # consumer GPUs allow only a few encode sessions
+    return workers
 
 
 def split_chunks(plan: Plan, workers: int) -> list[tuple]:
@@ -131,7 +139,7 @@ def draw_parts(shot: Shot, plan: Plan, spec: EncodeSpec, tmp_dir: str, ext: str,
                plain: bool = False, low_priority: bool = False, base_done: int = 0) -> DrawResult:
     """Draw and encode the breakdown part. Returns the part files in order (the caller joins and removes them)."""
     t0 = time.time()
-    workers = worker_count(cores, cpu_encoder=spec.cpu_bound)
+    workers = encode_workers(cores, spec, shot.comp)
     chunks = split_chunks(plan, workers) if plan.total_frames >= MIN_PARALLEL_FRAMES and not spec.preview else [(0, plan.total_frames)]
     threads = max(1, cores // workers)
     if plain:

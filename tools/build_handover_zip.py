@@ -12,7 +12,7 @@ Layout inside the ZIP:
     README.txt                     (the beginner guide, outside the program folder)
     VFXBreakdownTool/
         run_windows.bat, VFXBreakdownTool.py, requirements.txt, README.md, test_*.bat
-        breakdown_tool/**/*.py, breakdown_tool/fonts/*, tools/make_test_shot.py, wheels/*.whl
+        breakdown_tool/**/*.py, breakdown_tool/fonts/*, breakdown_tool/assets/*, tools/make_test_shot.py, wheels/*.whl
         bin/ffmpeg.exe, ffprobe.exe, FFMPEG_LICENSE.txt, FFMPEG_SOURCE.txt
 
 .bat and .txt files are written with Windows (CRLF) line endings.
@@ -90,7 +90,7 @@ def collect(ffmpeg_dir: Path, ffmpeg_source: str | None = None) -> list[tuple[Pa
     items += [(ROOT / p, f"{PROGRAM}/{p}") for p in prog]
     pkg = ROOT / "breakdown_tool"
     items += [(p, f"{PROGRAM}/breakdown_tool/{p.relative_to(pkg).as_posix()}")
-              for p in sorted(pkg.rglob("*")) if p.is_file() and "__pycache__" not in p.parts and p.suffix in (".py", ".ttf", ".txt")]
+              for p in sorted(pkg.rglob("*")) if p.is_file() and "__pycache__" not in p.parts and p.suffix in (".py", ".ttf", ".txt", ".png", ".ico")]
     items += [(p, f"{PROGRAM}/wheels/{p.name}") for p in sorted((ROOT / "wheels").glob("*.whl"))]
     items += [(ffmpeg, f"{PROGRAM}/bin/ffmpeg.exe"), (ffprobe, f"{PROGRAM}/bin/ffprobe.exe"),
               (lic, f"{PROGRAM}/bin/FFMPEG_LICENSE.txt"), (source_note(ffmpeg, ffprobe, ffmpeg_source).encode("utf-8"), f"{PROGRAM}/bin/FFMPEG_SOURCE.txt")]

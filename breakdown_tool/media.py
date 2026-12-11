@@ -238,7 +238,11 @@ class FrameReader:
         if self.reverse:
             vf += ",reverse"
         threads = ["-threads", str(DECODE_THREADS)] if DECODE_THREADS else []
-        cmd = [ffmpeg(), "-v", "error", "-nostdin", *threads, "-i", self.info.path, "-an", "-sn",
+        hw = []
+        if os.environ.get("VFX_HWDEC") == "1":      # set by render() only when 'Fast export encoding' is on and a GPU was found
+            from . import accel
+            hw = accel.hwaccel_args(self.info, True)
+        cmd = [ffmpeg(), "-v", "error", "-nostdin", *threads, *hw, "-i", self.info.path, "-an", "-sn",
                "-vf", vf, "-frames:v", str(self.count), "-f", "rawvideo", "-pix_fmt", pix, "-"]
         frame_bytes = w * h * self.channels
         self._proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=frame_bytes * 2, **popen_flags())

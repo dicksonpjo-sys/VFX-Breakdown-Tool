@@ -149,9 +149,13 @@ def test_fake_gpu_encoder_really_fails_here_then_cpu_works(tmp_path, monkeypatch
     assert res == 5 and warns == [accel.FALLBACK_WARNING]
 
 
-def test_switch_off_means_no_gpu_anywhere(monkeypatch, shot_dir, capsys):
+def test_switch_off_means_no_gpu_anywhere(monkeypatch, shot_dir, tmp_path, capsys):
     """Dickson's rule: with fast_encoding off no ffmpeg command has -hwaccel, a GPU encoder or prores_aw."""
+    import shutil
     from breakdown_tool import cli
+    own = tmp_path / "own_shot"
+    shutil.copytree(shot_dir, own)           # never write into the shared test shot
+    shot_dir = own
     monkeypatch.setenv("VFX_ACCEL", "nvenc")
     cmds = []
     real_popen, real_run = subprocess.Popen, subprocess.run
@@ -165,3 +169,27 @@ def test_switch_off_means_no_gpu_anywhere(monkeypatch, shot_dir, capsys):
     h = info("h264", "yuv420p", "High")
     assert accel.hwaccel_args(h, False, accel.Probe({"h264_nvenc"}, hwdecode=True)) == []
     assert not accel.is_gpu(media.encoder_args(h, fast=False))
+
+
+def test_hwdec_env_follows_the_switch(monkeypatch):
+    monkeypatch.setenv("VFX_ACCEL", "nvenc")
+    accel.set_hwdec_env(False)
+    import os
+    assert os.environ["VFX_HWDEC"] == "0"
+    accel.set_hwdec_env(True)
+    assert os.environ["VFX_HWDEC"] == "1"
+    monkeypatch.delenv("VFX_ACCEL")
+    monkeypatch.setattr(accel, "_cache", accel.Probe(set()))      # CPU only: never tried
+    accel.set_hwdec_env(True)
+    assert os.environ["VFX_HWDEC"] == "0"
+
+
+def test_gpu_encoder_limits_workers_to_two(monkeypatch):
+    from breakdown_tool import parallel
+    r = info("h264", "yuv420p", "High")
+    spec = parallel.EncodeSpec(fast=True, cpu_bound=True)
+    assert parallel.encode_workers(16, spec, r) == 16                # no GPU: one x264 per core
+    monkeypatch.setenv("VFX_ACCEL", "nvenc")
+    assert parallel.encode_workers(16, spec, r) == accel.MAX_GPU_ENCODERS == 2
+    assert parallel.encode_workers(16, parallel.EncodeSpec(fast=False, cpu_bound=True), r) == 16     # switch off
+    assert parallel.encode_workers(1, spec, r) == 1

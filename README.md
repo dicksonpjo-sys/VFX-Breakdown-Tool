@@ -152,3 +152,7 @@ Expect "Final comp section verified: identical to the original" and a file in `t
 - `tools/check_window.py`, `tools/check_cp3.py`  window checks (offscreen)
 - `test_presets.bat`, `test_direction.bat`  drop a shot folder on them for a set of quick previews
 - `docs/screenshots/`             window screenshots from the offscreen proof run
+
+## App icon
+
+The amber split-frame icon (`breakdown_tool/assets/app_icon.ico` and `.png`) is used for the window, the taskbar and the desktop shortcut. `run_windows.bat` makes the shortcut on first start and gives an existing shortcut the icon again on every start. Offline, nothing is downloaded.

@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Optional
 
-from . import media
+from . import accel, media
 from .media import concat_copy, ffmpeg, probe, track_timescale
 from .parallel import EncodeSpec, draw_parts
 from .project import Shot
@@ -62,8 +62,24 @@ def make_preview(shot: Shot, plan: Plan, output_path: str, progress: Optional[Pr
                  cancel: Optional[Callable[[], bool]] = None, settings: Optional[Settings] = None,
                  plain: bool = False, timings: Optional[dict] = None) -> PreviewResult:
     """Write the preview. `plan` must have been built with build_plan(..., size=preview_size(...))."""
-    t0 = time.time()
     st = settings or Settings()
+    enc = accel.preview_encoder_args(X264, bool(st.fast_encoding) and not plain)
+    accel.set_hwdec_env(bool(st.fast_encoding) and not plain)
+    if enc == X264:
+        return _make_preview(shot, plan, output_path, progress, cancel, st, plain, timings, X264)
+    try:                                                  # GPU H.264 found: use it, and fall back to libx264 once
+        return _make_preview(shot, plan, output_path, progress, cancel, st, plain, timings, enc)
+    except RuntimeError as e:
+        if "Cancelled" in str(e) or (cancel and cancel()):
+            raise
+        media.log(f"FAST PATH FAILED: the GPU preview encode failed ({e}). Making the preview again on the CPU.")
+        res = _make_preview(shot, plan, output_path, progress, cancel, st, plain, timings, X264)
+        res.warnings.append(accel.FALLBACK_WARNING)
+        return res
+
+
+def _make_preview(shot, plan, output_path, progress, cancel, st, plain, timings, enc) -> PreviewResult:
+    t0 = time.time()
     progress = progress or (lambda a, b, m: None)
     w, h = plan.out_size or preview_size(shot.width, shot.height)
     if plan.out_size is None:
@@ -87,7 +103,7 @@ def make_preview(shot: Shot, plan: Plan, output_path: str, progress: Optional[Pr
 
     def scale_comp():     # runs while the breakdown part is drawn
         cmd = [ffmpeg(), "-v", "error", "-nostdin", "-y", "-i", shot.comp.path, "-an",
-               "-vf", f"scale={w}:{h}:flags=area", "-r", fps, *X264, "-video_track_timescale", ts, comp_part]
+               "-vf", f"scale={w}:{h}:flags=area", "-r", fps, *enc, "-video_track_timescale", ts, comp_part]
         r = subprocess.run(cmd, capture_output=True, text=True, **media.popen_flags())
         if r.returncode != 0:
             raise RuntimeError("ffmpeg could not scale the final comp for the preview:\n" + r.stderr)
@@ -96,7 +112,7 @@ def make_preview(shot: Shot, plan: Plan, output_path: str, progress: Optional[Pr
         with ThreadPoolExecutor(max_workers=1) as pool:
             comp_future = pool.submit(scale_comp)
             t1 = time.time()
-            drawn = draw_parts(shot, plan, EncodeSpec(enc_args=X264, tag_colors=False, preview=True), tmp_dir, ".mp4", cores,
+            drawn = draw_parts(shot, plan, EncodeSpec(enc_args=enc, tag_colors=False, preview=True), tmp_dir, ".mp4", cores,
                                progress, total, cancel, plain=plain, low_priority=media.LOW_PRIORITY)
             stage["draw+encode"] = time.time() - t1
             progress(plan.total_frames, total, "Scaling the final comp down for the preview")

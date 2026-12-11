@@ -295,3 +295,20 @@ Desk to confirm whether the targets stand for real footage.
 Not done / for the Desk: `speed_test.bat` itself was not run (Windows). Its `Speed:` line falls back to "CPU only" until
 Lane B adds `accel.speed_line(cores)`. Real GPU numbers are checkpoint 2. Dickson's rows 1.1-1.3 are still to be run.
 My next step for Dickson is the Desk.
+
+## 12. Report: Build v0.5 B, part 2 (merge, wiring, icon, full check), 11 Dec 2026 21:19 IST
+
+Merged: `origin/claude/great-babbage-49sell` (3252bc9, icon assets) and `origin/build-v0.5-a` at ca73522, which is labelled **WIP** ("timing table pending"), so
+this is **not A's final**; re-merge and re-run when A pushes its final. Conflicts were only in docs (kept both sides); `settings.py` had the same three keys twice: kept A's.
+A had already added `FrameWriter(fast, threads)`, `prores_aw` in `media.py` and a plain-path retry in `render.py` (any failed fast path or verify -> one plain CPU re-render + warning). I kept A's retry as the one fallback (it also covers GPU) and did not use `accel.with_cpu_fallback` there; the wording of the warning is A's, not "GPU encoding failed; made on the CPU instead" (the preview uses my wording).
+
+Wired by me: GPU H.264 for the quick preview with one CPU retry (`preview_file.py`); at most 2 worker processes with a GPU encoder (`parallel.encode_workers`); hardware decode in the frame reader only when `fast_encoding` is on and a GPU was found (env `VFX_HWDEC`, set by `accel.set_hwdec_env`, inherited by workers); `render.log` gets "Speed: ... GPU found / CPU only, using N of M cores" or "fast encoding switched off (no GPU used)" plus A's ENCODER line.
+**Rule from the Desk:** `fast_encoding` off = no GPU encode, no `-hwaccel`, no `prores_aw`. Test `test_switch_off_means_no_gpu_anywhere` records every ffmpeg command of a CLI render with `VFX_ACCEL=nvenc`: none has them.
+**App icon (4.9):** `appicon.py` (icon from .ico with PNG fallback, `AppUserModelID`), window + application icon in `app.main`; `run_windows.bat` creates the shortcut with the .ico and, if it exists, sets the icon again; spec has `icon=` and the assets in `datas`; the handover ZIP holds both files. Tests `tests/test_app_icon.py` (5) and the ZIP test. Not tested here: the real taskbar, shortcut and .exe on Windows (row 2.4).
+
+Check on this machine (4 cores, no GPU):
+- 5.3 CLI A-G seed 7 (ProRes comp): all "Final comp section verified: identical". H.264 comp with `VFX_ACCEL=nvenc`: the fake NVENC encode really fails here (no card), render.log says FAST PATH FAILED, the breakdown part is remade on the plain CPU path, verified identical, warning shown. Same shot with `--set fast_encoding=false`: libx264, no GPU word anywhere in the commands.
+- 5.1 / 5.2 same picture: A's `tests/test_same_picture.py` passes in the merged tree (37 passed with test_accel). `prores_aw` vs `prores_ks` 61.6 dB.
+- 5.6 v0.4 kit: window 89/89, cp3 149/149, pytest 171 passed, 2 skipped, 1 failed that was my own test writing into the shared shot folder (fixed; test_accel + test_renders 74 passed). `test_same_picture.py` run on its own (long).
+- 5.4 cap obeyed and 5.5 cancel: A's lane; I did not re-test them.
+- Not done: no speed numbers measured by me (A's timing table is pending); GPU numbers are Dickson's rows 2.1-2.3.

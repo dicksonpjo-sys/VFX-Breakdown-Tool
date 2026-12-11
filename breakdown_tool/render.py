@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Optional
 
-from . import media
+from . import accel, media
 from .media import concat_copy, frame_hashes, probe
 from .parallel import EncodeSpec, draw_parts
 from .settings import Settings
@@ -106,6 +106,9 @@ def _render_once(shot, plan, output_path, progress, verify, cancel, st, plain, t
     cores = 1 if plain else st.cores_used()
     spec = EncodeSpec(fast=bool(st.fast_encoding) and not plain, cpu_bound=shot.comp.codec_name in ("h264", "hevc"))
     media.log(f"SPEED: {os.cpu_count()} logical cores, using {cores} ({st.cpu_share} %), plain={plain}")
+    fast_on = spec.fast
+    media.log(accel.speed_line(st) if fast_on else "Speed: fast encoding switched off (no GPU used)")
+    accel.set_hwdec_env(fast_on)
     media.log("ENCODER: " + " ".join(media.encoder_args(shot.comp, fast=spec.fast)))
 
     hash_pool = ThreadPoolExecutor(max_workers=1) if verify else None

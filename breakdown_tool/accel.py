@@ -238,6 +238,12 @@ def hwaccel_args(info, fast: bool, pr: Probe | None = None) -> list[str]:
     return ["-hwaccel", "auto"] if _hw_ok[info.path] else []
 
 
+def set_hwdec_env(fast: bool):
+    """Tell the frame readers (also in worker processes, which inherit the environment) whether hardware decode may be
+    tried: only when the 'Fast export encoding' switch is on AND a GPU was found. Off means no -hwaccel anywhere."""
+    os.environ["VFX_HWDEC"] = "1" if (fast and probe().encoders) else "0"
+
+
 # ---- fallback (rule 0 of the card) ------------------------------------------------------------------------------
 
 FALLBACK_WARNING = "GPU encoding failed; made on the CPU instead"

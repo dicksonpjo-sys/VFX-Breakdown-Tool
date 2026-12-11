@@ -101,11 +101,6 @@ class Settings:
     verify_comp: bool = True              # hash-check the final comp section after export
     upscale_filter: str = "lanczos"       # lanczos | cubic
 
-    # ---- speed (v0.5)
-    cpu_share: int = 65                   # 25 to 100, step 5: percent of the PC's logical cores a render may use
-    fast_encoding: bool = True            # GPU encoders and prores_aw for the breakdown part (off = v0.4 encoders)
-    low_priority: bool = True             # render processes run below normal priority
-
     def wipe_seconds(self, i: int) -> float:
         """Length of wipe number i (0-based, in reveal order) for the current pacing."""
         p = PACING_PRESETS.get(self.pacing_preset)
