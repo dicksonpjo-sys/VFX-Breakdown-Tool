@@ -27,3 +27,4 @@ One dated line per session, newest last: date — which chat (and card) — what
 - 11 Dec 2026 19:01 IST: Plan v0.5: measured every render stage on v0.4-d (720p/1080p/4K, ProRes/H.264, preview/export; `docs/v0.5-measurements.md`), 5 decisions by pop-up, wrote `docs/tasks/build-v0.5.md` (2 checkpoints / lanes). No app code.
 - 11 Dec 2026 — Desk (3rd): Dickson tested v0.4 on Windows (all rows ticked); v0.4 merged into main.
 - 11 Dec 2026 — Desk (3rd): v0.5 A CP1 reported, rulings sent; app icon assets added; Desk renewed (4th).
+- 11 Dec 2026 — Desk (4th): took over; tidy pass, 3rd Desk archived, v0.5 lanes A and B now report to the 4th Desk.

@@ -1,13 +1,17 @@
 # Board — now
 
-Written by the Desk only, rewritten every session. Last written 11 Dec 2026 21:02 IST.
+Written by the Desk only, rewritten every session. Last written 11 Dec 2026 21:03 IST.
 
 ## Your next step
 
-**Open the chat named `VFX Breakdown Tool · Desk`** (the 4th, started 11 Dec 21:0x IST). Nothing else is needed from
-you until it sends the v0.5 test ZIP.
+**Nothing needed from you.** The two v0.5 build chats are working; the Desk checks their result and then sends you a
+small test ZIP with the rows to try. Keep using the chat named `VFX Breakdown Tool · Desk`.
 
 For the next Desk:
+- 11 Dec 2026 21:03 IST: the 4th Desk (`VFX Breakdown Tool · Desk`, session_01SRrqnSe7HAbzEAyxNNjqVh) took over. Tidy pass: archived the
+  3rd Desk (all its work pushed, a1b27ce); told Build v0.5 A and B to report to this session from now on (A: 20:42 rulings
+  restated, send numbers, Desk picks; B: wait for A's final). A last at ca73522 (WIP), B last at 35d2874. Open items
+  1-5 of the handover below still stand.
 - 11 Dec 2026 21:02 IST: **HANDOVER from the 3rd Desk (457k tokens, over the 150k setting).** Open work:
   1. **v0.5 Lane A** (`VFX Breakdown Tool · Build v0.5 A`, session_01SRrqnQq4YTDgWHfHRToVi5, `build-v0.5-a`, last ca73522
      WIP): doing the Desk rulings of 20:42 IST (never slower than v0.4: workers=C for x264/x265, single piece for previews
@@ -122,29 +126,23 @@ For the next Desk:
 
 ## Waiting on you
 
-1. The first pop-ups of Build v0.4 C and Build v0.4 D, if they ask any.
-2. Dickson's own test of the 11 Dec build on his real shot: are the wipes visible now? (He reported invisible
-   wipes with full-frame PNG layers on 11 Dec morning; the fix is pushed, untested on his PC.)
-3. The artist's install test of the v0.3 ZIP (the other Desk made a form for the report; say "check the report"
-   there once it is in).
-4. Yes or no to merging the branch `claude/great-babbage-49sell` (v0.3 + the 11 Dec fixes) into main.
-5. Whether assets can be exported from Nuke with alpha (`docs/open-questions.md`).
+1. Nothing right now. Next: the v0.5 test ZIP and its rows, after both lanes report and the Desk re-runs.
+2. Open questions still undecided (`docs/open-questions.md`): Nuke alpha, EXR comps, GPU model.
 
 ## The chats
 
 | Chat | State | Doing |
 |---|---|---|
-| `VFX Breakdown Tool · Desk` (the 4th) | open, THE Desk | Takes over from the 3rd |
-| `VFX Breakdown Tool · Desk (11 Dec, 3rd, closed)` | closed | Ran v0.4 to main and started v0.5; archive it in the tidy pass |
+| `VFX Breakdown Tool · Desk` (the 4th) | open, THE Desk | Runs v0.5 to the test ZIP |
 | `VFX Breakdown Tool · Build v0.5 A` | working | CPU speed rework (`build-v0.5-a`) |
 | `VFX Breakdown Tool · Build v0.5 B` | waiting on A | GPU, fast switch, Speed line, app icon (`build-v0.5-b`) |
 
-Archived: everything else, incl. Build v0.4 A-D, Plan v0.4 rev2-rev4, Plan v0.5 (all work in main). Do not start work in an archived chat; ask the Desk.
+Archived: everything else, incl. the 3rd Desk, Build v0.4 A-D, Plan v0.4 rev2-rev4, Plan v0.5. Do not start work in an archived chat; ask the Desk.
 
 ## Where to see it
 
-- On Dickson's PC: `D:\01 VFX STUDIO CONSOLE\VFXBreakdownTool`, `run_windows.bat` (v0.1 code; v0.3 ZIP not yet installed there).
-- Handover ZIP: rebuild with `python tools/build_handover_zip.py` (143.6 MB, not committed).
+- On Dickson's PC: `D:\01 VFX STUDIO CONSOLE\VFXBreakdownTool`, `run_windows.bat` (v0.4 installed and tested there, 11 Dec).
+- Shipping ZIP: rebuild with `python tools/build_handover_zip.py --ffmpeg-dir <dir> --ffmpeg-source ...` (~280 MB, not committed; see item 4 above).
 - v0.4 prototype: https://claude.ai/artifact/LQ3fvxiXjhVnEC3NLR8f89
 - Artist test form: https://claude.ai/artifact/HG3JnMMCCm4QEYjdGPckWa
 - Designs: v0.1 https://claude.ai/artifact/Ha9erc6qX9tVRASjssiuDD · v0.3 https://claude.ai/artifact/78FpVNAAFhRiGoSGAZLKuR · v0.4 https://claude.ai/artifact/WKSidgZbgLNSW8yTXWksMx
@@ -154,12 +152,9 @@ Archived: everything else, incl. Build v0.4 A-D, Plan v0.4 rev2-rev4, Plan v0.5 
 
 | Card | Chat | State |
 |---|---|---|
-| `docs/tasks/build-v0.3.md` | Build v0.3 (archived) | done, Desk-checked, awaiting Dickson's and the artist's test, then merge |
-| `docs/tasks/plan-v0.4.md` | Plan v0.4 | done |
-| `docs/tasks/plan-v0.4-rev2.md` | Plan v0.4 rev2/rev3 | done, joined |
-| `docs/tasks/build-v0.4.md` | Build v0.4 A (CP1) and B (CP2) | working; CP3 later |
+| `docs/tasks/build-v0.4.md` | Build v0.4 A-D (archived) | done, on main (432a19b) |
+| `docs/tasks/build-v0.5.md` | Build v0.5 A and B | working |
 
 ## Coming after that
 
-v0.4 build (large). Then v0.5 candidates parked in `docs/plan-v0.4.md` (dissolve, asset order, card stack...),
-and the brief's Phase 3 (placement, frame pick). The full list is in `docs/build-plan.md`.
+v0.5 test ZIP and Dickson's rows, then merge to main. Later: timeline tab, batch mode, Phase 2 and 3 (`docs/build-plan.md` "Later").
