@@ -244,12 +244,26 @@ def read_single_frame(info: MediaInfo, index: int, want_alpha: bool = False) -> 
     return frames[0]
 
 
-def encoder_args(ref: MediaInfo) -> list[str]:
+def encoder_args(ref: MediaInfo, fast: bool = False, threads: int | None = None) -> list[str]:
     """FFmpeg output arguments that match the reference file's codec as closely as possible.
+
+    `fast` and `threads` are for the speed work (v0.5). With the defaults the result is exactly
+    what v0.4 produced. `fast` lets breakdown_tool.accel pick a faster encoder (GPU / prores_aw);
+    `threads` adds `-threads N` after the encoder arguments.
 
     The reference is the plate / final comp. Matching it matters twice: the brief says
     'same codec and resolution', and concat_copy() can only glue files that share a codec.
     """
+    args = _base_encoder_args(ref)
+    if fast:
+        from . import accel  # local import: accel imports media
+        args = accel.fast_encoder_args(ref, args)
+    if threads:
+        args = [*args, "-threads", str(int(threads))]
+    return args
+
+
+def _base_encoder_args(ref: MediaInfo) -> list[str]:
     codec = ref.codec_name
     pix = ref.pix_fmt or "yuv422p10le"
     if codec == "prores":
