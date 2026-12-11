@@ -11,6 +11,7 @@ When an answer arrives, the Desk moves it into the document it belongs to and de
 
 - (v0.5) Which GPU do Dickson's and the artist's PCs have (Task Manager → Performance → GPU)? Not blocking: the tool will auto-detect.
 - (v0.5) Are final comps ever EXR sequences? The export currently matches the comp's codec; EXR would need its own rule.
+  What it would need is written in `docs/tasks/build-v0.5.md` section 9 (export as a copied EXR sequence vs a movie, colour rule, EXR writing). Not in v0.5.
 
 ## Waiting for someone outside the build (asked through Dickson)
 

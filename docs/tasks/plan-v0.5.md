@@ -40,4 +40,21 @@ Decide nothing open: pop-ups. No app code. Do not touch v0.4 branches.
 (session `session_01SRrqnUhwGjK2S1JuBifcpk`).
 
 ## Report (filled in by the Plan chat)
-(empty)
+Plan v0.5, 11 Dec 2026 19:01 IST, branch `spec-v0.5`.
+
+- **Measured** (`docs/v0.5-measurements.md`) on `origin/build-v0.4-d` 476d0b5 in a scratch worktree, cloud machine with
+  4 cores and **no GPU** (none to measure; GPU gains are estimates). 12 runs: 720p / 1080p / 4K x ProRes / H.264 comp x
+  preview / export. 1080p ProRes export 25.3 s = drawing 41 %, encoding 35 %, decode 11 %, verify 11 %, join 1 %.
+  4K ProRes export 82.7 s (drawing 52 %). Previews: decode 32-42 % (full-size decode then shrink). All exports verified.
+- **Findings:** drawing is single-threaded float maths over the whole frame; computing only the edge strip is 28x faster
+  on a 4K hard wipe and bit-identical. `prores_ks` costs 6x more than `prores_aw` (53 dB apart). Separately encoded chunks
+  join losslessly (ProRes, H.264, H.265). FFmpeg already uses 100 % of cores to encode, so the cap alone does not speed up.
+- **Dickson's decisions (pop-up):** 65 % of cores (setting); speed line in Fine-tune; GPU export encoding with an off
+  switch; low priority; `prores_aw` under the same switch.
+- **Card:** `docs/tasks/build-v0.5.md`: CP1 CPU speed (large: strip drawing, chunked multi-process render, overlap,
+  early comp hash, small preview decode, priority, `--plain` / `--timings`, `speed_test.bat`), CP2 GPU + window (medium:
+  probe, NVENC/QSV/AMF, `prores_aw`, hw decode, Fine-tune line and switches, CPU fallback). Two lanes possible.
+  Check targets (this machine, C = 3): 1080p ProRes export 25.3 -> 12 s or less, 4K ProRes 82.7 -> 40 s, 1080p
+  preview 4.2 -> 2.5 s. Dickson rows: 3 per checkpoint, need no files. 13 readings for the Desk.
+- **Not decided:** EXR comps, written as needs in the card section 9 and in `docs/open-questions.md`. No app code changed;
+  no v0.4 branch touched.
