@@ -1,13 +1,19 @@
 # Board — now
 
-Written by the Desk only, rewritten every session. Last written 11 Dec 2026 15:11 IST.
+Written by the Desk only, rewritten every session. Last written 11 Dec 2026 15:38 IST.
 
 ## Your next step
 
-**Open the chat `VFX Breakdown Tool · Plan v0.4 rev3`** and carry on there: it does your notes a-d on the prototype,
-then asks for your approval. Prototype: https://claude.ai/artifact/LQ3fvxiXjhVnEC3NLR8f89
+**Answer the first questions in both build chats**, `VFX Breakdown Tool · Build v0.4 A` and `· Build v0.4 B`; then they
+build without stopping. Come back here when either one says it is done.
 
 For the next Desk:
+- 11 Dec 2026 15:38 IST: rev3 reported (78367ea): prototype approved, `build-v0.4.md` rewritten, one v0.4 in 3 checkpoints. Desk checked
+  the card and joined `spec-v0.4-rev2` into the working branch (5c7bbca). Dickson by pop-up: panel order Plate, Assets,
+  Final comp (reading 15 confirmed); **presets keep Style/Shape/Direction** (reading 5 changed, card 2.2 now seven
+  keys); readings 1-4, 6-19 confirmed; start checkpoint 1 = yes; **two lanes** = yes (card 6.0). Started Build v0.4 A
+  (CP1, `build-v0.4-a`) and Build v0.4 B (CP2, `build-v0.4-b`), both Sonnet. A joins first; B merges A then runs its
+  full check; CP3 after both, fresh chat. build-plan v0.4 entry and CLAUDE.md design link updated.
 - 11 Dec 2026 15:11 IST: Plan v0.4 rev2 handed over at a29fdd6 (`spec-v0.4-rev2`): prototype rounds 1-2, 9 decisions in the card's
   Report, not yet approved, build card not rewritten. On Dickson's ask it started `Plan v0.4 rev3` (Fable, medium;
   Dickson's own choice of model), same card and branch. Desk told rev3 to report to the Desk directly. Desk-confirm
@@ -42,7 +48,7 @@ For the next Desk:
 
 ## Waiting on you
 
-1. Plan v0.4 rev3: your notes a-d, then approving the prototype and the size/split question.
+1. The first pop-ups of Build v0.4 A and Build v0.4 B.
 2. Dickson's own test of the 11 Dec build on his real shot: are the wipes visible now? (He reported invisible
    wipes with full-frame PNG layers on 11 Dec morning; the fix is pushed, untested on his PC.)
 3. The artist's install test of the v0.3 ZIP (the other Desk made a form for the report; say "check the report"
@@ -55,8 +61,10 @@ For the next Desk:
 | Chat | State | Doing |
 |---|---|---|
 | `VFX Breakdown Tool · Desk` (the 3rd, started 11 Dec 14:35 IST) | open, THE Desk | Waiting on Dickson's test and the artist's form |
-| `VFX Breakdown Tool · Plan v0.4 rev3` | working | Notes a-d on the prototype, approval, then rewrites `build-v0.4.md` |
-| `VFX Breakdown Tool · Plan v0.4 rev2` | idle, handed over | Archive once rev3 has reported |
+| `VFX Breakdown Tool · Build v0.4 A` | working | Checkpoint 1, the video (branch `build-v0.4-a`) |
+| `VFX Breakdown Tool · Build v0.4 B` | working | Checkpoint 2, the new window (branch `build-v0.4-b`) |
+| `VFX Breakdown Tool · Plan v0.4 rev3` | idle, done | Spec joined into the working branch; archive after the merge to main |
+| `VFX Breakdown Tool · Plan v0.4 rev2` | idle, done | Same |
 | `VFX Breakdown Tool · Plan v0.4` | idle, done | Spec pushed on the branch; archive after the merge |
 | `VFX Breakdown Tool · Plan research v1` | idle, done | Report pushed on the branch; archive after the merge |
 | `VFX Breakdown Tool: Windows install troubleshooting` | idle | Pre-Desk support chat; can be archived once v0.3 is on Dickson's PC |
@@ -78,8 +86,8 @@ Archived: `VFX Breakdown Tool_Build v0.3`, both closed Desks (11 Dec). Do not st
 |---|---|---|
 | `docs/tasks/build-v0.3.md` | Build v0.3 (archived) | done, Desk-checked, awaiting Dickson's and the artist's test, then merge |
 | `docs/tasks/plan-v0.4.md` | Plan v0.4 | done |
-| `docs/tasks/plan-v0.4-rev2.md` | Plan v0.4 rev3 (was rev2) | working |
-| `docs/tasks/build-v0.4.md` | (not started) | being rewritten by Plan v0.4 rev2 |
+| `docs/tasks/plan-v0.4-rev2.md` | Plan v0.4 rev2/rev3 | done, joined |
+| `docs/tasks/build-v0.4.md` | Build v0.4 A (CP1) and B (CP2) | working; CP3 later |
 
 ## Coming after that
 
