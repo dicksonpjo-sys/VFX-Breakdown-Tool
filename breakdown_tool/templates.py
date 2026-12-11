@@ -268,7 +268,9 @@ def build_plan(shot: Shot, seed: Optional[int] = None, template: Optional[str] =
         for l in layers:
             idx = anchor(l) if anchor(l) is not None else default_target
             plate_pic = read_single_frame(shot.plate, idx)
-            pcts.append(changed_percent(plate_pic, Stack(W, H).with_layer(l).compose(idx, plate_pic)))
+            # always measured at full size, so the quick preview skips exactly the assets the export skips
+            full = Layer(l.asset, W, H, st.upscale_filter) if size else l
+            pcts.append(changed_percent(plate_pic, Stack(W, H).with_layer(full).compose(idx, plate_pic)))
         keep = [i for i, pc in enumerate(pcts) if pc >= st.skip_tiny_percent]
         if not keep:
             keep = [max(range(len(layers)), key=lambda i: pcts[i])]

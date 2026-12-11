@@ -470,6 +470,11 @@ Also decided here, without asking, because small and reversible:
 - Not tested: Windows (the `.bat` files), Dickson's real ant shot, a 4K / non-24 fps comp, and the window beyond
   "it opens offscreen and the dialog shows the new grey line".
 
+**Fix after the Desk's bug report (11 Dec, IST evening, commit below).** QUICK PREVIEW with Skip tiny assets on crashed in
+`build_plan`: the skip percentage compared the full-size plate with a preview-size layer. It is now always measured at full
+size, so the preview skips exactly the assets the export skips. New test `test_skip_tiny_same_in_preview_and_export`.
+Re-run: skip tiny / preview tests (4), Clean-equals-v0.3, video truth, settings and presets: all pass.
+
 ## 9. Readings for the Desk
 
 Points decided by reading, not heard from Dickson. The Desk may confirm or change them.
