@@ -1,13 +1,20 @@
 # Board — now
 
-Written by the Desk only, rewritten every session. Last written 11 Dec 2026 16:12 IST.
+Written by the Desk only, rewritten every session. Last written 11 Dec 2026 16:34 IST.
 
 ## Your next step
 
-**Answer the first questions in both build chats**, `VFX Breakdown Tool · Build v0.4 A` and `· Build v0.4 B`; then they
-build without stopping. Come back here when either one says it is done.
+**Test v0.4 checkpoints 1 and 2 on your PC**: download branch `build-v0.4-b` as a ZIP, unzip to a new folder, copy
+`ffmpeg.exe` + `ffprobe.exe` into its `bin`, run `run_windows.bat` once, then do the 6 rows (card section 6). Tell the
+Desk when done; the Desk then asks the checklist by pop-up.
 
 For the next Desk:
+- 11 Dec 2026 16:34 IST: lanes joined. A fix 17d27b7 (skip tiny measured at full size; Desk reproduced the crash and verified the
+  fix). B final 7348f3a (merged A final): Desk full re-run on a clean worktree = pytest 111 passed / 2 skipped,
+  check_window 89/89 (needs apt libegl1 etc.), same as B's report. B fixed: GENERATE after a preview restores the
+  last-style state so the seed gives the same plan. Review step 1 sent to Dickson (link + 6 rows, CP1 + CP2). Next:
+  he says done -> pop-up checklist of the 6 rows -> then start CP3 (fresh Build chat) on his yes. No merge to main
+  before CP3 (card).
 - 11 Dec 2026 16:12 IST: Build v0.4 A reported CP1 final at 192fb11. Desk re-run on a clean worktree: 110 passed, 2 skipped (angled
   up/down = straight line, reading 4), same as A's report; frames ltr/ttb/before-after looked at, correct. Desk told B to
   merge A final, wire real preview + GENERATE + history.json (5.10, left by A), run full check. Waiting on B.
@@ -69,8 +76,8 @@ For the next Desk:
 | Chat | State | Doing |
 |---|---|---|
 | `VFX Breakdown Tool · Desk` (the 3rd, started 11 Dec 14:35 IST) | open, THE Desk | Waiting on Dickson's test and the artist's form |
-| `VFX Breakdown Tool · Build v0.4 A` | done, Desk-checked | CP1 at 192fb11; archive after the join |
-| `VFX Breakdown Tool · Build v0.4 B` | working | Merging A's final, real preview + GENERATE, full check |
+| `VFX Breakdown Tool · Build v0.4 A` | idle, done, Desk-checked | CP1 + fix 17d27b7; archive after v0.4 merges |
+| `VFX Breakdown Tool · Build v0.4 B` | idle, done, Desk-checked | CP1+CP2 joined at 7348f3a; archive after v0.4 merges |
 
 Archived: Build v0.3, both closed Desks, Plan v0.4, Plan research v1, Plan v0.4 rev2 and rev3, Windows install troubleshooting (all work pushed). Do not start work in an archived chat; ask the Desk.
 
