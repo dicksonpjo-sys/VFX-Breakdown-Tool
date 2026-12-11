@@ -1,13 +1,16 @@
 # Board — now
 
-Written by the Desk only, rewritten every session. Last written 11 Dec 2026 14:35 IST.
+Written by the Desk only, rewritten every session. Last written 11 Dec 2026 14:36 IST.
 
 ## Your next step
 
-**Open the chat named `VFX Breakdown Tool · Desk`** (the fresh one started 11 Dec 14:35 IST) and tell it the
-result of your real-shot test: are the wipes visible now?
+**Test the 11 Dec build on your real shot** (pull branch `claude/great-babbage-49sell` on your PC, run
+`run_windows.bat`, render one template) and tell this Desk: are the wipes visible now?
 
 For the next Desk:
+- 11 Dec 2026 14:36 IST: the 3rd Desk (`VFX Breakdown Tool · Desk`) started. Tidy pass: archived both closed Desks; renamed the
+  two Plan chats to the scheme (`VFX Breakdown Tool · Plan v0.4`, `· Plan research v1`), tagged Plan v0.4 `v0.4`.
+  Artist form `reports`: still empty. main still holds only the initial commit; everything is on the branch.
 - 11 Dec 2026 14:35 IST: the Desk started 10 Dec 20:45 UTC renewed itself (293k tokens, over the 150k
   setting) right after Dickson chose it as the one Desk. It is renamed `VFX Breakdown Tool · Desk (10-11 Dec, closed)`.
   Artist test form (db, collection `reports`, empty at 14:35 IST): https://claude.ai/artifact/HG3JnMMCCm4QEYjdGPckWa
@@ -39,14 +42,12 @@ For the next Desk:
 
 | Chat | State | Doing |
 |---|---|---|
-| `VFX Breakdown Tool · Desk (11 Dec 2026, closed)` (the original build chat) | closed | Set up the method pages; handed over to the Desk below |
-| `VFX Breakdown Tool · Desk (10-11 Dec, closed)` | closed | Ran v0.3 build, research, v0.4 plan, made the artist form; renewed 11 Dec 14:35 IST |
-| `VFX Breakdown Tool · Desk` (started 11 Dec 14:35 IST) | open, THE Desk | Waiting on Dickson's test and the artist's form |
-| `VFX Breakdown Tool_Plan v0.4` | idle, done | Spec pushed; can be archived |
-| `VFX Breakdown Tool_Plan research v1` | idle, done | Report pushed; can be archived |
+| `VFX Breakdown Tool · Desk` (the 3rd, started 11 Dec 14:35 IST) | open, THE Desk | Waiting on Dickson's test and the artist's form |
+| `VFX Breakdown Tool · Plan v0.4` | idle, done | Spec pushed on the branch; archive after the merge |
+| `VFX Breakdown Tool · Plan research v1` | idle, done | Report pushed on the branch; archive after the merge |
 | `VFX Breakdown Tool: Windows install troubleshooting` | idle | Pre-Desk support chat; can be archived once v0.3 is on Dickson's PC |
 
-Archived: `VFX Breakdown Tool_Build v0.3`. Do not start work in an archived chat; ask the Desk.
+Archived: `VFX Breakdown Tool_Build v0.3`, both closed Desks (11 Dec). Do not start work in an archived chat; ask the Desk.
 
 ## Where to see it
 
