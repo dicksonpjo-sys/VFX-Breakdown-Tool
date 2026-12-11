@@ -65,3 +65,4 @@ Sizes are token cost for the Build chat: small, medium, large. No calendar dates
 - Batch mode: one parent folder with many shots, one video per shot plus a joined reel.
 - macOS and Linux launchers.
 - Audio carried from the comp into the breakdown.
+- Timeline tab (Dickson, 11 Dec): every shot of a project laid on a timeline, seen all at once, with basic editing.

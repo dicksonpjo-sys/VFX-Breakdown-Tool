@@ -50,6 +50,7 @@ Read these before any work, in this order:
 - Built computer first.
 - Running cost: No paid services. Core functions must not depend on a paid service unless Dickson agrees.
 - The final comp is never decoded or re-encoded: it is joined with `ffmpeg -c copy` and hash-verified.
+  Exception (Dickson, 11 Dec 2026): an optional separate compressed preview file may re-encode it; the real export may not.
 - Export codec, resolution and frame rate come from the final comp. Never downscale an asset.
 - No text or captions are drawn into a video. All wipes are 2D.
 - 100% offline: no network call anywhere in the app. No cloud AI; local models only (Phase 3).

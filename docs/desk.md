@@ -260,3 +260,5 @@ At the start of any session where Dickson asks what's next:
   "as an option", off by default, on the breakdown part only. This relaxes the brief's "no text or captions"
   rule for that one option; the final comp stays untouched.
 - 11 Dec 2026 14:33 IST: two Desk chats existed by accident; Dickson chooses which continues (see the board).
+- 11 Dec 2026 14:44 IST: a separate **compressed preview file** is allowed (Dickson: "Separate preview file"). It may re-encode the
+  comp; the real export still joins the comp with `-c copy` and hash-verifies it. Wipe-direction naming fix folded into v0.4.
