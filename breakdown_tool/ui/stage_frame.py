@@ -5,7 +5,7 @@ Everything is drawn from the Bottle stand-in; nothing is read from the user's fi
 """
 from __future__ import annotations
 
-from PySide6.QtCore import QRectF, Qt
+from PySide6.QtCore import QRectF
 from PySide6.QtGui import QColor, QImage, QPainter
 
 from . import motion, standin

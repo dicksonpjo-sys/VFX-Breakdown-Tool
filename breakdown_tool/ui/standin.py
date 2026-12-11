@@ -9,7 +9,7 @@ from __future__ import annotations
 from functools import lru_cache
 
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QColor, QImage, QLinearGradient, QPainter, QRadialGradient
+from PySide6.QtGui import QColor, QImage, QPainter, QRadialGradient
 
 ASSET_NAMES = ["label", "shine", "splash", "dust_cleanup"]
 ASSET_FILES = ["label_v002.png", "shine_v001.png", "splash_v001.mov", "dust_cleanup_v001.png"]
