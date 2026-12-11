@@ -34,3 +34,4 @@ One dated line per session, newest last: date — which chat (and card) — what
 - 12 Dec 2026 02:03 IST: Plan v0.5 UI started (button-like steps, Settings menu, About folded); goes into the v0.5 fix round.
 - 12 Dec 2026 02:22 IST: Plan v0.5 UI: design page (steps, Settings menu, About fold, Assets buttons), Dickson picked A / recommended x3; spec U1-U4 + rows R1-R3 on `docs/tasks/plan-v0.5-ui.md`.
 - 12 Dec 2026 02:19 IST: Desk joined spec-v0.5-ui (eddd704) into the working branch; U5 release notes accepted; how-to note placed in about-dickson.md.
+- 12 Dec 2026 02:31 IST: Plan v0.5 UI: Dickson changed the Assets buttons to option B (one row: Add… / A–Z order / Open folder); U4 and R3 rewritten, measured 235 of ~266 px.
