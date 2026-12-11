@@ -8,6 +8,10 @@ Written by the Desk only, rewritten every session. Last written 11 Dec 2026 21:0
 small test ZIP with the rows to try. Keep using the chat named `VFX Breakdown Tool · Desk`.
 
 For the next Desk:
+- 11 Dec 2026 21:07 IST: A final 8f43e20 (every row faster than v0.4; numbers in card section 11 addendum). B told to go (merge A, then the
+  working branch at ee8d472). **ProRes choice open**: Dickson skipped the pop-up (aw fastest but ~1.7x bigger files on
+  grain / ks -bits_per_mb 1500 / ks as v0.4); default stays aw; ask again with the v0.5 review. Dickson asked for an
+  **About section in Settings** (developer card, release notes); pop-up: Lane B adds it in v0.5 -> card item 4.10, row 2.5.
 - 11 Dec 2026 21:03 IST: the 4th Desk (`VFX Breakdown Tool · Desk`, session_01SRrqnSe7HAbzEAyxNNjqVh) took over. Tidy pass: archived the
   3rd Desk (all its work pushed, a1b27ce); told Build v0.5 A and B to report to this session from now on (A: 20:42 rulings
   restated, send numbers, Desk picks; B: wait for A's final). A last at ca73522 (WIP), B last at 35d2874. Open items
@@ -126,7 +130,7 @@ For the next Desk:
 
 ## Waiting on you
 
-1. Nothing right now. Next: the v0.5 test ZIP and its rows, after both lanes report and the Desk re-runs.
+1. ProRes default (asked once, skipped; ask with the v0.5 review). Next: the v0.5 test ZIP and its rows, after both lanes report and the Desk re-runs.
 2. Open questions still undecided (`docs/open-questions.md`): Nuke alpha, EXR comps, GPU model.
 
 ## The chats
