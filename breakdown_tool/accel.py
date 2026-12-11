@@ -22,6 +22,9 @@ MAX_GPU_ENCODERS = 2          # consumer NVIDIA cards allow only a few encode se
 VENDORS = [("nvenc", "NVIDIA"), ("qsv", "Intel"), ("amf", "AMD")]      # order of choice
 PROBE_TIMEOUT = 5
 PRORES_AW_PIX = ("yuv422p10le", "yuv444p10le", "yuva444p10le")
+# ---- THE ONE PLACE that decides which fast ProRes encoder is used (Dickson may pick the second line instead):
+PRORES_FAST_ENCODER = "prores_aw"            # 6x faster than prores_ks, 53-61 dB apart
+PRORES_FAST_EXTRA: list[str] = []            # or: PRORES_FAST_ENCODER = "prores_ks" and ["-bits_per_mb", "1500"]
 _NO_WINDOW = media._POPEN_FLAGS
 
 
@@ -111,9 +114,13 @@ def cores_used(cpu_share: int | float, logical: int | None = None) -> tuple[int,
     return max(1, round(n * float(cpu_share) / 100)), n
 
 
-def speed_line(st, pr: Probe | None = None) -> str:
-    """The Fine-tune / render.log line: 'Speed: NVIDIA GPU found, using 3 of 4 cores'."""
-    used, n = cores_used(getattr(st, "cpu_share", 65))
+def speed_line(st_or_cores, pr: Probe | None = None) -> str:
+    """The Fine-tune / render.log / speed_test line: 'Speed: NVIDIA GPU found, using 3 of 4 cores'.
+    Takes the Settings object or the number of cores already worked out."""
+    if isinstance(st_or_cores, int):
+        used, n = max(1, st_or_cores), os.cpu_count() or 1
+    else:
+        used, n = cores_used(getattr(st_or_cores, "cpu_share", 65))
     return f"{(pr or probe()).speed_line()}, using {used} of {n} cores"
 
 
@@ -168,7 +175,7 @@ def fast_encoder_args(ref, base_args: list[str], pr: Probe | None = None) -> lis
     codec = ref.codec_name
     if codec == "prores":
         if (ref.pix_fmt or "yuv422p10le") in PRORES_AW_PIX and "prores_ks" in base_args:
-            return ["prores_aw" if a == "prores_ks" else a for a in base_args]
+            return [PRORES_FAST_ENCODER if a == "prores_ks" else a for a in base_args] + PRORES_FAST_EXTRA
         return base_args
     if codec in ("h264", "hevc"):
         enc = _gpu_for(codec, pr or probe())

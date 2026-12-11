@@ -22,7 +22,7 @@ ADDONS = [("teaser_on", "Comp teaser first", "Opens with 1.5 s of the finished s
           ("label_bar_on", "Label bar", "Shot name | stage. Never on the final comp", "label")]
 DIR_LETTER = {"random": "L", "ltr": "L", "rtl": "R", "ttb": "T", "btt": "B"}
 PRESET_PICS = {"clean": ("wipe", "hard", "L", "none"), "clear": ("swing",), "show": ("wipe", "hard", "L", "slide"), "quick": ("pace", "fast")}
-TAB_LABELS = [("look", "Style & speed"), ("wipe", "Wipe"), ("addons", "Add-ons")]
+TAB_LABELS = [("look", "Style & speed"), ("wipe", "Wipe"), ("addons", "Add-ons"), ("about", "About")]
 
 
 class TabButton(QAbstractButton):

@@ -317,22 +317,10 @@ def encoder_args(ref: MediaInfo, fast: bool = False, threads: int | None = None)
     """
     args = _base_encoder_args(ref)
     if fast:
-        args = _fast_prores(args)
         from . import accel  # local import: accel imports media
         args = accel.fast_encoder_args(ref, args)
     if threads:
         args = [*args, "-threads", str(int(threads))]
-    return args
-
-
-AW_PIX_FMTS = ("yuv422p10le", "yuv444p10le", "yuva444p10le")
-
-
-def _fast_prores(args: list[str]) -> list[str]:
-    """prores_aw makes the same ProRes profile about 6x faster than prores_ks (53 dB apart). Only for the pixel
-    formats it supports; any other ProRes case stays on prores_ks."""
-    if "prores_ks" in args and args[args.index("-pix_fmt") + 1] in AW_PIX_FMTS:
-        return ["prores_aw" if a == "prores_ks" else a for a in args]
     return args
 
 

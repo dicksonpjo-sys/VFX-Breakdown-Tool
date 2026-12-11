@@ -1,0 +1,22 @@
+[
+  {"version": "0.5", "date": "11 Dec 2026", "notes": [
+    "New: Renders and the quick preview are much faster: the video is made in parts side by side, with a faster ProRes encoder.",
+    "New: A graphics card (NVIDIA, Intel or AMD) is used to encode when one is found. One switch in Fine-tune turns all of it off.",
+    "New: Fine-tune shows what was found (\"Speed: ...\") and lets you choose how much of the PC a render may use.",
+    "New: Drag the assets in the assets panel to put them in the order you want them revealed. Remembered for each shot.",
+    "New: The app has its own icon, in the window, the taskbar and the desktop shortcut.",
+    "New: This About section.",
+    "Changed: Assets are now revealed in the order of the list, not in a random order."
+  ]},
+  {"version": "0.4", "date": "11 Dec 2026", "notes": [
+    "New: A Projects screen, and a window with three tabs of picture tiles: Style and speed, Wipe, Add-ons.",
+    "New: Presets Clean, Clear change, Showcase and Quick, and the quick preview file.",
+    "New: Add-ons: comp teaser, before | after ending, difference flash, skip tiny assets, label bar and the grading wipe.",
+    "Changed: Fine-tune numbers now holds only the rare numbers."
+  ]},
+  {"version": "0.3", "date": "10 Dec 2026", "notes": [
+    "New: Still assets are wiped in on the plate frame they were made from.",
+    "New: A redesigned window and a one-click install from files in the folder, with no internet needed.",
+    "Fixed: The final comp is checked frame by frame after every export."
+  ]}
+]

@@ -90,7 +90,7 @@ def collect(ffmpeg_dir: Path, ffmpeg_source: str | None = None) -> list[tuple[Pa
     items += [(ROOT / p, f"{PROGRAM}/{p}") for p in prog]
     pkg = ROOT / "breakdown_tool"
     items += [(p, f"{PROGRAM}/breakdown_tool/{p.relative_to(pkg).as_posix()}")
-              for p in sorted(pkg.rglob("*")) if p.is_file() and "__pycache__" not in p.parts and p.suffix in (".py", ".ttf", ".txt", ".png", ".ico")]
+              for p in sorted(pkg.rglob("*")) if p.is_file() and "__pycache__" not in p.parts and p.suffix in (".py", ".ttf", ".txt", ".png", ".ico", ".json")]
     items += [(p, f"{PROGRAM}/wheels/{p.name}") for p in sorted((ROOT / "wheels").glob("*.whl"))]
     items += [(ffmpeg, f"{PROGRAM}/bin/ffmpeg.exe"), (ffprobe, f"{PROGRAM}/bin/ffprobe.exe"),
               (lic, f"{PROGRAM}/bin/FFMPEG_LICENSE.txt"), (source_note(ffmpeg, ffprobe, ffmpeg_source).encode("utf-8"), f"{PROGRAM}/bin/FFMPEG_SOURCE.txt")]

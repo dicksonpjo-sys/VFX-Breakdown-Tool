@@ -154,7 +154,8 @@ class ShotSettings(QFrame):
         note.setStyleSheet("font-size: 11px; color: #a0a3ab;")
         v.addWidget(note)
         v.addStretch(1)
-        for key, w in (("look", look), ("wipe", wipe), ("addons", add)):
+        from .about import build_about_page
+        for key, w in (("look", look), ("wipe", wipe), ("addons", add), ("about", build_about_page())):
             self.pages[key] = w
             lay.addWidget(w)
 
