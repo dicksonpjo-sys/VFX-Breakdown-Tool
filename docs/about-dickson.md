@@ -21,3 +21,15 @@ Work facts only. No email, phone number, address or account details in this file
 - Do not change live systems dramatically while a release is being built.
 - Never ask for a password, secret key or database password in chat.
 - Before starting any task, say roughly how much it will cost in tokens (small / medium / large).
+
+## How to ask for small look changes (from Plan v0.5 UI, 12 Dec 2026)
+
+- **Where:** tell the **Desk** chat. One message is enough: "Look change: …". The Desk sends it to the Design chat
+  (draws today beside proposed, you pick on the page or by pop-up), then to a Build chat in the next fix round.
+- **What to say:** which panel (e.g. "Shot settings", "Assets panel", "menu bar"), what bothers you ("looks like text",
+  "cut off", "too small"), and what you would like ("should look like a button"). You do not need the exact fix.
+- **A screenshot helps most:** Windows key + Shift + S, drag around the spot, paste it into the chat. Mark it if you like.
+- **Cost:** one or two small changes like this round = **small to medium** (a design page and a short build). Several
+  changes at once in one round costs less than one at a time. Changes to what the video does are never "small".
+- **When:** look changes wait for the next fix round or release, so a build that is being tested is not disturbed.
+

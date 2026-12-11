@@ -1,0 +1,211 @@
+<title>v0.5 UI fix round</title>
+<meta name="claude:search" content="A design comparison page for a dark desktop video tool. It shows today's window beside proposed versions of the step area, a new Settings menu, a folded release-notes list and a row of buttons, drawn at true pixel size. Like a design review board or before-and-after mock-up sheet.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a design review sheet for one owner
+   IDEA the app's own dark window, pinned up as before / after strips
+   PICTURE each mock drawn in the app's real colours at true pixel width (534 px column)
+   COLOUR app ground #1b1c1f, panel #242528, ink #e4e5e8, amber #f0a62b leads, green for "recommended"
+   TYPE Inter for everything (the app uses the system UI font)
+   LAYOUT each item is a band: today left, options right; stacks below 900px */
+:root{color-scheme:dark;--bg:#1b1c1f;--panel:#242528;--in:#1e1f22;--line:#36373c;--hi:#4a4b52;--ink:#e4e5e8;--ink2:#a0a3ab;--ink3:#74777f;--amb:#f0a62b;--ambbg:#2e2a22;--on:#1a1205;--grn:#4fc27a}
+:root[data-theme=light]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:28px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));border-top:1px solid #2d2e33}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:36px;line-height:1.1;letter-spacing:-.02em;margin:0 0 8px}
+h2{font-size:22px;letter-spacing:-.01em;margin:0 0 4px}
+p{margin:6px 0;max-width:72ch}
+.muted{color:var(--ink2)}
+a{color:var(--amb)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:20px;margin-top:16px}
+.cell{background:#202124;border:1px solid var(--line);border-radius:10px;padding:14px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:10px;background:#2b2c30;color:var(--ink2);margin-bottom:8px}
+.tag.rec{background:#1f3a2a;color:var(--grn)}
+.tag.today{background:#3a2424;color:#e5564f}
+.scroll{overflow-x:auto}
+.shot{display:block;border-radius:6px;border:1px solid var(--line)}
+.col{width:534px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 12px 14px;font-size:12px}
+.hd{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.hd b{font-size:12px;letter-spacing:1px}
+.pill{margin-left:auto;font-size:10px;font-weight:600;border-radius:10px;padding:3px 9px;color:var(--grn);background:#1f3a2a}
+.badge{width:20px;height:20px;border-radius:5px;background:var(--amb);color:var(--on);font-weight:700;display:inline-grid;place-items:center;font-size:12px;flex:none}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 12px}
+.tile{height:62px;background:var(--in);border:1px solid var(--line);border-radius:6px;padding:6px;font-size:11px;color:var(--ink2)}
+.tile b{display:block;color:var(--ink);font-weight:500;margin-top:20px}
+.tile.on{background:var(--ambbg);border-color:var(--amb)}
+.seg{display:inline-flex;background:var(--in);border:1px solid var(--line);border-radius:7px;padding:2px;gap:2px}
+.seg span{height:26px;padding:0 12px;display:grid;place-items:center;border-radius:5px;color:var(--ink2);white-space:nowrap;border:1px solid transparent}
+.seg span.on{background:var(--ambbg);border-color:var(--amb);color:var(--ink);font-weight:700}
+.seg span.hov{background:#2c2d32;color:var(--ink)}
+.btns{display:flex;gap:6px}
+.gb{height:28px;padding:0 12px;display:grid;place-items:center;border-radius:6px;border:1px solid #3c3d43;color:var(--ink2);white-space:nowrap}
+.gb.on{border-color:var(--amb);color:var(--ink);background:var(--ambbg);font-weight:700}
+.switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.switch div{height:40px;border-radius:7px;border:1px solid var(--line);background:var(--in);display:flex;align-items:center;gap:8px;padding:0 10px;color:var(--ink2)}
+.switch div.on{border-color:var(--amb);background:var(--ambbg);color:var(--ink);font-weight:700}
+.switch .badge{background:#3a3b41;color:var(--ink2)}
+.switch .on .badge{background:var(--amb);color:var(--on)}
+.line{display:flex;align-items:center;gap:8px;margin-top:4px}
+.note{font-size:13px;color:var(--ink2);margin-top:10px}
+.fit{font-size:13px;color:var(--grn);margin-top:6px}
+.menubar{background:#202124;border-bottom:1px solid #2d2e33;height:24px;display:flex;gap:2px;padding:0 6px;font-size:13px;color:#c2c4ca;width:340px}
+.menubar span{padding:3px 9px;border-radius:4px}
+.menubar span.on{background:#33343a;color:var(--ink)}
+.menu{width:300px;background:var(--panel);border:1px solid var(--hi);padding:4px;margin-left:46px;font-size:13px}
+.menu div{padding:6px 14px;border-radius:4px;display:flex;justify-content:space-between;gap:16px}
+.menu div.sel{background:#3a3b41}
+.menu .sep{height:1px;background:var(--line);margin:4px 6px;padding:0}
+.menu .sub{color:var(--ink3);padding:4px 14px 2px;font-size:11px}
+.menu .k{color:var(--ink3)}
+.about{width:534px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:13px}
+.rel b{color:var(--ink)}
+.rel ul{margin:2px 0 8px;padding-left:18px;color:var(--ink)}
+.fold{display:flex;align-items:center;gap:8px;height:30px;border:1px solid var(--line);border-radius:6px;padding:0 10px;color:var(--ink2);background:var(--in)}
+.fold i{font-style:normal;color:var(--amb)}
+.ap{width:290px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:12px}
+.ap .list{height:70px;border-radius:6px;background:var(--in);margin:8px 0}
+.pick{margin-top:10px;height:36px;padding:0 18px;border-radius:6px;border:1px solid var(--amb);background:transparent;color:var(--amb);font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+.pick:hover{background:var(--ambbg)}
+.pick.chosen{background:var(--amb);color:var(--on)}
+.cell.chosen{border-color:var(--amb)}
+.pickstate{font-size:14px;color:var(--ink);background:var(--ambbg);border:1px solid #5a4a2a;border-radius:6px;padding:8px 12px;display:inline-block}
+h2 .tag{vertical-align:middle;margin:0 0 0 8px}
+ol.src{padding-left:20px}
+ol.src li{margin:4px 0}
+@media(max-width:600px){h1{font-size:28px}}
+</style>
+
+<div class="band" style="border-top:none"><div class="wrap">
+  <h1>v0.5 fix round: steps, Settings menu, About</h1>
+  <p>Today's window (left, real screenshots at 1366 × 696) beside the proposed look (right, drawn in the app's own colours at true size). Pick in the pop-up in the Plan chat. Nothing here changes the video or the render.</p>
+  <p class="muted">Plan v0.5 UI · 12 Dec 2026 02:06 IST · approved prototype: <a href="https://claude.ai/artifact/LQ3fvxiXjhVnEC3NLR8f89">v0.4 prototype</a></p>
+</div></div>
+
+<div class="band"><div class="wrap">
+  <h2>1 · The steps should look clickable <span class="tag rec">You picked: option A</span></h2>
+  <p id="pickstate" class="pickstate">Click "Pick option …" under the look you want. Your pick is saved here and the Plan chat reads it.</p>
+  <p class="muted">Today "Step 1" and "Step 2" are bold text, and the four choices after Step 2 are words with a thin amber line under the open one. At 1366 wide "Step 2 · Or change any choice" is also cut ("…any choi").</p>
+  <div class="row">
+    <div class="cell"><span class="tag today">Today</span><div class="scroll"><img class="shot" src="today_steps.png" width="534" alt="Today's step area"></div></div>
+    <div class="cell"><span class="tag rec">Option A · recommended · numbered steps + one switch bar</span>
+      <div class="scroll"><div class="col">
+        <div class="hd"><b>SHOT SETTINGS</b><span class="muted">one place, remembered for every shot</span></div>
+        <div class="line"><span class="badge">1</span><b>Pick a preset</b><span class="muted">one click sets everything below</span><span class="pill">Preset: Clear change</span></div>
+        <div class="tiles"><div class="tile">&nbsp;<b>Clean</b></div><div class="tile on">&nbsp;<b>Clear change</b></div><div class="tile">&nbsp;<b>Showcase</b></div><div class="tile">&nbsp;<b>Quick</b></div></div>
+        <div class="line"><span class="badge">2</span><b style="margin-right:6px">Or change any choice</b>
+          <span class="seg"><span class="on">Style &amp; speed</span><span class="hov">Wipe</span><span>Add-ons · 2 on</span></span></div>
+      </div></div>
+      <p class="note">The "1" and "2" are the same amber number boxes as Plate / Assets / Final comp. The three choices sit in one dark bar; the open one is filled like a picked tile (amber edge), the one under the mouse lights up. About leaves this bar (it moves to the Settings menu, item 2).</p>
+      <button class="pick" data-opt="A">Pick option A</button>
+      <p class="fit">Fits: about 430 px of the 510 px row; "Or change any choice" is no longer cut.</p>
+    </div>
+    <div class="cell"><span class="tag">Option B · separate buttons</span>
+      <div class="scroll"><div class="col">
+        <div class="line"><span class="badge">2</span><b style="margin-right:6px">Or change any choice</b>
+          <span class="btns"><span class="gb on">Style &amp; speed</span><span class="gb">Wipe</span><span class="gb">Add-ons · 2 on</span></span></div>
+      </div></div>
+      <p class="note">Each choice is its own outlined button (the app's "ghost" button); the open one has the amber edge. Clearly buttons, but four outlined boxes in a row look busier than A.</p>
+      <button class="pick" data-opt="B">Pick option B</button>
+    </div>
+    <div class="cell"><span class="tag">Option C · two big step buttons, one step shown at a time</span>
+      <div class="scroll"><div class="col">
+        <div class="switch"><div><span class="badge">1</span>Pick a preset</div><div class="on"><span class="badge">2</span>Change any choice</div></div>
+        <div class="line"><span class="seg"><span class="on">Style &amp; speed</span><span>Wipe</span><span>Add-ons · 2 on</span></span><span class="pill">Preset: Clear change</span></div>
+      </div></div>
+      <p class="note">Step 1 and Step 2 become two large buttons; clicking one shows only that step. Frees room, but the preset tiles are hidden while you change choices. Biggest change of the three.</p>
+      <button class="pick" data-opt="C">Pick option C</button>
+    </div>
+  </div>
+</div></div>
+
+<div class="band"><div class="wrap">
+  <h2>2 · A Settings menu next to File <span class="tag rec">You picked: recommended</span></h2>
+  <p class="muted">Today the menu bar has File and Help. "Fine-tune numbers" sits in File; the small-screen choice sits inside Fine-tune; About is the last tab of Shot settings. Nothing new is added: the menu only gathers what is already there.</p>
+  <div class="row">
+    <div class="cell"><span class="tag today">Today</span><div class="scroll"><img class="shot" src="today_menubar.png" width="700" style="max-width:none" alt="Today's menu bar"></div></div>
+    <div class="cell"><span class="tag rec">Proposed · recommended</span>
+      <div class="scroll"><div class="menubar"><span>File</span><span class="on">Settings</span><span>Help</span></div>
+      <div class="menu">
+        <div class="sel">Fine-tune numbers…<span class="k">Ctrl+,</span></div>
+        <div class="sep"></div>
+        <div class="sub">When the screen is too small</div>
+        <div>✓&nbsp; Scroll the Shot settings column</div>
+        <div>&nbsp;&nbsp;&nbsp; Shrink the whole window</div>
+        <div class="sep"></div>
+        <div>About VFX Breakdown Tool…</div>
+      </div></div>
+      <p class="note">Fine-tune numbers moves here from File (same shortcut). The small-screen choice is the same setting as in Fine-tune, now one click away. About opens the existing About page in its own small window.</p>
+    </div>
+  </div>
+</div></div>
+
+<div class="band"><div class="wrap">
+  <h2>3 · About shows the 3 newest updates; older ones folded <span class="tag rec">You picked: one fold row</span></h2>
+  <p class="muted">Today every release is listed open (three so far, so you will first see the fold when v0.6 arrives).</p>
+  <div class="row">
+    <div class="cell"><span class="tag today">Today</span><div class="scroll"><img class="shot" src="today_about.png" width="534" alt="Today's About"></div></div>
+    <div class="cell"><span class="tag rec">Proposed · recommended · one fold row</span>
+      <div class="scroll"><div class="about rel">
+        <b>WHAT'S NEW</b>
+        <p><b>v0.6</b> <span class="muted">… (newest)</span></p><ul><li>…</li></ul>
+        <p><b>v0.5</b> <span class="muted">11 Dec 2026</span></p><ul><li>New: The app has its own icon…</li><li>New: Drag the assets to set the reveal order…</li></ul>
+        <p><b>v0.4</b> <span class="muted">11 Dec 2026</span></p><ul><li>New: A Projects screen…</li></ul>
+        <div class="fold"><i>▸</i> Older updates (1) <span class="muted">· v0.3</span></div>
+      </div></div>
+      <p class="note">One row "▸ Older updates (n)" under the third release; click it to open all older ones (▾), click again to close. It opens closed every time.</p>
+    </div>
+  </div>
+</div></div>
+
+<div class="band"><div class="wrap">
+  <h2>4 · The three Assets buttons, cut off at 1366 wide <span class="tag rec">You picked: two rows</span></h2>
+  <p class="muted">Measured offscreen at 1366 × 696: the buttons need 349 px, the panel gives about 266 px, so each is squeezed to 83 px ("Reset to name order" needs 145).</p>
+  <div class="row">
+    <div class="cell"><span class="tag today">Today</span><div class="scroll"><img class="shot" src="today_assets.png" width="290" alt="Today's Assets panel"></div></div>
+    <div class="cell"><span class="tag rec">Option A · recommended · two rows</span>
+      <div class="scroll"><div class="ap"><div class="list"></div>
+        <div class="btns"><span class="gb">Add files…</span><span class="gb">Open folder</span></div>
+        <div class="btns" style="margin-top:6px"><span class="gb">Reset to name order</span></div></div></div>
+      <p class="note">All words whole; costs 34 px of list height (the list scrolls).</p>
+    </div>
+    <div class="cell"><span class="tag">Option B · one row, shorter words</span>
+      <div class="scroll"><div class="ap"><div class="list"></div>
+        <div class="btns"><span class="gb">Add…</span><span class="gb">A–Z order</span><span class="gb">Open folder</span></div></div></div>
+      <p class="note">Keeps one row; "A–Z order" is less clear than the full words.</p>
+    </div>
+  </div>
+</div></div>
+
+<div class="band"><div class="wrap">
+  <h2>What the research says</h2>
+  <ol class="src">
+    <li>The open tab must stand out clearly, but the others must still look clickable, not faded into text. <a href="https://www.nngroup.com/articles/tabs-used-right/">NN/g, Tabs used right</a></li>
+    <li>A segmented bar is best for 2 to 5 closely related views of the same thing (our three choices). <a href="https://learn.microsoft.com/en-us/windows/apps/design/controls/selector-bar">Microsoft, Selector bar</a> · <a href="https://developer.apple.com/design/human-interface-guidelines/segmented-controls">Apple, Segmented controls</a></li>
+    <li>Windows menus: keep standard menus where people expect them, and do not put the same item in two menus. <a href="https://learn.microsoft.com/en-us/windows/win32/uxguide/cmd-menus">Microsoft, Menus</a></li>
+    <li>Fold content only when people rarely need most of it: old release notes are a good fit, the newest ones stay open. <a href="https://www.nngroup.com/articles/accordions-on-desktop/">NN/g, Accordions on desktop</a></li>
+  </ol>
+</div></div>
+
+<script>
+{
+const btns=[...document.querySelectorAll('.pick')];
+const st=document.getElementById('pickstate');
+function show(opt,msg){btns.forEach(b=>{const on=b.dataset.opt===opt;b.classList.toggle('chosen',on);b.textContent=on?'Picked: option '+b.dataset.opt:'Pick option '+b.dataset.opt;b.closest('.cell').classList.toggle('chosen',on)});if(msg)st.textContent=msg}
+let db=null;
+btns.forEach(b=>b.addEventListener('click',async()=>{
+  const opt=b.dataset.opt;show(opt,'Saving option '+opt+'…');
+  if(!db){st.textContent='Could not save here. Tell the Plan chat: option '+opt+'.';return}
+  try{await db.doc('picks/steps').set({option:opt,at:new Date().toString()});show(opt,'Saved: option '+opt+'. Go back to the Plan chat and say "picked".')}
+  catch(e){st.textContent='Could not save ('+(e&&e.code||'error')+'). Tell the Plan chat: option '+opt+'.'}
+}));
+(async()=>{
+  try{db=await window.claude?.use?.('db')}catch(e){db=null}
+  if(!db)return;
+  try{const snap=await db.doc('picks/steps').get();if(snap.exists){const d=snap.data();if(d&&['A','B','C'].includes(d.option))show(d.option,'Saved: option '+d.option+'. You can change it by clicking another.')}}catch(e){}
+})();
+}
+</script>
