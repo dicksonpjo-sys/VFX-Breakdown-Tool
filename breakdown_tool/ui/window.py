@@ -14,6 +14,7 @@ from .. import __version__
 from ..app import RenderWorker, open_in_explorer, show_in_folder
 from ..project import Shot, ShotError, load_shot
 from ..projects import Project, ShotFolder, default_projects_root
+from ..preview_file import default_preview_path, preview_size
 from ..render import RenderResult, default_output_path
 from ..templates import TEMPLATES
 from . import contract
@@ -21,9 +22,9 @@ from .actionbar import ActionBar
 from .filepanel import FilePanel
 from .finetune import FineTuneDialog, restored
 from .previewpanel import PreviewPanel
-from .quickstub import QuickPreviewStub
 from .shotsettings import ShotSettings
 from .sidebar import Sidebar
+from .workers import PreviewWorker
 
 MIN_W, MIN_H = 1366, 696
 
@@ -42,6 +43,8 @@ class MainWindow(QMainWindow):
         self.last_result: Optional[RenderResult] = None
         self.preview_path: Optional[Path] = None
         self.skipped: dict[str, float] = {}
+        self.last_preview = None
+        self.preview_seed: Optional[int] = None      # GENERATE right after a preview reuses its seed
         self._status_timer = QTimer(self)
         self._status_timer.setSingleShot(True)
         self._status_timer.setInterval(0)
@@ -66,7 +69,7 @@ class MainWindow(QMainWindow):
         files.setSpacing(8)
         self.card_in, self.card_as, self.card_out = FilePanel("INPUT"), FilePanel("ASSETS"), FilePanel("OUTPUT")
         for c in (self.card_in, self.card_as, self.card_out):
-            c.changed.connect(self.refresh_status)
+            c.changed.connect(self._files_changed)
         files.addWidget(self.card_in)
         files.addWidget(self.card_as, 1)
         files.addWidget(self.card_out)
@@ -267,7 +270,12 @@ class MainWindow(QMainWindow):
             self.crumb.setText(part("Project", self.project.name) + " <span style='color:#5f626a'>&nbsp;›&nbsp;</span> " + part("Shot", self.shot_folder.name))
 
     # -- choices
+    def _files_changed(self):
+        self.preview_seed = None
+        self.refresh_status()
+
     def _choices_changed(self):
+        self.preview_seed = None
         self.preview.set_settings(self.st)
         if self.bar_state in ("previewReady", "done"):
             self.refresh_status()
@@ -284,6 +292,7 @@ class MainWindow(QMainWindow):
         else:
             return
         contract.save(self.st)
+        self.preview_seed = None
         self.settings_panel.set_settings(self.st)
         self.preview.set_settings(self.st)
 
@@ -336,24 +345,32 @@ class MainWindow(QMainWindow):
         self.bar.set_mode("busy")
         worker.start()
 
-    # -- quick preview (stub until Lane A's preview file is merged)
+    # -- quick preview
     def quick_preview(self):
         try:
             shot = self.current_shot()
         except Exception as e:  # noqa: BLE001
             QMessageBox.warning(self, "Not ready", str(e))
             return
-        out = Path(default_output_path(shot, self.shot_folder.folder("BREAKDOWN")))
-        path = str(out.with_name(out.stem + "_preview.mp4"))
-        w = QuickPreviewStub(path)
+        path = default_preview_path(shot, self.shot_folder.folder("BREAKDOWN"))
+        template = None if self.st.template_choice == "random" else self.st.template_choice
+        w = PreviewWorker(shot, None, template, path, self.st)
+        self.preview_seed = w.seed
         w.finished_ok.connect(self._preview_done)
-        self._start(w, "Making the quick preview…", "STUB: the real quick preview comes with Lane A. This only checks the window.")
+        pw, ph = preview_size(shot.width, shot.height)
+        self._start(w, "Making the quick preview…", f"Half size ({pw}x{ph}), H.264, fast settings. The real export is not touched.")
 
-    def _preview_done(self, path: str):
-        self.preview_path = Path(path)
+    def _preview_done(self, res):
+        self.preview_path = Path(res.output_path)
+        self.last_preview = res
         self.bar_state = "previewReady"
-        self.bar.set_status("done", f"Quick preview ready: {Path(path).name}", "STUB file. Happy with the choices? Press GENERATE for the full-quality export.")
+        mb = self.preview_path.stat().st_size / 1e6
+        fps = self.shot.plate.fps_float
+        self.bar.set_status("done", f"Quick preview ready: {self.preview_path.name}",
+                            f"{res.size[0]}x{res.size[1]} · H.264 · {mb:.1f} MB · {res.total_frames / fps:.1f} s. "
+                            "Happy with it? Press GENERATE for the full-quality export.")
         self.bar.set_mode("ready", has_preview=True)
+        self.mark_skipped(res.plan.skipped)
 
     # -- generate
     def generate(self):
@@ -364,7 +381,7 @@ class MainWindow(QMainWindow):
             return
         template = None if self.st.template_choice == "random" else self.st.template_choice
         out = default_output_path(shot, self.shot_folder.folder("BREAKDOWN"))
-        w = RenderWorker(shot, None, template, out, self.st)
+        w = RenderWorker(shot, self.preview_seed, template, out, self.st)
         w.finished_ok.connect(self.on_done)
         self._start(w, "Rendering the full breakdown…", "Reading the plate")
 
@@ -389,10 +406,19 @@ class MainWindow(QMainWindow):
         self.bar_state = "done"
         self.bar.set_status("failed" if res.comp_verified is False else "done", f"Done. {verified}", sub)
         self.bar.set_mode("done", has_preview=self.preview_path is not None, again=True)
-        self.mark_skipped(getattr(res, "skipped", None))
+        self.mark_skipped(res.plan.skipped)
         if self.shot_folder:
-            self.shot_folder.add_history({"template": p.template, "seed": p.seed, "output": Path(res.output_path).name,
-                                          "verified": res.comp_verified, "asset_order": p.asset_order, "wipes": p.wipe_styles})
+            self.shot_folder.add_history(self.history_entry(res))
+
+    def history_entry(self, res) -> dict:
+        """Card 5.10: the preset name (or Custom), the ten choices, the seed and the skipped assets."""
+        st, p = self.st, res.plan
+        cur = contract.current_preset(st)
+        return {"preset": contract.PRESETS[cur][0] if cur else "Custom",
+                "choices": {k: getattr(st, k) for k in ("template_choice", "wipe_shape_choice", "wipe_move_choice", "movement_choice",
+                                                        "pacing_preset", "teaser_on", "diff_flash_on", "skip_tiny_on", "ending_on", "label_bar_on")},
+                "template": p.template, "seed": p.seed, "output": Path(res.output_path).name, "verified": res.comp_verified,
+                "asset_order": p.asset_order, "wipes": p.wipe_styles, "skipped": [{"asset": n, "percent": pc} for n, pc in p.skipped]}
 
     def mark_skipped(self, skipped):
         """Grey out assets the last render or preview skipped, with the measured number (card 4.1)."""

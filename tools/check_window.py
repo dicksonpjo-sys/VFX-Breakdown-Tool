@@ -88,7 +88,7 @@ def too_big(root: QWidget) -> list[str]:
 def make_project() -> Project:
     ts = TMP / "ts"
     import subprocess
-    subprocess.run([sys.executable, str(ROOT / "tools" / "make_test_shot.py"), str(ts)], check=True, capture_output=True)
+    subprocess.run([sys.executable, str(ROOT / "tools" / "make_test_shot.py"), str(ts), "--tiny"], check=True, capture_output=True)
     proj = Project.create(TMP / "Projects", "ANT_SPOT")
     proj.add_shot("SH010")
     sf = proj.shot("SH010")
@@ -254,13 +254,27 @@ def main(shots: bool):
     w.resize(1366, 696)
     pump(150)
 
-    # QUICK PREVIEW (stub) then GENERATE (v0.3 renderer) through the workers
+    # QUICK PREVIEW then GENERATE through the workers: Left -> Right, hard edge, skip tiny on
+    w.settings_panel.tiles["wipe_move_choice"]["ltr"].click()
+    w.settings_panel.tiles["wipe_shape_choice"]["hard"].click()
+    if not w.st.skip_tiny_on:
+        w.settings_panel.addon_tiles["skip_tiny_on"].click()
+    pump(100)
     w.bar.quick_btn.click()
     pump(100)
     grab(w, "v04_main_rendering_preview", False)
     check(not w.bar.quick_btn.isEnabled() and not w.bar.gen_btn.isEnabled(), "buttons disabled while busy")
     wait(lambda: w.bar_state == "previewReady", 60, "quick preview")
-    check(w.preview_path is not None and w.preview_path.exists(), "preview file exists (STUB)")
+    check(w.preview_path is not None and w.preview_path.exists(), "preview file exists")
+    pv = w.last_preview
+    shot = w.shot
+    check(pv is not None and pv.size == (shot.width // 2 // 2 * 2, shot.height // 2 // 2 * 2), f"preview is half size: {pv and pv.size}")
+    check(pv is not None and not pv.warnings and pv.total_frames == pv.plan.total_frames + shot.comp.frame_count, "preview frames = plan + comp")
+    check(pv is not None and all("left" in x.lower() or "ltr" in x.lower() or "->" in x or "→" in x for x in pv.plan.wipe_styles) if pv else False,
+          f"preview wipes go left to right: {pv and pv.plan.wipe_styles}")
+    check(pv is not None and len(pv.plan.skipped) == 1, f"skip tiny: one asset skipped {pv and pv.plan.skipped}")
+    check(any("Skipped: only" in r.note.fullText() for r in w.card_as.rows.values()), "skipped note shown after the preview")
+    seed = w.preview_seed
     grab(w, "v04_main_preview_ready", shots)
     w.bar.gen_btn.click()
     pump(300)
@@ -268,6 +282,11 @@ def main(shots: bool):
     wait(lambda: w.bar_state in ("done", "ready"), 300, "generate")
     check(w.bar_state == "done" and w.last_result is not None, "GENERATE finished")
     check(w.last_result is not None and w.last_result.comp_verified is True, "Final comp untouched, verified")
+    lr = w.last_result
+    check(lr is not None and lr.plan.seed == seed == pv.plan.seed, "GENERATE after the preview reuses its seed")
+    check(lr is not None and lr.total_frames == pv.total_frames, f"export frames = preview frames ({lr and lr.total_frames} vs {pv.total_frames})")
+    h = w.shot_folder.history()[-1]
+    check(h.get("preset") == "Custom" and len(h.get("choices", {})) == 10 and h.get("seed") == seed and h.get("skipped"), f"history.json entry: {h}")
     check("verified" in w.bar.title.fullText(), "done line: " + w.bar.title.fullText())
     check(w.bar.gen_btn.text() == "GENERATE AGAIN" and w.bar.open_btn.isVisibleTo(w), "done buttons")
     pump(100)
