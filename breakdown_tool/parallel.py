@@ -32,6 +32,8 @@ class EncodeSpec:
     fast: bool = False
     enc_args: Optional[list] = None
     tag_colors: bool = True
+    cpu_bound: bool = False       # libx264 / libx265 export: one single-threaded encoder per core
+    preview: bool = False         # the quick preview: always one piece (worker start-up costs more than it saves)
 
 
 @dataclass
@@ -45,8 +47,13 @@ class DrawResult:
     notes: list[str] = field(default_factory=list)
 
 
-def worker_count(cores: int) -> int:
-    return max(1, cores // 2)
+MIN_PARALLEL_FRAMES = 96      # a shorter plan is drawn in one piece: worker start-up would cost more than it saves
+
+
+def worker_count(cores: int, cpu_encoder: bool = False) -> int:
+    """C // 2 workers (one Python drawer + one multi-threaded encoder each). With a CPU-bound encoder that scales
+    badly over threads (libx264 / libx265) one single-threaded encoder per core is faster: workers = C."""
+    return max(1, cores if cpu_encoder else cores // 2)
 
 
 def split_chunks(plan: Plan, workers: int) -> list[tuple]:
@@ -124,8 +131,8 @@ def draw_parts(shot: Shot, plan: Plan, spec: EncodeSpec, tmp_dir: str, ext: str,
                plain: bool = False, low_priority: bool = False, base_done: int = 0) -> DrawResult:
     """Draw and encode the breakdown part. Returns the part files in order (the caller joins and removes them)."""
     t0 = time.time()
-    workers = worker_count(cores)
-    chunks = split_chunks(plan, workers)
+    workers = worker_count(cores, cpu_encoder=spec.cpu_bound)
+    chunks = split_chunks(plan, workers) if plan.total_frames >= MIN_PARALLEL_FRAMES and not spec.preview else [(0, plan.total_frames)]
     threads = max(1, cores // workers)
     if plain:
         chunks, workers, threads = [(0, plan.total_frames)], 1, None

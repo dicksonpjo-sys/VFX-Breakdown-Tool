@@ -96,7 +96,7 @@ def make_preview(shot: Shot, plan: Plan, output_path: str, progress: Optional[Pr
         with ThreadPoolExecutor(max_workers=1) as pool:
             comp_future = pool.submit(scale_comp)
             t1 = time.time()
-            drawn = draw_parts(shot, plan, EncodeSpec(enc_args=X264, tag_colors=False), tmp_dir, ".mp4", cores,
+            drawn = draw_parts(shot, plan, EncodeSpec(enc_args=X264, tag_colors=False, preview=True), tmp_dir, ".mp4", cores,
                                progress, total, cancel, plain=plain, low_priority=media.LOW_PRIORITY)
             stage["draw+encode"] = time.time() - t1
             progress(plan.total_frames, total, "Scaling the final comp down for the preview")

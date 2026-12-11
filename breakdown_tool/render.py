@@ -104,7 +104,7 @@ def _render_once(shot, plan, output_path, progress, verify, cancel, st, plain, t
     media.log(f"=== render {time.strftime('%Y-%m-%d %H:%M:%S')} -> {output_path}")
     log_inputs(shot, plan)
     cores = 1 if plain else st.cores_used()
-    spec = EncodeSpec(fast=bool(st.fast_encoding) and not plain)
+    spec = EncodeSpec(fast=bool(st.fast_encoding) and not plain, cpu_bound=shot.comp.codec_name in ("h264", "hevc"))
     media.log(f"SPEED: {os.cpu_count()} logical cores, using {cores} ({st.cpu_share} %), plain={plain}")
     media.log("ENCODER: " + " ".join(media.encoder_args(shot.comp, fast=spec.fast)))
 
