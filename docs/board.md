@@ -1,6 +1,6 @@
 # Board — now
 
-Written by the Desk only, rewritten every session. Last written 11 Dec 2026 18:12 IST.
+Written by the Desk only, rewritten every session. Last written 11 Dec 2026 18:48 IST.
 
 ## Your next step
 
@@ -8,6 +8,12 @@ Nothing needed now. Build v0.4 C (checkpoint 3) and D (checkpoint 4) are working
 report, or ask for a % update.
 
 For the next Desk:
+- 11 Dec 2026 18:48 IST: C reported CP3 final fa7ea8c; Desk re-run 136/2, window 89/89, cp3 149/149 (match). D joined C at 476d0b5:
+  148/2, window 89, projects 17, cp3 145/4 (4 = test expects shot page, CP4 opens on Projects; Desk let D fix
+  tools/check_cp3.py, and add `--ffmpeg-source` to build_handover_zip.py). gyan.dev refuses this cloud (503): FFmpeg
+  for the ZIP = BtbN ffmpeg-master-latest-win64-gpl (exes ~173 MB each, ZIP ~300 MB), downloaded to the Desk scratchpad.
+  Dickson asked for GPU speed: v0.5 "speed" added to build-plan; Plan v0.5 started in parallel (`docs/tasks/plan-v0.5.md`,
+  branch `spec-v0.5`).
 - 11 Dec 2026 18:12 IST: Dickson watched the 3 CP1 videos: "All good I checked good to go". CP1 seen by him; real-shot test with the final v0.4 ZIP.
 - 11 Dec 2026 18:11 IST: rev4 reported (2a2e1f1): prototype rev4 approved 17:53 IST, Bottle stand-in, CP3 rewritten, CP4 added,
   lanes C/D. Desk checked the card, joined `spec-v0.4-rev4` into the working branch. Dickson by pop-up: two lanes =
@@ -95,6 +101,7 @@ For the next Desk:
 | `VFX Breakdown Tool · Desk` (the 3rd, started 11 Dec 14:35 IST) | open, THE Desk | Waiting on Dickson's test and the artist's form |
 | `VFX Breakdown Tool · Build v0.4 C` | working | CP3: moving Bottle pictures, no stretch, no dimming, FFmpeg in ZIP (`build-v0.4-c`) |
 | `VFX Breakdown Tool · Build v0.4 D` | working | CP4: Projects screen (`build-v0.4-d`) |
+| `VFX Breakdown Tool · Plan v0.5` | working | Speed release: measure, multi-core, GPU (`spec-v0.5`) |
 | `VFX Breakdown Tool · Plan v0.4 rev4` | idle, done | Spec joined; archive after v0.4 merges |
 | `VFX Breakdown Tool · Build v0.4 A` | idle, done, Desk-checked | CP1 + fix 17d27b7; archive after v0.4 merges |
 | `VFX Breakdown Tool · Build v0.4 B` | idle, done, Desk-checked | CP1+CP2 joined at 7348f3a; archive after v0.4 merges |
