@@ -130,6 +130,20 @@ no slower than v0.4 (probe in the background); every A-G render still verifies; 
 `accel.FORCE` env var `VFX_ACCEL=nvenc`) the chosen arguments are the ones in 4.2, and a failing fake GPU encoder falls
 back to the CPU and still verifies. Real GPU numbers come from Dickson's row 2.3.
 
+### 4.9 App icon (added by the Desk, 11 Dec 2026 20:58 IST, Dickson: "Use it as the App icon, it must also reflect in the desktop shortcut")
+Lane B. Files are ready: `breakdown_tool/assets/app_icon.png` (1024 px, transparent) and `breakdown_tool/assets/app_icon.ico`
+(16, 24, 32, 48, 64, 128, 256). Use them everywhere:
+- Window and taskbar: `QApplication.setWindowIcon` / main window icon from `app_icon.ico` (PNG fallback); on Windows set
+  an AppUserModelID first so the taskbar shows this icon, not Python's.
+- Desktop shortcut (`run_windows.bat` step 5): point `IconLocation` at `breakdown_tool\assets\app_icon.ico`. It must also
+  **update an existing shortcut** (today it is created only once, so Dickson's current shortcut would keep the old
+  look): if the .lnk exists, set its IconLocation again. Offline, no download.
+- `VFXBreakdownTool.spec`: `icon=` the .ico, and add `breakdown_tool/assets` to `datas`.
+- `tools/build_handover_zip.py`: include `breakdown_tool/assets/`; test that the ZIP holds both files.
+- Test: the window's icon is not null; `run_windows.bat` names `app_icon.ico` in both the create and the update path.
+Dickson row 2.4: after `run_windows.bat`, the desktop shortcut, the window title bar and the taskbar all show the
+amber split-frame icon.
+
 ## 5. Tests
 
 1. **Same picture.** For templates A-G and presets Clean / Clear change / Showcase, seed 7, 720p test shot: drawn frames
