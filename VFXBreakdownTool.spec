@@ -13,7 +13,7 @@ a = Analysis(
     ["VFXBreakdownTool.py"],
     pathex=[],
     binaries=binaries,
-    datas=[],
+    datas=[("breakdown_tool/fonts", "breakdown_tool/fonts")],
     hiddenimports=["PySide6.QtSvg"],
     hookspath=[],
     runtime_hooks=[],

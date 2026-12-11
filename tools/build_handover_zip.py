@@ -32,7 +32,7 @@ def collect() -> list[tuple[Path, str]]:
     items: list[tuple[Path, str]] = [(ROOT / "README.txt", "README.txt")]
     prog = [
         "run_windows.bat", "VFXBreakdownTool.py", "requirements.txt", "README.md",
-        "tools/make_test_shot.py", "bin/PUT_FFMPEG_HERE.txt",
+        "tools/make_test_shot.py", "bin/PUT_FFMPEG_HERE.txt", "test_presets.bat", "test_direction.bat",
     ]
     items += [(ROOT / p, f"{PROGRAM}/{p}") for p in prog]
     items += [(p, f"{PROGRAM}/breakdown_tool/{p.name}") for p in sorted((ROOT / "breakdown_tool").glob("*.py"))]

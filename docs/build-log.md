@@ -13,3 +13,5 @@ One dated line per session, newest last: date — which chat (and card) — what
 - 11 Dec 2026 — Plan v0.4 rev3: prototype round 3 + tidy pass approved by Dickson (3 tabs, fits 1366x768, Inter); docs/tasks/build-v0.4.md rewritten as one v0.4 in three checkpoints.
 - 11 Dec 2026 — Desk (3rd): v0.4 spec joined; presets keep wipe picks; Build v0.4 A (CP1) and B (CP2) started as two lanes.
 - 11 Dec 2026 — Desk (3rd): v0.4 lanes A and B joined on build-v0.4-b (7348f3a); Desk re-run 111 pass / 2 skip, window 89/89; Dickson's 6 rows sent.
+- 11 Dec 2026 — Build v0.4 B (Lane B): checkpoint 2 built on `build-v0.4-b`: new one-window UI under breakdown_tool/ui/, Inter bundled, Lane A first commit merged; 81 window checks pass; real preview/render tests wait for Lane A final.
+- 11 Dec 2026 — Build v0.4 A (checkpoint 1): settings keys + migration + presets (first commit `ca1dab3`), wipe shape x direction, teaser / difference flash / before | after ending / skip tiny / slide and scale / grading / label bar, quick preview file, CLI `--preset --set --preview`, two test .bat files, pytest suite.

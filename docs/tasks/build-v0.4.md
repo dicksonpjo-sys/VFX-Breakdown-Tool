@@ -286,7 +286,7 @@ Check targets, worked out before any code:
 | Export frames | plan frames + comp frames, exactly, and "Final comp section verified: identical" |
 | Window | 1366 x 696: no scroll bar on any of the 3 tabs; no text cut off except file names and info lines ("…") |
 
-### Checkpoint 1: the video (large) [ ]
+### Checkpoint 1: the video (large) [x]
 Sections 2, 3, 5 and the CLI. The v0.3 window stays, with one change: in `GenerateDialog` the Wipe type and
 Direction rows are removed and a grey line says "Wipe shape, direction and presets come with the new window. This
 build uses the preset: Clear change." Add `test_presets.bat` (drop a shot folder on it: four quick previews named
@@ -315,7 +315,7 @@ Video frames to save (960 px wide, look at each): `v04_before_after_rest`, `_swe
    sweeps across and back, then the whole final comp plays. Is what changed in the shot clear now?
 3. Drop the folder on `test_direction.bat` and play `_ltr`: every wipe travels left to right. `_ttb`: top to bottom.
 
-### Checkpoint 2: the new window (large) [ ]
+### Checkpoint 2: the new window (large) [x] built 11 Dec 2026 (Lane B), joined with Lane A and tested
 Sections 1.1, 1.2, 4.1, 4.3 (stills). Remove both test .bat files' mention from the README (keep the files).
 Tests: drive the window offscreen at 1366x696 and at 1920x1040: click every tile on every tab, every preset
 (the seven keys equal 2.2, the pill reads right, Style/Shape/Direction picked before are unchanged), change one Speed or
@@ -366,6 +366,124 @@ checkpoint's commits. No live service, no data change.
 Fill a "Report" section at the end of this card after each checkpoint, as in build-v0.3.md section 5: commits,
 screenshots and what you saw in them, test results with numbers, ZIP size, choices made where this card was open,
 what could not be tested here.
+
+### Report: checkpoint 2 (Lane B), 11 Dec 2026 16:00 IST
+
+**Commits** on `build-v0.4-b`: window work (first commit), then the merge of `origin/build-v0.4-a` (A's first commit `ca1dab3`:
+real `settings.py` keys, migration, `presets.py`), then the swap of my temporary stand-in for A's real files. No file of
+Lane A was edited.
+
+**What was built.** New window in small files under `breakdown_tool/ui/`: `window.py` (wiring), `sidebar.py`, `filepanel.py`
+(three matching panels), `shotsettings.py` (presets + three tabs), `tiles.py`, `pics.py` + `reveal.py` + `standin.py`
+(still pictures drawn from the stand-in ant), `previewpanel.py` (resting small preview, strip, "Now:", 7 summary rows),
+`stages.py` (port of the prototype's `stages()`, text only for now), `actionbar.py`, `finetune.py`, `contract.py` (only
+forwards to A's settings/presets), `workers.py` (quick preview worker). Inter (4 static TTFs + OFL) in `breakdown_tool/fonts/`, loaded at
+start, Segoe UI fallback; added to the PyInstaller spec. `app.py` shrank from 1664 to ~640 lines: `GenerateDialog`,
+`DropCard`, old `MainWindow` and `SettingsDialog` are deleted; `ColorButton` and `GroupPanel` fixed so "#FF8800" shows in full.
+
+**Tests** (`tools/check_window.py`, offscreen, 81 checks, 0 failed; `tests/` from A, 25 passed): no scroll bar and no widget
+bigger than its parent on all 3 tabs at 1366x696 and at 1920x1040; every tile on every tab clicked and stored; every preset
+writes exactly the seven keys, pill follows, Style / Shape / Direction untouched; one add-on change gives "Custom"; Shape
+change leaves the pill alone; Grading greys Movement and keeps the stored choice; Angled + Top / Bottom hint; restart keeps
+choices and tab; v0.3 settings file opens as Clear change (vertical + forward -> hard edge, Left -> Right, old numbers kept);
+Fine-tune has no duplicate and none of the banned rows; Restore defaults resets numbers, keeps choices; QUICK PREVIEW (stub)
+then GENERATE through the workers finished with "Final comp untouched, verified (identical)"; skipped-asset note.
+Check kit: templates A to G through the CLI each print "Final comp section verified: identical". The window starts offscreen.
+
+**Screenshots** (`docs/screenshots/v04_*.png`, looked at each against the prototype): main_look, main_wipe,
+main_addons_all_on, main_custom, main_preview_ready, main_rendering, main_done, main_1920, finetune (shows "#FF8800" in
+full). They match the prototype in layout, columns, tiles, pill, strip and bars. Differences: tile pictures are drawn
+by my stand-in code, so they are close to, not pixel-equal with, the prototype's CSS pictures; at 1920 the pictures
+stretch with the tile.
+
+**Join with Lane A's final (11 Dec 2026, later):** merged `origin/build-v0.4-a` twice (final, then the skip-tiny fix `17d27b7`).
+Merge conflicts only in the two docs and in `app.py` (A's two `GenerateDialog` rows; I took my deletion). QUICK PREVIEW now runs
+A's `make_preview` (`ui/workers.py`, `quickstub.py` deleted); GENERATE runs A's renderer through `RenderWorker`; `history.json`
+gets the preset name (or "Custom"), the ten choices, the seed and the skipped assets (5.10). Numbers, final run:
+`tools/check_window.py` 89 checks, 0 failed; pytest (A's tests, incl. Clean equals v0.3) 111 passed, 2 skipped. The window
+test drove, through the real workers: Left -> Right + hard edge + skip tiny on, QUICK PREVIEW (half size, frames = plan +
+comp, no warnings, every wipe Left -> Right, one asset skipped and greyed with "Skipped: only N % change"), then GENERATE:
+same seed as the preview, export frames = preview frames, "Final comp untouched, verified (identical)", history entry written.
+Two things found on the way: (1) skip tiny + preview crashed in A's `templates.py` (fixed by A); (2) "Never the same style twice"
+reads a saved "last style used" that the preview moves, so a GENERATE with the preview's seed drew another style. Fixed on my
+side without touching A's files: the window restores that saved state before GENERATE (`remember_template`). Worth A knowing:
+a locked style and a Random style draw the random stream differently, so passing the previewed style explicitly would not give
+the same plan.
+**Still not covered here:** a real Windows run, and playing the preview in a system player (only that the file exists and
+probes right).
+
+**Choices where the card was open** (asked in the pop-up, 11 Dec): build against a temporary stand-in until A pushed (done, then
+removed); stub preview + old render; new window in `ui/`, old dialogs deleted; Inter downloaded from the official release.
+Others, decided by reading: the "Change…" button adds a file to the panel's folder (like Add files), the "v001 ▾" hint
+opens a version menu; the Assets list gets a scroll bar only when more assets than fit (4 never scroll); tabs and Add-ons
+tiles let the name wrap to two lines so no name is cut; version badge still shows v0.3 (version bump is checkpoint 3).
+Not done here, belongs later: README text for the new window and removing the two test .bat mentions (no mention exists
+yet, A adds the files), ZIP, small-preview movement. Three of my files are over the ~250 line aim (`window.py` 426,
+`filepanel.py` 312, `shotsettings.py` 285); worth a split in checkpoint 3.
+### Report: Checkpoint 1 (Build v0.4 A, 11 Dec 2026, IST 16:30)
+
+Branch `build-v0.4-a`. Commits: `ca1dab3` (first commit, pushed at once for Lane B: settings keys + migration,
+`presets.py`, tests) and the checkpoint-1 commit that follows it (hash in the message to the Desk).
+
+**Built.** `settings.py` (keys 2.1, `PACING_PRESETS`, `wipe_seconds`, `hold_after_seconds`, v0.3 migration),
+`presets.py` (`PRESETS`, `apply_preset`, `current_preset`, `PRESET_LABELS`, `PRESET_HINTS`, ids = CLI names
+`clean|clear|show|quick`), `wipe_choice.py` (shape x direction, section 3), `templates.py` (teaser, difference
+flash, before | after, skip tiny, pacing, labels), `compositor.py` (`soft_horizontal`, `grading`, movement words),
+`effects.py` (label bar, difference, divider, slide / scale), `segments.py` (the drawing loop shared by export and
+preview), `render.py` (now thin), `preview_file.py`, `cli.py` (`--preset`, `--set`, `--preview`, `--preview-tag`),
+`project.py` (`Shot.name`), `tools/make_test_shot.py` (`--tiny`, `--small`), `tools/save_v04_frames.py`,
+`test_presets.bat`, `test_direction.bat`, and in `app.py` only the two `GenerateDialog` rows (replaced by the grey line).
+
+**Tests** (`pytest tests`, ffmpeg + OpenCV needed; `requirements-dev.txt`): full run 110 passed, 2 skipped (angled up / down is a straight line, checked as hard) in 312 s.
+1. Clean equals v0.3: 24 plans (seeds 1, 2, 42 x templates A-G + Random) compared segment by segment against v0.3's
+   code from commit `5c7bbca`: identical. (Compared as plan data, not `summary()` text, because the wipe labels now
+   name the movement in words, as 3 requires.)
+2. Each choice alone (16 shape x direction, slide, scale, 3 paces, teaser, no ending, no flash, label bar, skip tiny)
+   on template A, seed 42: every export "Final comp section verified: identical", frames = plan + comp.
+3. 4 presets x templates A D E F, and everything on with slide / scale x A D E F, plus B C G: all verify.
+4. Direction truth: for hard, soft, angled (left / right only) and grading, each direction: the first frame where
+   8 % or more has changed has its centre on the named side. **Deviation:** the card says "25 % of the first wipe";
+   at 25 % of the time a grading wipe has revealed nothing yet (its feather is 0.6 of the frame), so the check
+   uses "first frame with 8 % revealed" for every shape.
+5. Pacing 1.40 / 1.19 / 1.01 / 0.86, fast and slow (planned wipe frames, 4 assets, within one frame); before | after =
+   101 frames with the divider at 0.50 / 0.88 / 0.12 / 0.50 / 0.00 on frames 0 / 30 / 61 / 79 / 93; preview sizes
+   960x540, 1920x1080, 1024x428; slide / scale no-jump (max difference <= 1); label bar position and size at 1080p.
+6. A v0.3 `settings.json` migrates (11 cases); a v0.4 file loads in the real v0.3 `settings.py` (checked from git).
+7. `--preview` writes h264 yuv420p 24 fps, half size, plan + comp frames exactly, and the export's frame hashes
+   are unchanged. Preview names follow `<comp>_breakdown_v###_preview[_tag].mp4`.
+
+**Video frames** (`docs/screenshots/v04_*.png`, all 15 looked at): each direction reveals from the named side
+(`v04_dir_ltr/rtl/ttb/btt`); the before | after frames show plate left, comp right, divider at the expected places,
+neither side dimmed; teaser = comp; slide and scale show the new layer moving in; grading is a wide soft band with
+no line; the difference flash shows only changed pixels on black; the label bar is bottom left ("shot1 | ai_fire_small").
+Frames come from the synthetic test shot; Dickson's ant shot is not available here.
+
+**Choices where the card was open** (Dickson answered by pop-up 11 Dec, before work): tests in `tests/` with pytest;
+a fixed old direction migrates for every old style except `horizontal` (which gives `ttb` / `btt`); `presets.py` is
+plain functions.
+Also decided here, without asking, because small and reversible:
+- The edge line is no longer drawn on the very last frame of a wipe (progress 1): it used to sit on the last pixel
+  column and made the last wipe frame differ from the hold. The plans are unchanged; only that one frame.
+- The ending's divider uses the edge line and glow from the settings (width, colour, brightness, glow).
+- Skip tiny measures each asset on its anchor frame, or the shot's default asset frame when none was matched.
+- The quick preview scales the fitted full-size asset picture down (the export never downscales an asset; the
+  preview is half size by design). `Layer` got an optional `out_size`.
+- `Plan` carries `skipped`, `label_bar`, `out_size`, `ending_line` so `render()` keeps its old signature for Lane B.
+- `test_presets.bat` and `test_direction.bat` are added to the handover ZIP list in `tools/build_handover_zip.py`
+  (the checkpoint-3 ZIP work will rebuild it; nothing else there changed).
+
+**Not done here / for Lane B or the Desk.**
+- `history.json` (card 5.10): logging the preset name, the ten choices, the seed and skipped assets is app work
+  (`app.py on_done`, Lane B). It can use `plan.skipped`, `plan.seed` and `presets.current_preset(settings)`.
+- The old v0.3 options window still shows "Wipe duration" and "Hold after each wipe"; with the default pace
+  (Normal) they no longer change anything. Lane B's new window replaces that dialog.
+- Not tested: Windows (the `.bat` files), Dickson's real ant shot, a 4K / non-24 fps comp, and the window beyond
+  "it opens offscreen and the dialog shows the new grey line".
+
+**Fix after the Desk's bug report (11 Dec, IST evening, commit below).** QUICK PREVIEW with Skip tiny assets on crashed in
+`build_plan`: the skip percentage compared the full-size plate with a preview-size layer. It is now always measured at full
+size, so the preview skips exactly the assets the export skips. New test `test_skip_tiny_same_in_preview_and_export`.
+Re-run: skip tiny / preview tests (4), Clean-equals-v0.3, video truth, settings and presets: all pass.
 
 ## 9. Readings for the Desk
 

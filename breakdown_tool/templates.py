@@ -24,8 +24,11 @@ from pathlib import Path
 from typing import Optional
 
 from .compositor import Layer, Stack, WipeSpec, ease, hex_to_rgb
+from .effects import changed_percent, stage_name
+from .media import read_single_frame
 from .project import Shot
 from .settings import Settings
+from .wipe_choice import pick_wipe_specs  # noqa: F401  (re-exported: the planner and the tests import it from here)
 
 TEMPLATES = {
     "A": "Direct jump",
@@ -44,6 +47,7 @@ TEMPLATES = {
 class Segment:
     """Base class. `frames` is how many output frames the segment produces."""
     frames: int
+    label: str = ""               # stage name for the label bar (breakdown part only)
 
     def describe(self) -> str:
         return self.__class__.__name__
@@ -114,6 +118,34 @@ class MorphToComp(Segment):
 
 
 @dataclass
+class CompPlay(Segment):
+    """The final comp plays from `start` for `frames` frames, re-encoded inside the breakdown part (the teaser)."""
+    start: int = 0
+
+    def describe(self) -> str:
+        return f"comp teaser from frame {self.start} for {self.frames} frames"
+
+
+@dataclass
+class DiffFlash(Segment):
+    """Show the 'after' picture only where it differs from the 'before' picture, black elsewhere."""
+    index: int = 0
+    before: Stack = None
+    after: Stack = None
+
+    def describe(self) -> str:
+        return f"difference flash at frame {self.index}"
+
+
+@dataclass
+class BeforeAfter(Segment):
+    """Plate | final comp split that sweeps (the ending). Both play in lockstep from frame 0."""
+
+    def describe(self) -> str:
+        return "before | after ending"
+
+
+@dataclass
 class Plan:
     template: str
     seed: int
@@ -121,6 +153,10 @@ class Plan:
     asset_order: list[str]
     wipe_styles: list[str]
     notes: list[str] = field(default_factory=list)
+    skipped: list = field(default_factory=list)      # [(asset name, percent changed)] left out by 'Skip tiny assets'
+    label_bar: bool = False                          # draw the label bar on the breakdown part
+    out_size: Optional[tuple] = None                 # (w, h) of the quick preview; None = the comp's size
+    ending_line: tuple = (6, (255, 255, 255), 0.85, 40)   # divider line of the ending: width px, colour, brightness, glow px
 
     @property
     def total_frames(self) -> int:
@@ -138,35 +174,6 @@ class Plan:
 
 def _f(seconds: float, fps: float) -> int:
     return max(1, int(round(seconds * fps)))
-
-
-def pick_wipe_specs(rng: random.Random, count: int, st: Settings) -> list[WipeSpec]:
-    """One WipeSpec per asset, never repeating a style within the shot (variety rule 2)."""
-    styles = st.wipe_styles()[:]
-    rng.shuffle(styles)
-    specs = []
-    used_dirs: dict[str, list[int]] = {}
-    for i in range(count):
-        style = styles[i % len(styles)]
-        if st.direction == "forward":
-            direction = 1
-        elif st.direction == "reverse":
-            direction = -1
-        else:
-            # if a style has to repeat (more assets than styles), flip its direction
-            prev = used_dirs.get(style, [])
-            direction = -prev[-1] if prev else rng.choice([1, -1])
-        used_dirs.setdefault(style, []).append(direction)
-        angle = rng.uniform(st.angle_min, st.angle_max) * rng.choice([1, -1])
-        spec = WipeSpec(
-            style=style, direction=direction, angle_deg=angle,
-            softness=rng.uniform(st.softness_min, st.softness_max) if style.startswith("soft") else 0.0,
-            line=not style.startswith("soft"), line_width_px=st.line_width_px,
-            line_brightness=st.line_brightness, line_color=hex_to_rgb(st.line_color), glow_px=st.glow_px,
-            before_dim=st.before_dim, before_saturation=st.before_saturation,
-        )
-        specs.append(spec)
-    return specs
 
 
 def asset_frame_index(rng: random.Random, usable: int, st: Settings) -> int:
@@ -230,8 +237,10 @@ def split_schedule(frames_in: int, frames_hold: int, frames_out: int) -> list[fl
 # --------------------------------------------------------------------------- the planner
 
 def build_plan(shot: Shot, seed: Optional[int] = None, template: Optional[str] = None,
-               settings: Optional[Settings] = None) -> Plan:
-    """Turn a shot into a Plan. Same seed + same files + same settings = same plan."""
+               settings: Optional[Settings] = None, size: Optional[tuple] = None) -> Plan:
+    """Turn a shot into a Plan. Same seed + same files + same settings = same plan.
+
+    `size` = (w, h) draws the whole breakdown part at that smaller size (the quick preview only)."""
     st = settings or Settings()
     if seed is None:
         seed = random.randrange(1, 2**31)
@@ -245,13 +254,29 @@ def build_plan(shot: Shot, seed: Optional[int] = None, template: Optional[str] =
 
     assets = shot.assets[:]
     rng.shuffle(assets)                                      # random reveal order
-    layers = [Layer(a, W, H, st.upscale_filter) for a in assets]
+    layers = [Layer(a, W, H, st.upscale_filter, out_size=size) for a in assets]
     default_target = asset_frame_index(rng, usable, st)
 
     def anchor(layer: Layer) -> Optional[int]:
         f = getattr(layer.asset, "anchor_frame", None)
         return None if f is None else max(0, min(int(f), usable - 1))
 
+    # Skip tiny assets: leave out an asset that changes less than the limit; never leave out all of them.
+    skipped: list = []
+    if st.skip_tiny_on and len(layers) > 1:
+        pcts = []
+        for l in layers:
+            idx = anchor(l) if anchor(l) is not None else default_target
+            plate_pic = read_single_frame(shot.plate, idx)
+            # always measured at full size, so the quick preview skips exactly the assets the export skips
+            full = Layer(l.asset, W, H, st.upscale_filter) if size else l
+            pcts.append(changed_percent(plate_pic, Stack(W, H).with_layer(full).compose(idx, plate_pic)))
+        keep = [i for i, pc in enumerate(pcts) if pc >= st.skip_tiny_percent]
+        if not keep:
+            keep = [max(range(len(layers)), key=lambda i: pcts[i])]
+        skipped = [(layers[i].asset.name, round(pcts[i], 2)) for i in range(len(layers)) if i not in keep]
+        layers = [layers[i] for i in keep]
+        assets = [l.asset for l in layers]
     def is_still(layer: Layer) -> bool:
         return layer.asset.info.is_image
 
@@ -268,7 +293,13 @@ def build_plan(shot: Shot, seed: Optional[int] = None, template: Optional[str] =
         if getattr(a, "anchor_frame", None) is not None:
             notes.append(f"Asset '{a.name}' is wiped in on plate frame {a.anchor_frame} (matched automatically).")
 
-    hold_b, wipe_f, hold_a = _f(st.hold_before_wipe, fps), _f(st.wipe_duration, fps), _f(st.hold_after_wipe, fps)
+    hold_b, hold_a = _f(st.hold_before_wipe, fps), _f(st.hold_after_seconds(), fps)
+    wipe_f = _f(st.wipe_seconds(0), fps)                     # the first wipe (also the base of the 'back to plate' wipe)
+
+    def wipe_frames(i: int, spec: WipeSpec) -> int:
+        """Length in frames of wipe number i (reveal order); grading wipes are slower."""
+        secs = st.wipe_seconds(i) * (st.grading_slowdown if spec.style == "grading" else 1.0)
+        return _f(secs, fps)
 
     def moving_layers_only(stack: Stack) -> Stack:
         s = Stack(W, H)
@@ -280,12 +311,18 @@ def build_plan(shot: Shot, seed: Optional[int] = None, template: Optional[str] =
         kept = moving_layers_only(stack)
         if len(kept.layers) != len(stack.layers):
             segs.append(Wipe(frames=max(1, wipe_f // 2), index=index, before=stack, after=kept, spec=back_spec,
-                             asset_name="(back to plate)"))
+                             asset_name="(back to plate)", label="Plate"))
         return kept
 
     def finish(index: int, stack: Stack):
-        segs.append(MorphToComp(frames=_f(st.morph_duration, fps), index=index, stack=stack, spec=morph_spec))
-        segs.append(Hold(frames=_f(st.hold_on_comp, fps), index=index, stack=None))   # on the comp frame, then cut to the comp
+        segs.append(MorphToComp(frames=_f(st.morph_duration, fps), index=index, stack=stack, spec=morph_spec,
+                                label="Final comp"))
+        segs.append(Hold(frames=_f(st.hold_on_comp, fps), index=index, stack=None, label="Final comp"))   # then the copied comp
+
+    def diff_flash(index: int, before: Stack, after: Stack, layer: Layer):
+        if st.diff_flash_on:
+            segs.append(DiffFlash(frames=_f(st.diff_flash_seconds, fps), index=index, before=before, after=after,
+                                  label=f"{stage_name(layer.asset.name)} difference"))
 
     if t in ("A", "B", "C", "F", "G"):
         # Group the assets by the frame they belong to. Assets without a matched frame join the first group.
@@ -303,40 +340,45 @@ def build_plan(shot: Shot, seed: Optional[int] = None, template: Optional[str] =
         spec_of = {id(l): sp for l, sp in zip(ordered, specs)}
         target = frames_sorted[0]
 
-        segs.append(Play(frames=n_plate, start=0, stack=base))                         # 1. full plate
+        segs.append(Play(frames=n_plate, start=0, stack=base, label="Plate"))          # 1. full plate
         if t == "B":
-            segs.append(Play(frames=max(1, target + 1), start=0, stack=base))
+            segs.append(Play(frames=max(1, target + 1), start=0, stack=base, label="Plate"))
             notes.append("Replays the plate from the start up to the asset frame.")
         elif t == "C":
             step = max(1, int(round(st.reverse_speed)))
             back = (n_plate - 1) - target
-            segs.append(Play(frames=max(1, back // step), start=n_plate - 1, reverse=True, step=step, stack=base))
+            segs.append(Play(frames=max(1, back // step), start=n_plate - 1, reverse=True, step=step, stack=base,
+                             label="Plate"))
             notes.append(f"Rewinds at {step}x from the last frame to the asset frame.")
         elif t == "G":
             flip = _f(st.flicker_duration, fps)
             for _ in range(max(1, st.flicker_count)):
-                segs.append(Hold(frames=flip, index=target, stack=base))
-                segs.append(Hold(frames=flip, index=target, stack=None))
+                segs.append(Hold(frames=flip, index=target, stack=base, label="Plate"))
+                segs.append(Hold(frames=flip, index=target, stack=None, label="Final comp"))
             notes.append("Flicks between plate and final comp before the wipes.")
         elif t == "F":
             notes.append("Flashes each asset's matte before wiping it in.")
         else:
             notes.append("Cuts straight from the end of the plate to the asset frame.")
 
-        stack, prev = base, None
+        stack, prev, n_wipe = base, None, 0
         for f in frames_sorted:
             if prev is not None:
                 stack = leave_frame(prev, stack)
-                segs.append(Play(frames=f - prev, start=prev, stack=stack))           # plate plays on to the next asset frame
-            segs.append(Hold(frames=hold_b, index=f, stack=stack))
+                segs.append(Play(frames=f - prev, start=prev, stack=stack, label="Plate"))   # plate plays on to the next asset frame
+            segs.append(Hold(frames=hold_b, index=f, stack=stack, label="Plate"))
             for layer in groups[f]:
+                name = stage_name(layer.asset.name)
                 if t == "F":
-                    segs.append(MatteFlash(frames=_f(st.matte_flash, fps), index=f, layer=layer))
+                    segs.append(MatteFlash(frames=_f(st.matte_flash, fps), index=f, layer=layer, label=f"{name} matte"))
                 after = stack.with_layer(layer)
-                segs.append(Wipe(frames=wipe_f, index=f, before=stack, after=after, spec=spec_of[id(layer)],
-                                 asset_name=layer.asset.name))
-                segs.append(Hold(frames=hold_a, index=f, stack=after))
+                diff_flash(f, stack, after, layer)
+                spec = spec_of[id(layer)]
+                segs.append(Wipe(frames=wipe_frames(n_wipe, spec), index=f, before=stack, after=after, spec=spec,
+                                 asset_name=layer.asset.name, label=name))
+                segs.append(Hold(frames=hold_a, index=f, stack=after, label=name))
                 stack = after
+                n_wipe += 1
             prev = f
         finish(prev, stack)
         specs = [spec_of[id(l)] for l in ordered]
@@ -351,39 +393,56 @@ def build_plan(shot: Shot, seed: Optional[int] = None, template: Optional[str] =
         specs = pick_wipe_specs(rng, len(ordered), st)
         hold_split = _f(st.split_hold, fps)
         if t == "E":
-            segs.append(Play(frames=n_plate, start=0, stack=base))
+            segs.append(Play(frames=n_plate, start=0, stack=base, label="Plate"))
         pos, stack = 0, base
-        for (stop, _, layer), spec in zip(stops, specs):
+        for n_wipe, ((stop, _, layer), spec) in enumerate(zip(stops, specs)):
+            name = stage_name(layer.asset.name)
+            wf = wipe_frames(n_wipe, spec)
             if stop > pos:
                 stack = leave_frame(pos, stack)
-                segs.append(Play(frames=stop - pos, start=pos, stack=stack))
+                segs.append(Play(frames=stop - pos, start=pos, stack=stack, label="Plate"))
                 pos = stop
             elif stop < pos and is_still(layer):
                 stack = leave_frame(pos, stack)                      # a still must sit on its own frame: cut back to it
                 pos = stop
             after = stack.with_layer(layer)
+            if t == "D":
+                segs.append(Hold(frames=hold_b, index=pos, stack=stack, label="Plate"))
+            diff_flash(pos, stack, after, layer)
             if t == "E":
-                sched = split_schedule(wipe_f // 2 or 1, hold_split, wipe_f - wipe_f // 2 or 1)
+                sched = split_schedule(wf // 2 or 1, hold_split, wf - wf // 2 or 1)
                 # a still belongs to one frame, so the plate freezes on it; video assets keep playing
                 moving = not is_still(layer) and not any(is_still(l) for l in stack.layers)
                 segs.append(Wipe(frames=len(sched), index=pos, before=stack, after=after, spec=spec,
-                                 asset_name=layer.asset.name, moving=moving, schedule=sched))
+                                 asset_name=layer.asset.name, moving=moving, schedule=sched, label=name))
                 if moving:
                     pos = min(pos + len(sched), n_plate - 1)
             else:
-                segs.append(Hold(frames=hold_b, index=pos, stack=stack))
-                segs.append(Wipe(frames=wipe_f, index=pos, before=stack, after=after, spec=spec, asset_name=layer.asset.name))
-            segs.append(Hold(frames=hold_a, index=pos, stack=after))
+                segs.append(Wipe(frames=wf, index=pos, before=stack, after=after, spec=spec,
+                                 asset_name=layer.asset.name, label=name))
+            segs.append(Hold(frames=hold_a, index=pos, stack=after, label=name))
             stack = after
         end = min(n_plate - 1, usable - 1)
         if end > pos:
             stack = leave_frame(pos, stack)
-            segs.append(Play(frames=end - pos, start=pos, stack=stack))
+            segs.append(Play(frames=end - pos, start=pos, stack=stack, label="Plate"))
             pos = end
         finish(pos, stack)
         assets = [l.asset for l in ordered]
         notes.append("Split-screen: each wipe parks mid-frame." if t == "E" else "Plate stops once per asset, wipes it in, then plays on.")
 
+    if st.teaser_on:
+        n = min(_f(st.teaser_seconds, fps), shot.comp.frame_count)
+        segs.insert(0, CompPlay(frames=n, start=0, label="Final comp"))
+        notes.append("Starts with a short teaser of the final comp.")
+    if st.ending_on:
+        segs.append(BeforeAfter(frames=_f(st.ending_seconds, fps), label="Plate | Final comp"))
+        notes.append("Ends with the plate | final comp split, then the whole final comp.")
+    for name, pc in skipped:
+        notes.append(f"Skipped '{name}': only {pc:.1f} % change.")
+
     remember_template(t)
     return Plan(template=t, seed=seed, segments=segs, asset_order=[a.name for a in assets],
-                wipe_styles=[s.label() for s in specs], notes=notes)
+                wipe_styles=[s.label() for s in specs], notes=notes, skipped=skipped,
+                label_bar=st.label_bar_on, out_size=tuple(size) if size else None,
+                ending_line=(st.line_width_px, hex_to_rgb(st.line_color), st.line_brightness, st.glow_px))

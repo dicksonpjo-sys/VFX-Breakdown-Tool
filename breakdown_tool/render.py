@@ -18,13 +18,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Optional
 
-import numpy as np
-
-from .compositor import Stack, WipeMaskBuilder, blend, ease, emphasize_before
 from . import media
-from .media import FrameReader, FrameWriter, concat_copy, frame_hashes, probe, read_single_frame
+from .media import FrameWriter, concat_copy, frame_hashes, probe
 from .project import Shot
-from .templates import Hold, MatteFlash, MorphToComp, Plan, Play, Wipe
+from .segments import write_segments
+from .templates import Plan
 
 ProgressFn = Callable[[int, int, str], None]   # (frames_done, frames_total, message)
 
@@ -47,19 +45,15 @@ class RenderResult:
     plan_fps: float = 24.0
 
 
-class _PlateFrames:
-    """Caches single plate frames by index (holds and wipes reuse the same frame many times)."""
-
-    def __init__(self, shot: Shot):
-        self.shot = shot
-        self._idx, self._frame = -1, None
-
-    def get(self, index: int) -> np.ndarray:
-        index = max(0, min(index, self.shot.plate.frame_count - 1))
-        if index != self._idx:
-            self._frame = read_single_frame(self.shot.plate, index)
-            self._idx = index
-        return self._frame
+def log_inputs(shot: Shot, plan: Plan):
+    """Write what went in and the plan (with the wipe directions in words) to render.log."""
+    media.log(f"plate: {shot.plate.path} {shot.plate.codec_name} {shot.plate.profile} {shot.plate.pix_fmt} {shot.plate.frame_count} frames")
+    media.log(f"comp : {shot.comp.path} {shot.comp.codec_name} {shot.comp.profile} {shot.comp.pix_fmt} {shot.comp.frame_count} frames")
+    for a in shot.assets:
+        media.log(f"asset: {a.path} {a.info.codec_name} {a.info.width}x{a.info.height} {a.info.frame_count} frames alpha={a.info.has_alpha}")
+    for name, pc in plan.skipped:
+        media.log(f"skipped asset '{name}': only {pc:.2f} % change")
+    media.log(plan.summary())
 
 
 def render(shot: Shot, plan: Plan, output_path: str, progress: Optional[ProgressFn] = None,
@@ -69,7 +63,6 @@ def render(shot: Shot, plan: Plan, output_path: str, progress: Optional[Progress
     W, H = shot.width, shot.height
     total_breakdown = plan.total_frames
     total = total_breakdown + shot.comp.frame_count
-    done = 0
     warnings: list[str] = []
 
     ext = shot.comp.container or ".mov"
@@ -79,111 +72,18 @@ def render(shot: Shot, plan: Plan, output_path: str, progress: Optional[Progress
     tmp_path = tmp.name
     tmp.close()
 
-    plate_frames = _PlateFrames(shot)
     media.LOG_PATH = str(out_dir / "render.log")
     media.log(f"=== render {time.strftime('%Y-%m-%d %H:%M:%S')} -> {output_path}")
-    media.log(f"plate: {shot.plate.path} {shot.plate.codec_name} {shot.plate.profile} {shot.plate.pix_fmt} {shot.plate.frame_count} frames")
-    media.log(f"comp : {shot.comp.path} {shot.comp.codec_name} {shot.comp.profile} {shot.comp.pix_fmt} {shot.comp.frame_count} frames")
-    for a in shot.assets:
-        media.log(f"asset: {a.path} {a.info.codec_name} {a.info.width}x{a.info.height} {a.info.frame_count} frames alpha={a.info.has_alpha}")
-    media.log(plan.summary())
-
-    def check_cancel():
-        if cancel and cancel():
-            raise RuntimeError("Cancelled by user.")
+    log_inputs(shot, plan)
 
     try:
         with FrameWriter(tmp_path, ref=shot.comp, width=W, height=H) as writer:
-            for seg in plan.segments:
-                check_cancel()
-                progress(done, total, seg.describe())
-                if isinstance(seg, Play):
-                    count_src = seg.frames * seg.step
-                    if seg.reverse:
-                        start = max(0, seg.start - count_src + 1)
-                        reader = FrameReader(shot.plate, start=start, count=min(count_src, seg.start - start + 1), reverse=True)
-                        indices = range(seg.start, start - 1, -1)
-                    else:
-                        reader = FrameReader(shot.plate, start=seg.start, count=count_src)
-                        indices = range(seg.start, seg.start + count_src)
-                    written = 0
-                    for k, (idx, frame) in enumerate(zip(indices, reader)):
-                        if k % seg.step:
-                            continue
-                        writer.write(seg.stack.compose(idx, frame) if seg.stack else frame)
-                        written += 1
-                        done += 1
-                        if written % 12 == 0:
-                            progress(done, total, seg.describe())
-                            check_cancel()
-                    # If the file was shorter than probed, pad by holding the last frame.
-                    while written < seg.frames:
-                        writer.write(plate_frames.get(indices[-1]) if not seg.stack else seg.stack.compose(indices[-1], plate_frames.get(indices[-1])))
-                        written += 1
-                        done += 1
-
-                elif isinstance(seg, Hold):
-                    if seg.stack is None:   # hold on the final comp's frame (end of the morph)
-                        pic = read_single_frame(shot.comp, seg.index)
-                    else:
-                        pic = seg.stack.compose(seg.index, plate_frames.get(seg.index))
-                    for _ in range(seg.frames):
-                        writer.write(pic)
-                        done += 1
-
-                elif isinstance(seg, Wipe):
-                    masks = WipeMaskBuilder(seg.spec, W, H)
-                    sched = seg.schedule or [ease((i + 1) / seg.frames) for i in range(seg.frames)]
-                    lc, lb = seg.spec.line_color, seg.spec.line_brightness
-                    if seg.moving:
-                        # plate keeps playing: decode the frames in lockstep (hold the last one if the plate ends)
-                        reader = iter(FrameReader(shot.plate, start=seg.index, count=seg.frames))
-                        last = plate_frames.get(seg.index)
-                        for i in range(seg.frames):
-                            idx = min(seg.index + i, shot.plate.frame_count - 1)
-                            frame = next(reader, last)
-                            last = frame
-                            a = emphasize_before(seg.before.compose(idx, frame), seg.spec.before_dim, seg.spec.before_saturation)
-                            b = seg.after.compose(idx, frame)
-                            p = sched[i]
-                            writer.write(blend(a, b, masks.mask(p), masks.line_mask(p), lc, lb))
-                            done += 1
-                            if i % 6 == 0:
-                                progress(done, total, seg.describe())
-                    else:
-                        plate = plate_frames.get(seg.index)
-                        a = emphasize_before(seg.before.compose(seg.index, plate), seg.spec.before_dim, seg.spec.before_saturation)
-                        b = seg.after.compose(seg.index, plate)
-                        for i in range(seg.frames):
-                            p = sched[i]
-                            writer.write(blend(a, b, masks.mask(p), masks.line_mask(p), lc, lb))
-                            done += 1
-                            if i % 6 == 0:
-                                progress(done, total, seg.describe())
-
-                elif isinstance(seg, MatteFlash):
-                    pic = seg.layer.matte(seg.index)
-                    for _ in range(seg.frames):
-                        writer.write(pic)
-                        done += 1
-
-                elif isinstance(seg, MorphToComp):
-                    plate = plate_frames.get(seg.index)
-                    a = emphasize_before(seg.stack.compose(seg.index, plate), seg.spec.before_dim, seg.spec.before_saturation)
-                    b = read_single_frame(shot.comp, seg.index)
-                    masks = WipeMaskBuilder(seg.spec, W, H)
-                    for i in range(seg.frames):
-                        p = ease((i + 1) / seg.frames)
-                        writer.write(blend(a, b, masks.mask(p)))
-                        done += 1
-                        if i % 6 == 0:
-                            progress(done, total, seg.describe())
-                else:
-                    raise RuntimeError(f"Unknown segment {seg}")
+            done = write_segments(shot, plan, writer.write, progress, total, cancel)
             breakdown_frames = writer.frames_written
 
         progress(done, total, "Attaching the untouched final comp")
-        check_cancel()
+        if cancel and cancel():
+            raise RuntimeError("Cancelled by user.")
         part_info = probe(tmp_path)
         if part_info.frame_count < breakdown_frames - 2:
             raise RuntimeError(f"The breakdown part has {part_info.frame_count} frames but {breakdown_frames} were rendered. "
