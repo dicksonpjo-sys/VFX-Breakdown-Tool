@@ -17,6 +17,7 @@ from .preview_file import default_preview_path, make_preview, preview_size
 from .render import default_output_path, render
 from .matching import find_asset_frames
 from .templates import build_plan
+from . import media
 from . import settings as settings_mod
 
 
@@ -46,6 +47,15 @@ def apply_sets(st, pairs: list[str]):
         setattr(st, key, value)
 
 
+def show_timings(args, stages: dict):
+    """--timings: the stage table (seconds) of this run, printed and written to render.log."""
+    if not args.timings or not stages:
+        return
+    lines = ["Stage                      seconds"] + [f"{k:<26} {v:7.1f}" for k, v in stages.items()]
+    print("\n".join(lines))
+    media.log("TIMINGS\n" + "\n".join(lines))
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Generate a VFX breakdown video from INPUT / ASSETS / OUTPUT folders.")
     ap.add_argument("shot_dir", help="Folder that contains INPUT, ASSETS and OUTPUT sub-folders")
@@ -59,6 +69,10 @@ def main(argv=None) -> int:
                     help="Change one setting for this run (repeatable), e.g. --set teaser_on=true")
     ap.add_argument("--preview", action="store_true",
                     help="Make the small quick-preview file (half size, H.264) instead of the real export")
+    ap.add_argument("--cpu-share", type=int, metavar="N", help="Percent of the PC's cores this run may use (25-100; default from settings, 65)")
+    ap.add_argument("--plain", action="store_true",
+                    help="The reference path: one piece, this process, v0.4 drawing and encoders, no GPU")
+    ap.add_argument("--timings", action="store_true", help="Print the stage table of this run (also written to render.log)")
     ap.add_argument("--preview-tag", default="", help="Add _TAG to the preview file name (used by the test .bat files)")
     args = ap.parse_args(argv)
 
@@ -84,6 +98,8 @@ def main(argv=None) -> int:
     except ValueError as e:
         print(f"ERROR: {e}", file=sys.stderr)
         return 2
+    if args.cpu_share is not None:
+        st.cpu_share = max(25, min(100, args.cpu_share))
     if st.auto_match_asset_frame:
         for note in find_asset_frames(shot):
             print(f"Match : {note}")
@@ -105,18 +121,22 @@ def main(argv=None) -> int:
 
     if args.preview:
         out = args.out or default_preview_path(shot, root / "BREAKDOWN", args.preview_tag)
-        pres = make_preview(shot, plan, out, progress=progress)
+        stages: dict = {}
+        pres = make_preview(shot, plan, out, progress=progress, settings=st, plain=args.plain, timings=stages)
         print()
         print(f"Preview done in {pres.seconds:.1f} s -> {pres.output_path}")
         print(f"{pres.total_frames} frames = {pres.total_frames / fps:.1f} s at {pres.size[0]}x{pres.size[1]}. "
               f"This is only a preview; the real export is made without --preview.")
         for w in pres.warnings:
             print(f"Note: {w}")
+        show_timings(args, stages)
         return 0 if not pres.warnings else 1
 
     out = args.out or default_output_path(shot, root / "BREAKDOWN")
 
-    result = render(shot, plan, out, progress=progress, verify=(not args.no_verify) and st.verify_comp)
+    stages = {}
+    result = render(shot, plan, out, progress=progress, verify=(not args.no_verify) and st.verify_comp,
+                    settings=st, plain=args.plain, timings=stages)
     print()
     print(f"Done in {result.seconds:.1f} s -> {result.output_path}")
     print(f"Total {result.total_frames} frames = {result.total_frames / fps:.1f} s at {fps:g} fps")
@@ -126,8 +146,11 @@ def main(argv=None) -> int:
         print("WARNING: final comp verification FAILED.")
     for w in result.warnings:
         print(f"Note: {w}")
+    show_timings(args, stages)
     return 0 if result.comp_verified is not False else 1
 
 
 if __name__ == "__main__":
+    import multiprocessing
+    multiprocessing.freeze_support()
     sys.exit(main())

@@ -8,19 +8,20 @@ the comp is scaled down by ffmpeg, and the two small files are joined into the o
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Optional
 
-import numpy as np
-
 from . import media
-from .media import _POPEN_FLAGS, concat_copy, ffmpeg, probe, track_timescale
+from .media import concat_copy, ffmpeg, probe, track_timescale
+from .parallel import EncodeSpec, draw_parts
 from .project import Shot
-from .segments import write_segments
+from .settings import Settings
 from .templates import Plan
 
 ProgressFn = Callable[[int, int, str], None]
@@ -58,9 +59,11 @@ def _tmp(dir_: Path, suffix: str) -> str:
 
 
 def make_preview(shot: Shot, plan: Plan, output_path: str, progress: Optional[ProgressFn] = None,
-                 cancel: Optional[Callable[[], bool]] = None) -> PreviewResult:
+                 cancel: Optional[Callable[[], bool]] = None, settings: Optional[Settings] = None,
+                 plain: bool = False, timings: Optional[dict] = None) -> PreviewResult:
     """Write the preview. `plan` must have been built with build_plan(..., size=preview_size(...))."""
     t0 = time.time()
+    st = settings or Settings()
     progress = progress or (lambda a, b, m: None)
     w, h = plan.out_size or preview_size(shot.width, shot.height)
     if plan.out_size is None:
@@ -69,39 +72,38 @@ def make_preview(shot: Shot, plan: Plan, output_path: str, progress: Optional[Pr
     out_dir = Path(output_path).parent
     out_dir.mkdir(parents=True, exist_ok=True)
     media.LOG_PATH = str(out_dir / "render.log")
+    media.LOW_PRIORITY = bool(st.low_priority) and not plain
     media.log(f"=== quick preview {time.strftime('%Y-%m-%d %H:%M:%S')} -> {output_path} ({w}x{h})")
     from .render import log_inputs
     log_inputs(shot, plan)
 
     fps = f"{shot.comp.fps.numerator}/{shot.comp.fps.denominator}"
     ts = str(track_timescale(shot.comp))
-    part, comp_part = _tmp(out_dir, ".mp4"), _tmp(out_dir, ".mp4")
+    tmp_dir = tempfile.mkdtemp(prefix="preview_parts_", dir=str(out_dir))
+    comp_part = os.path.join(tmp_dir, "comp_small.mp4")
     warnings: list[str] = []
-    try:
-        cmd = [ffmpeg(), "-v", "error", "-nostdin", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}",
-               "-r", fps, "-i", "-", "-an", "-r", fps, *X264, "-video_track_timescale", ts, part]
-        proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE, **_POPEN_FLAGS)
-        written = {"n": 0}
+    stage = timings if timings is not None else {}
+    cores = 1 if plain else st.cores_used()
 
-        def write(frame: np.ndarray):
-            proc.stdin.write(np.ascontiguousarray(frame, dtype=np.uint8).tobytes())
-            written["n"] += 1
-        try:
-            write_segments(shot, plan, write, progress, total, cancel)
-        finally:
-            proc.stdin.close()
-            _, err = proc.communicate()
-        media.log(f"PREVIEW encode rc={proc.returncode} frames={written['n']} {err.decode(errors='replace')}")
-        if proc.returncode != 0:
-            raise RuntimeError("ffmpeg could not encode the preview:\n" + err.decode(errors="replace"))
-
-        progress(plan.total_frames, total, "Scaling the final comp down for the preview")
+    def scale_comp():     # runs while the breakdown part is drawn
         cmd = [ffmpeg(), "-v", "error", "-nostdin", "-y", "-i", shot.comp.path, "-an",
                "-vf", f"scale={w}:{h}:flags=area", "-r", fps, *X264, "-video_track_timescale", ts, comp_part]
-        r = subprocess.run(cmd, capture_output=True, text=True, **_POPEN_FLAGS)
+        r = subprocess.run(cmd, capture_output=True, text=True, **media.popen_flags())
         if r.returncode != 0:
             raise RuntimeError("ffmpeg could not scale the final comp for the preview:\n" + r.stderr)
-        concat_copy([part, comp_part], output_path)
+
+    try:
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            comp_future = pool.submit(scale_comp)
+            t1 = time.time()
+            drawn = draw_parts(shot, plan, EncodeSpec(enc_args=X264, tag_colors=False, preview=True), tmp_dir, ".mp4", cores,
+                               progress, total, cancel, plain=plain, low_priority=media.LOW_PRIORITY)
+            stage["draw+encode"] = time.time() - t1
+            progress(plan.total_frames, total, "Scaling the final comp down for the preview")
+            comp_future.result()
+        t1 = time.time()
+        concat_copy([*drawn.parts, comp_part], output_path)
+        stage["join"] = time.time() - t1
         progress(total, total, "Preview written")
         info = probe(output_path)
         expected = plan.total_frames + shot.comp.frame_count
@@ -110,10 +112,7 @@ def make_preview(shot: Shot, plan: Plan, output_path: str, progress: Optional[Pr
         if info.frame_count != expected:
             warnings.append(f"The preview has {info.frame_count} frames, expected {expected}.")
     finally:
-        for p in (part, comp_part):
-            try:
-                os.remove(p)
-            except OSError:
-                pass
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+    stage["total"] = time.time() - t0
     return PreviewResult(output_path=output_path, total_frames=plan.total_frames + shot.comp.frame_count,
                          seconds=time.time() - t0, size=(w, h), plan=plan, warnings=warnings)

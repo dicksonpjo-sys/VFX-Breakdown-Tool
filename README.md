@@ -103,9 +103,12 @@ repeated within a shot), direction, angle, feather. All wipes are 2D.
 ```
 python -m breakdown_tool.cli <shot folder> [--template C] [--seed 42] [--dry-run]
                              [--preset clean|clear|show|quick] [--set key=value ...] [--preview]
+                             [--cpu-share 25..100] [--plain] [--timings]
 ```
 The shot folder must contain INPUT, ASSETS and OUTPUT. `--dry-run` prints the plan only. `--preset` starts from a
 preset, `--set` changes one choice (repeatable, for testing), `--preview` also writes the quick preview file.
+`--cpu-share` is how much of the PC a render may use (default 65 %); `--plain` renders the old way (one piece, v0.4 encoders)
+for comparison; `--timings` prints where the time went. `speed_test.bat` compares old and new way on a made-up 1080p shot.
 
 ## Quick self-test without your own footage
 

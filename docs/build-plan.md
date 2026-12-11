@@ -48,6 +48,8 @@ Sizes are token cost for the Build chat: small, medium, large. No calendar dates
 - **Shipped 11 Dec 2026 20:42 IST:** 4 checkpoints (video, window, moving pictures + install, Projects screen), Desk-checked, tested by
   Dickson on Windows (4/4 rows), merged into main.
 
+- v0.5 progress: checkpoint 1 (CPU speed, Lane A) built on `build-v0.5-a` 11 Dec; waits for the Desk's check and Dickson's rows 1.1-1.3.
+
 ### v0.5 — speed (Dickson, 11 Dec 2026 18:46 IST: "generate the preview and the final render as fast as possible", "use 60 to 70% of system resources")   · size: medium-large, not yet planned
 - Measure first: time each stage of a real render (drawing frames, encoding, joining).
 - Draw breakdown frames on several CPU cores at once, capped at about 65 % of the cores (a setting); keep the PC usable.

@@ -15,9 +15,11 @@ from __future__ import annotations
 
 import json
 import os
+import queue
 import shutil
 import subprocess
 import sys
+import threading
 from dataclasses import dataclass, field
 from fractions import Fraction
 from pathlib import Path
@@ -72,6 +74,31 @@ _POPEN_FLAGS = {}
 if sys.platform == "win32":
     _POPEN_FLAGS["creationflags"] = 0x08000000  # CREATE_NO_WINDOW
 
+# v0.5 speed work. LOW_PRIORITY: FFmpeg runs below normal priority (Windows BELOW_NORMAL_PRIORITY_CLASS, Linux nice 5).
+# DECODE_THREADS: when set, every FFmpeg reader gets `-threads N` (render workers use 1).
+LOW_PRIORITY = False
+DECODE_THREADS: Optional[int] = None
+
+
+def popen_flags() -> dict:
+    """Extra Popen arguments: no console window on Windows, and below-normal priority when LOW_PRIORITY is on."""
+    flags = dict(_POPEN_FLAGS)
+    if LOW_PRIORITY and sys.platform == "win32":
+        flags["creationflags"] = flags.get("creationflags", 0) | 0x00004000   # BELOW_NORMAL_PRIORITY_CLASS
+    return flags       # Linux: render workers lower themselves with os.nice(5) instead (lower_this_process)
+
+
+def lower_this_process():
+    """Run the rest of this process below normal priority (render workers). Never raises."""
+    try:
+        if sys.platform == "win32":
+            import ctypes
+            ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), 0x00004000)
+        else:
+            os.nice(5)
+    except Exception:  # noqa: BLE001
+        pass
+
 
 @dataclass
 class MediaInfo:
@@ -119,7 +146,7 @@ def probe(path: str | os.PathLike) -> MediaInfo:
            "-show_entries", "stream=width,height,r_frame_rate,avg_frame_rate,time_base,nb_frames,nb_read_frames,nb_read_packets,"
            "codec_name,profile,pix_fmt,bit_rate,duration:format=duration,bit_rate",
            "-of", "json", path]
-    out = subprocess.run(cmd, capture_output=True, text=True, **_POPEN_FLAGS)
+    out = subprocess.run(cmd, capture_output=True, text=True, **popen_flags())
     if out.returncode != 0 or not out.stdout.strip():
         raise RuntimeError(f"ffprobe could not read {path}:\n{out.stderr.strip()}")
     data = json.loads(out.stdout)
@@ -182,8 +209,9 @@ class FrameReader:
     """
 
     def __init__(self, info: MediaInfo, start: int = 0, count: Optional[int] = None,
-                 reverse: bool = False, want_alpha: bool = False):
+                 reverse: bool = False, want_alpha: bool = False, size: Optional[tuple] = None):
         self.info = info
+        self.size = tuple(size) if size and tuple(size) != (info.width, info.height) else None
         self.start = max(0, start)
         total = info.frame_count
         if count is None:
@@ -200,25 +228,54 @@ class FrameReader:
         return self._frames()
 
     def _frames(self) -> Iterator[np.ndarray]:
-        w, h = self.info.width, self.info.height
+        w, h = self.size or (self.info.width, self.info.height)
         pix = "rgba" if self.want_alpha else "rgb24"
         # Seek by frame index using the select filter (frame accurate, unlike -ss on some codecs).
         end = self.start + self.count - 1
         vf = f"select='between(n\\,{self.start}\\,{end})',setpts=N/FRAME_RATE/TB"
+        if self.size:   # the quick preview asks FFmpeg for the small size directly
+            vf += f",scale={w}:{h}:flags=area"
         if self.reverse:
             vf += ",reverse"
-        cmd = [ffmpeg(), "-v", "error", "-nostdin", "-i", self.info.path, "-an", "-sn",
+        threads = ["-threads", str(DECODE_THREADS)] if DECODE_THREADS else []
+        cmd = [ffmpeg(), "-v", "error", "-nostdin", *threads, "-i", self.info.path, "-an", "-sn",
                "-vf", vf, "-frames:v", str(self.count), "-f", "rawvideo", "-pix_fmt", pix, "-"]
         frame_bytes = w * h * self.channels
-        self._proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=frame_bytes * 2, **_POPEN_FLAGS)
+        self._proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=frame_bytes * 2, **popen_flags())
         assert self._proc.stdout is not None
+        # A small thread reads ahead (4 frames) so FFmpeg decodes while the caller draws.
+        q: queue.Queue = queue.Queue(4)
+        stop = threading.Event()
+        proc = self._proc
+
+        def put(item) -> bool:
+            while not stop.is_set():
+                try:
+                    q.put(item, timeout=0.1)
+                    return True
+                except queue.Full:
+                    continue
+            return False
+
+        def pump():
+            try:
+                for _ in range(self.count):
+                    buf = proc.stdout.read(frame_bytes)
+                    if len(buf) < frame_bytes or not put(buf):
+                        break
+            except (ValueError, OSError):
+                pass
+            finally:
+                put(None)
+        threading.Thread(target=pump, daemon=True).start()
         try:
-            for _ in range(self.count):
-                buf = self._proc.stdout.read(frame_bytes)
-                if len(buf) < frame_bytes:
+            while True:
+                buf = q.get()
+                if buf is None:
                     break
                 yield np.frombuffer(buf, dtype=np.uint8).reshape(h, w, self.channels)
         finally:
+            stop.set()
             self.close()
 
     def close(self):
@@ -233,12 +290,12 @@ class FrameReader:
             self._proc = None
 
 
-def read_single_frame(info: MediaInfo, index: int, want_alpha: bool = False) -> np.ndarray:
+def read_single_frame(info: MediaInfo, index: int, want_alpha: bool = False, size: Optional[tuple] = None) -> np.ndarray:
     """Decode exactly one frame. For still images 'index' is ignored."""
     if info.is_image:
         index = 0
     index = max(0, min(index, info.frame_count - 1))
-    frames = list(FrameReader(info, start=index, count=1, want_alpha=want_alpha))
+    frames = list(FrameReader(info, start=index, count=1, want_alpha=want_alpha, size=size))
     if not frames:
         raise RuntimeError(f"Could not decode frame {index} of {info.path}")
     return frames[0]
@@ -256,10 +313,22 @@ def encoder_args(ref: MediaInfo, fast: bool = False, threads: int | None = None)
     """
     args = _base_encoder_args(ref)
     if fast:
+        args = _fast_prores(args)
         from . import accel  # local import: accel imports media
         args = accel.fast_encoder_args(ref, args)
     if threads:
         args = [*args, "-threads", str(int(threads))]
+    return args
+
+
+AW_PIX_FMTS = ("yuv422p10le", "yuv444p10le", "yuva444p10le")
+
+
+def _fast_prores(args: list[str]) -> list[str]:
+    """prores_aw makes the same ProRes profile about 6x faster than prores_ks (53 dB apart). Only for the pixel
+    formats it supports; any other ProRes case stays on prores_ks."""
+    if "prores_ks" in args and args[args.index("-pix_fmt") + 1] in AW_PIX_FMTS:
+        return ["prores_aw" if a == "prores_ks" else a for a in args]
     return args
 
 
@@ -303,31 +372,76 @@ def _base_encoder_args(ref: MediaInfo) -> list[str]:
 
 
 class FrameWriter:
-    """Feed RGB frames in, get an encoded video file out. Frame rate and codec come from `ref`."""
+    """Feed RGB frames in, get an encoded video file out. Frame rate and codec come from `ref`.
 
-    def __init__(self, out_path: str, ref: MediaInfo, width: int, height: int):
+    A small thread feeds the encoder from a queue of 4 frames, so drawing and encoding overlap.
+    `fast` / `threads` go to encoder_args. `enc_args` replaces the encoder arguments (the quick preview's
+    x264); `tag_colors=False` leaves out the BT.709 tags (preview)."""
+
+    QUEUE_FRAMES = 4
+
+    def __init__(self, out_path: str, ref: MediaInfo, width: int, height: int, fast: bool = False,
+                 threads: Optional[int] = None, enc_args: Optional[list] = None, tag_colors: bool = True):
         self.out_path = out_path
         self.width, self.height = width, height
         fps = f"{ref.fps.numerator}/{ref.fps.denominator}"
+        colors = ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"] if tag_colors else []
+        args = list(enc_args) if enc_args is not None else encoder_args(ref, fast=fast, threads=threads)
+        if enc_args is not None and threads:
+            args += ["-threads", str(int(threads))]
         cmd = [ffmpeg(), "-v", "error", "-nostdin", "-y",
                "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{width}x{height}", "-r", fps, "-i", "-",
-               "-an", "-r", fps, "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
-               *encoder_args(ref), "-video_track_timescale", str(track_timescale(ref)),
+               "-an", "-r", fps, *colors,
+               *args, "-video_track_timescale", str(track_timescale(ref)),
                out_path]
         self._cmd = cmd
-        self._proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE, **_POPEN_FLAGS)
+        self._proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE, **popen_flags())
         self.frames_written = 0
+        self._q: queue.Queue = queue.Queue(self.QUEUE_FRAMES)
+        self._error: Optional[BaseException] = None
+        self._thread = threading.Thread(target=self._pump, daemon=True)
+        self._thread.start()
+
+    def _pump(self):
+        assert self._proc.stdin is not None
+        while True:
+            data = self._q.get()
+            if data is None:
+                return
+            if self._error is None:
+                try:
+                    self._proc.stdin.write(data)
+                except (OSError, ValueError) as e:     # the encoder died: close() reports ffmpeg's own message
+                    self._error = e
 
     def write(self, frame: np.ndarray):
-        assert self._proc.stdin is not None
         if frame.shape[0] != self.height or frame.shape[1] != self.width or frame.shape[2] != 3:
             raise ValueError(f"Frame is {frame.shape}, expected {self.height}x{self.width}x3")
-        self._proc.stdin.write(np.ascontiguousarray(frame, dtype=np.uint8).tobytes())
+        if self._error is not None:
+            raise RuntimeError("The encoder stopped early: " + str(self._error))
+        self._q.put(np.ascontiguousarray(frame, dtype=np.uint8).tobytes())
         self.frames_written += 1
 
+    def abort(self):
+        """Stop at once (cancel or error): kill the encoder, no checks."""
+        try:
+            self._q.put_nowait(None)
+        except queue.Full:
+            pass
+        try:
+            self._proc.kill()
+            self._proc.communicate(timeout=5)
+        except Exception:  # noqa: BLE001
+            pass
+
     def close(self):
-        if self._proc.stdin:
-            self._proc.stdin.close()
+        self._q.put(None)
+        self._thread.join()
+        try:
+            if self._proc.stdin:
+                self._proc.stdin.close()
+        except OSError:
+            pass
         _, err = self._proc.communicate()
         log("ENCODE: " + " ".join(self._cmd))
         log(f"ENCODE wrote {self.frames_written} frames, rc={self._proc.returncode}")
@@ -339,7 +453,10 @@ class FrameWriter:
     def __enter__(self):
         return self
 
-    def __exit__(self, *exc):
+    def __exit__(self, exc_type, exc, tb):
+        if exc_type is not None:
+            self.abort()        # an error or a cancel while drawing: do not wait for a half-fed encoder
+            return False
         self.close()
 
 
@@ -359,7 +476,7 @@ def concat_copy(parts: list[str], out_path: str, strip_audio: bool = True):
     if strip_audio:
         cmd += ["-an"]
     cmd += ["-movflags", "+faststart", out_path]
-    out = subprocess.run(cmd, capture_output=True, text=True, **_POPEN_FLAGS)
+    out = subprocess.run(cmd, capture_output=True, text=True, **popen_flags())
     log("CONCAT: " + " ".join(cmd))
     for p in parts:
         try:
@@ -377,20 +494,40 @@ def concat_copy(parts: list[str], out_path: str, strip_audio: bool = True):
         raise RuntimeError("ffmpeg concat failed:\n" + out.stderr)
 
 
-def frame_hashes(path: str, start: int = 0, count: Optional[int] = None) -> list[str]:
-    """MD5 of every decoded frame in a range. Used to prove the final comp part is identical."""
+def frame_hashes(path: str, start: int = 0, count: Optional[int] = None,
+                 stop: Optional[threading.Event] = None, seek_fps: Optional[float] = None) -> list[str]:
+    """MD5 of every decoded frame in a range. Used to prove the final comp part is identical.
+    `stop` (an Event) kills the FFmpeg process early (cancel). `seek_fps`: jump straight to frame `start` (half a
+    frame early) instead of decoding everything before it; the caller compares the result and falls back if unsure."""
     vf = None
+    if count is not None and seek_fps and start > 0:
+        cmd = [ffmpeg(), "-v", "error", "-nostdin", "-ss", f"{(start - 0.5) / seek_fps:.6f}", "-i", path, "-an",
+               "-frames:v", str(count), "-f", "framemd5", "-"]
+        return _run_hashes(cmd, stop)
     if count is not None:
         vf = f"select='between(n\\,{start}\\,{start + count - 1})',setpts=N/FRAME_RATE/TB"
     cmd = [ffmpeg(), "-v", "error", "-nostdin", "-i", path, "-an"]
     if vf:
         cmd += ["-vf", vf]
     cmd += ["-f", "framemd5", "-"]
-    out = subprocess.run(cmd, capture_output=True, text=True, **_POPEN_FLAGS)
-    if out.returncode != 0:
-        raise RuntimeError("framemd5 failed:\n" + out.stderr)
+    return _run_hashes(cmd, stop)
+
+
+def _run_hashes(cmd: list, stop: Optional[threading.Event]) -> list[str]:
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, **popen_flags())
+    while True:
+        try:
+            out_text, err_text = proc.communicate(timeout=0.2)
+            break
+        except subprocess.TimeoutExpired:
+            if stop is not None and stop.is_set():
+                proc.kill()
+                proc.communicate()
+                raise RuntimeError("Cancelled by user.")
+    if proc.returncode != 0:
+        raise RuntimeError("framemd5 failed:\n" + err_text)
     hashes = []
-    for line in out.stdout.splitlines():
+    for line in out_text.splitlines():
         if line.startswith("#") or not line.strip():
             continue
         hashes.append(line.split(",")[-1].strip())

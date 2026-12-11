@@ -37,7 +37,8 @@ class PreviewWorker(QThread):
                 find_asset_frames(self.shot, self.progress.emit, cancel=lambda: self._cancel)
             plan = build_plan(self.shot, seed=self.seed, template=self.template, settings=self.st,
                               size=preview_size(self.shot.width, self.shot.height))
-            res = make_preview(self.shot, plan, self.out_path, progress=self.progress.emit, cancel=lambda: self._cancel)
+            res = make_preview(self.shot, plan, self.out_path, progress=self.progress.emit, cancel=lambda: self._cancel,
+                                settings=self.st)
             self.finished_ok.emit(res)
         except Exception as e:  # noqa: BLE001
             self.failed.emit(f"{e}\n\n{traceback.format_exc()}")
