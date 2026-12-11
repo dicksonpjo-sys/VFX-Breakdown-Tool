@@ -1,6 +1,6 @@
 # Board — now
 
-Written by the Desk only, rewritten every session. Last written 12 Dec 2026 00:47 IST.
+Written by the Desk only, rewritten every session. Last written 12 Dec 2026 00:44 IST.
 
 ## Your next step
 
@@ -9,7 +9,7 @@ Written by the Desk only, rewritten every session. Last written 12 Dec 2026 00:4
 what did not, with `ffmpeg_check.txt` attached. The drag failure is already noted; it and the cut-off buttons are fixed together after your test.
 
 For the next Desk:
-- 12 Dec 2026 00:47 IST: the 5th Desk (session_01SRrqnSwcVcnL6tjTPnettw) took over. Tidy pass: archived the 4th Desk (work
+- 12 Dec 2026 00:44 IST: the 5th Desk (session_01SRrqnSwcVcnL6tjTPnettw) took over. Tidy pass: archived the 4th Desk (work
   pushed, f6c4802); told Build v0.5 A and B to report to this session from now on (A: stay parked; B: wait for the fix
   round). Branches unchanged since the handover (ship 44df4d2, b 1cac414, a 0d751df). Handover items 1-6 below still stand.
 - 12 Dec 2026 00:43 IST: **HANDOVER from the 4th Desk (244k tokens, over the 150k setting).** State:
