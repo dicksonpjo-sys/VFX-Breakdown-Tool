@@ -1,13 +1,19 @@
 # Board — now
 
-Written by the Desk only, rewritten every session. Last written 11 Dec 2026 14:33 IST.
+Written by the Desk only, rewritten every session. Last written 11 Dec 2026 14:35 IST.
 
 ## Your next step
 
-**Open the chat named `VFX Breakdown Tool · Desk`** (the one started 10 Dec 20:45 UTC; Dickson chose it on 11 Dec 14:35 IST)
-and tell it the result of your real-shot test with the 11 Dec build: are the wipes visible now?
+**Open the chat named `VFX Breakdown Tool · Desk`** (the fresh one started 11 Dec 14:35 IST) and tell it the
+result of your real-shot test: are the wipes visible now?
 
 For the next Desk:
+- 11 Dec 2026 14:35 IST: the Desk started 10 Dec 20:45 UTC renewed itself (293k tokens, over the 150k
+  setting) right after Dickson chose it as the one Desk. It is renamed `VFX Breakdown Tool · Desk (10-11 Dec, closed)`.
+  Artist test form (db, collection `reports`, empty at 14:35 IST): https://claude.ai/artifact/HG3JnMMCCm4QEYjdGPckWa
+  Read it with ArtifactData `list` on `reports` when Dickson says "check the report". It only opens for people in
+  Dickson's organisation; if the artist is outside it, make a file-based version (Forms chat).
+  Plan v0.4 and research chats are done but their work is not on main, so they stay until the merge.
 - 11 Dec 2026 14:33 IST: the Desk method pages (this board, handoff, chats, desk, build plan, cards README, recap) were
   added by the original build chat, which found afterwards that a second Desk (started 10 Dec 20:45 UTC from the
   troubleshooting chat) had already built v0.3 and planned v0.4 without these pages. Both histories are now in
@@ -34,7 +40,8 @@ For the next Desk:
 | Chat | State | Doing |
 |---|---|---|
 | `VFX Breakdown Tool · Desk (11 Dec 2026, closed)` (the original build chat) | closed | Set up the method pages; handed over to the Desk below |
-| `VFX Breakdown Tool · Desk` (started 10 Dec 20:45 UTC) | open, THE Desk | Ran v0.3 build, research, v0.4 plan; waiting on Dickson's test and the artist's form |
+| `VFX Breakdown Tool · Desk (10-11 Dec, closed)` | closed | Ran v0.3 build, research, v0.4 plan, made the artist form; renewed 11 Dec 14:35 IST |
+| `VFX Breakdown Tool · Desk` (started 11 Dec 14:35 IST) | open, THE Desk | Waiting on Dickson's test and the artist's form |
 | `VFX Breakdown Tool_Plan v0.4` | idle, done | Spec pushed; can be archived |
 | `VFX Breakdown Tool_Plan research v1` | idle, done | Report pushed; can be archived |
 | `VFX Breakdown Tool: Windows install troubleshooting` | idle | Pre-Desk support chat; can be archived once v0.3 is on Dickson's PC |
@@ -45,6 +52,7 @@ Archived: `VFX Breakdown Tool_Build v0.3`. Do not start work in an archived chat
 
 - On Dickson's PC: `D:\01 VFX STUDIO CONSOLE\VFXBreakdownTool`, `run_windows.bat` (v0.1 code; v0.3 ZIP not yet installed there).
 - Handover ZIP: rebuild with `python tools/build_handover_zip.py` (143.6 MB, not committed).
+- Artist test form: https://claude.ai/artifact/HG3JnMMCCm4QEYjdGPckWa
 - Designs: v0.1 https://claude.ai/artifact/Ha9erc6qX9tVRASjssiuDD · v0.3 https://claude.ai/artifact/78FpVNAAFhRiGoSGAZLKuR · v0.4 https://claude.ai/artifact/WKSidgZbgLNSW8yTXWksMx
 - Code: https://github.com/dicksonpjo-sys/VFX-Breakdown-Tool/tree/claude/great-babbage-49sell
 
