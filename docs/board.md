@@ -8,6 +8,8 @@ Written by the Desk only, rewritten every session. Last written 11 Dec 2026 21:0
 small test ZIP with the rows to try. Keep using the chat named `VFX Breakdown Tool · Desk`.
 
 For the next Desk:
+- 11 Dec 2026 21:11 IST: Dickson asked for drag-to-reorder in the assets panel. Pop-ups: list order = video reveal order, always (random
+  shuffle goes; reveal order changes from v0.4 by his word), saved per shot, Lane B in v0.5 -> card item 4.11, row 2.6.
 - 11 Dec 2026 21:07 IST: A final 8f43e20 (every row faster than v0.4; numbers in card section 11 addendum). B told to go (merge A, then the
   working branch at ee8d472). **ProRes choice open**: Dickson skipped the pop-up (aw fastest but ~1.7x bigger files on
   grain / ks -bits_per_mb 1500 / ks as v0.4); default stays aw; ask again with the v0.5 review. Dickson asked for an

@@ -168,6 +168,23 @@ developer name comes from the JSON; no QNetwork import anywhere.
 Dickson row 2.5: open Settings -> About. Expect the icon, the version, the v0.5 notes on top, your card; click Instagram
 and the email: they open in your browser and mail app.
 
+### 4.11 Drag to reorder assets (added by the Desk, 11 Dec 2026 21:11 IST; Dickson: "Haave a option to move the assets order in the assets pannel (Click and drag)"; pop-ups: "Video order too", "Remember per shot", "Lane B adds it in v0.5", "Always the list order")
+Lane B, after 4.10.
+- Assets panel: click and drag an asset row to a new place. A small "Reset to name order" action restores name order.
+- **The list order is the reveal order in the video, always** (preview and export). The random shuffle of assets
+  (`templates.py`, `rng.shuffle(assets)`) goes. A shot never dragged uses name order (`list_media`'s sort).
+  This changes reveal order from v0.4 on purpose (Dickson's word). Keep every other seeded choice (template, wipes,
+  frames) the same for a given seed: still draw from `rng` as before (e.g. shuffle a throwaway copy), so only the
+  order moves.
+- Saved per shot in that shot's `project.json` (file names, not paths). New files in the assets folder go at the end
+  in name order; files that are gone are dropped from the saved order.
+- Tests: drag order = `plan.summary()` asset order; reopening the shot keeps it; reset = name order; same seed gives
+  the same template and wipe choices as v0.4. `tests/test_clean_equals_v03.py` (and any test that pins v0.4's
+  shuffled order) is updated to the list order, **only for asset order**, with a note citing this item; say in the
+  report exactly which expected values changed.
+Dickson row 2.6: in a shot with 3 or more assets, drag the last asset to the top, press QUICK PREVIEW. Expect it to be
+revealed first. Close and reopen the shot: the order is kept. "Reset to name order" puts it back.
+
 ## 5. Tests
 
 1. **Same picture.** For templates A-G and presets Clean / Clear change / Showcase, seed 7, 720p test shot: drawn frames
@@ -199,6 +216,7 @@ Checkpoint 2:
     under `Old way` (CPU), and `Same picture: yes (within tolerance)`. Send the four lines to the Desk.
 2.4 After `run_windows.bat`: desktop shortcut, title bar and taskbar show the amber split-frame icon (item 4.9).
 2.5 Settings -> About: icon, version, v0.5 notes on top, your card; Instagram and email open outside the app (item 4.10).
+2.6 Assets panel: drag the last asset to the top, QUICK PREVIEW: it is revealed first; reopen keeps the order; reset restores name order (item 4.11).
 
 ## 7. Two lanes
 
