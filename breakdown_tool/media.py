@@ -243,13 +243,39 @@ class FrameReader:
         frame_bytes = w * h * self.channels
         self._proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=frame_bytes * 2, **popen_flags())
         assert self._proc.stdout is not None
+        # A small thread reads ahead (4 frames) so FFmpeg decodes while the caller draws.
+        q: queue.Queue = queue.Queue(4)
+        stop = threading.Event()
+        proc = self._proc
+
+        def put(item) -> bool:
+            while not stop.is_set():
+                try:
+                    q.put(item, timeout=0.1)
+                    return True
+                except queue.Full:
+                    continue
+            return False
+
+        def pump():
+            try:
+                for _ in range(self.count):
+                    buf = proc.stdout.read(frame_bytes)
+                    if len(buf) < frame_bytes or not put(buf):
+                        break
+            except (ValueError, OSError):
+                pass
+            finally:
+                put(None)
+        threading.Thread(target=pump, daemon=True).start()
         try:
-            for _ in range(self.count):
-                buf = self._proc.stdout.read(frame_bytes)
-                if len(buf) < frame_bytes:
+            while True:
+                buf = q.get()
+                if buf is None:
                     break
                 yield np.frombuffer(buf, dtype=np.uint8).reshape(h, w, self.channels)
         finally:
+            stop.set()
             self.close()
 
     def close(self):
@@ -469,16 +495,25 @@ def concat_copy(parts: list[str], out_path: str, strip_audio: bool = True):
 
 
 def frame_hashes(path: str, start: int = 0, count: Optional[int] = None,
-                 stop: Optional[threading.Event] = None) -> list[str]:
+                 stop: Optional[threading.Event] = None, seek_fps: Optional[float] = None) -> list[str]:
     """MD5 of every decoded frame in a range. Used to prove the final comp part is identical.
-    `stop` (an Event) kills the FFmpeg process early (cancel)."""
+    `stop` (an Event) kills the FFmpeg process early (cancel). `seek_fps`: jump straight to frame `start` (half a
+    frame early) instead of decoding everything before it; the caller compares the result and falls back if unsure."""
     vf = None
+    if count is not None and seek_fps and start > 0:
+        cmd = [ffmpeg(), "-v", "error", "-nostdin", "-ss", f"{(start - 0.5) / seek_fps:.6f}", "-i", path, "-an",
+               "-frames:v", str(count), "-f", "framemd5", "-"]
+        return _run_hashes(cmd, stop)
     if count is not None:
         vf = f"select='between(n\\,{start}\\,{start + count - 1})',setpts=N/FRAME_RATE/TB"
     cmd = [ffmpeg(), "-v", "error", "-nostdin", "-i", path, "-an"]
     if vf:
         cmd += ["-vf", vf]
     cmd += ["-f", "framemd5", "-"]
+    return _run_hashes(cmd, stop)
+
+
+def _run_hashes(cmd: list, stop: Optional[threading.Event]) -> list[str]:
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, **popen_flags())
     while True:
         try:

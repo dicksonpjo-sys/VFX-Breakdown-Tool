@@ -152,7 +152,9 @@ def _render_once(shot, plan, output_path, progress, verify, cancel, st, plain, t
             t1 = time.time()
             try:
                 orig = orig_future.result()
-                outp = frame_hashes(output_path, start=breakdown_frames, count=len(orig))
+                outp = frame_hashes(output_path, start=breakdown_frames, count=len(orig), seek_fps=shot.comp.fps_float)
+                if outp != orig:    # a seek that lands a frame off must not decide: check again the slow, exact way
+                    outp = frame_hashes(output_path, start=breakdown_frames, count=len(orig))
                 verified = (orig == outp) and len(orig) > 0 and len(outp) == len(orig)
                 media.log(f"VERIFY: comp {len(orig)} hashes, output tail {len(outp)} hashes, identical={verified}")
                 if not verified:
