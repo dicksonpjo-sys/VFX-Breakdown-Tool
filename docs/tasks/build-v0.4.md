@@ -418,7 +418,7 @@ Screenshots (`docs/screenshots/`, look at each, compare with the prototype): `v0
 3. Pick Wipe → Left → Right, press QUICK PREVIEW, play it, then GENERATE: no options pop-up, the wipes travel
    left to right in both, and it ends "Final comp untouched, verified".
 
-### Checkpoint 3: moving pictures, Bottle stand-in, no stretch, no colour change, easy install (large) [ ] (rewritten by rev4)
+### Checkpoint 3: moving pictures, Bottle stand-in, no stretch, no colour change, easy install (large) [x] built 11 Dec 2026 (Lane C) (rewritten by rev4)
 Sections 4.2, 4.3 (Bottle), 4.4, 5.12, then section 7. Keep everything checkpoints 1 and 2 built. Worth doing first:
 split `window.py` (458 lines), `filepanel.py`, `shotsettings.py` below about 250 lines each (CP2 report).
 
@@ -465,7 +465,7 @@ Screenshots: `v04_preview_wipe`, `v04_preview_split_E`, `v04_preview_before_afte
 - **Order of joining:** C joins first. D then merges C's final, runs the full check of checkpoints 1 to 4, and reports.
   A contract question: stop and message the Desk. The Desk starts both lanes from the joined `build-v0.4-b` state.
 
-### Checkpoint 4: Projects screen (medium) [ ] (new in rev4)
+### Checkpoint 4: Projects screen (medium) [x] built 11 Dec 2026 (Lane D), joined with Lane C's final (new in rev4)
 Section 4.5. It uses 4.4's picture rules through Lane C's helper. New files under `breakdown_tool/ui/` (suggested:
 `projects_screen.py`, `project_card.py`, `new_project.py`) and `breakdown_tool/known_projects.py`; the main window only
 gains the "‹ Projects" button and the page switch.
@@ -554,6 +554,29 @@ service, no data change.
 Fill a "Report" section at the end of this card after each checkpoint, as in build-v0.3.md section 5: commits,
 screenshots and what you saw in them, test results with numbers, ZIP size, choices made where this card was open,
 what could not be tested here.
+
+### Report: checkpoint 3 (Lane C, Build v0.4 C, 11 Dec 2026, IST afternoon), branch `build-v0.4-c`
+**Built:** `ui/letterbox.py` (16:9 helper, pushed first), Bottle stand-in (`standin.py`), `motion.py` (prototype keyframes),
+moving tile pictures (`pics.py`, `tiles.py`), `animator.py` (one 30 fps timer, stops when nothing plays or the window is
+minimised), `preview_player.py`, `stage_frame.py`, `strip.py`, preview column growing 330 to 480, `small_screen.py`
+(scroll / shrink, Fine-tune choice `small_screen`), PassThrough DPI policy, 5.12 (dim keys removed everywhere), section 7
+(version 0.4, README.md, README.txt, CLAUDE.md commands, `run_windows.bat`, ZIP script with `--ffmpeg-dir`).
+`window.py`, `filepanel.py`, `shotsettings.py` split (now 189 / 240 / 232 lines).
+**Tests:** pytest 136 passed, 2 skipped (incl. new: stage lists vs the prototype's own `stages()` run in node, 7 cases;
+no-colour-change max pixel difference 0 for 4 shape/direction cases; old settings file with dim keys loads; ZIP; letterbox).
+`tools/check_window.py` (checkpoint 2) 89/89. `tools/check_cp3.py` 149/149 at scale 1, 1.25 and 1.5: player 304x171 /
+398x224 / 454x255 at 1366 / 1920 / 2249+; tile pictures 16:9 at 1366, 1600, 1920, 2249, 2560; no scroll bar at 1366x696 on
+all tabs; 1093x614 screen: scroll = only the Shot settings column scrolls, shrink = no bar, drawn at 0.80.
+CLI templates A to G, seed 7: all "Final comp section verified: identical".
+**Screenshots** (`docs/screenshots/`, looked at): v04_preview_wipe, _split_E, _before_after, _label_bar, _ended, v04_tiles_hover,
+v04_main_1920_letterbox, v04_main_scale150. **Not saved:** `v04_frame_no_dim` (the numeric test covers it).
+**Choices where the card was open:** (1) FFmpeg could not be fetched (gyan.dev 503, GitHub 403 via the proxy); Dickson chose
+"script + stand-in test": the ZIP was tested only with DUMMY exe files (144.5 MB with wheels; size will change with the real
+build). The real ZIP still has to be built with `--ffmpeg-dir`. (2) Python rounding made 12.5 to 12; stage times now round
+halves up like the prototype. (3) Shrink mode uses a scaled graphics view; drag-and-drop of files inside it is untested.
+(4) The desktop shortcut is made at each start only if missing (also covers a OneDrive desktop).
+**Could not test here:** Windows (run_windows.bat, shortcut, two-screen DPI move, real click count; 14 is counted from the card,
+and assumes Lane D's Projects screen, until then "New" costs more clicks). README first-start wording needs a touch when Lane D joins.
 
 ### Report: checkpoint 2 (Lane B), 11 Dec 2026 16:00 IST
 
@@ -672,6 +695,64 @@ Also decided here, without asking, because small and reversible:
 `build_plan`: the skip percentage compared the full-size plate with a preview-size layer. It is now always measured at full
 size, so the preview skips exactly the assets the export skips. New test `test_skip_tiny_same_in_preview_and_export`.
 Re-run: skip tiny / preview tests (4), Clean-equals-v0.3, video truth, settings and presets: all pass.
+
+### Report: checkpoint 4 (Lane D), 11 Dec 2026 (IST, written ~18:25)
+
+**Branch** `build-v0.4-d`. Merged `origin/build-v0.4-c` twice: the helper `5483afc`, then C's final `fa7ea8c`. No file of Lane C was edited. **Join with C's final (11 Dec 2026, later).** Conflicts in `window.py` (C split it) and `build-log.md`. I took C's files and
+re-applied my small edits: stacked page and close handling in `window.py`; the "‹ Projects" button in `window_chrome.py`;
+`show_projects`, `open_project_path`, New / Open and `load_project` in `window_projects.py`. Numbers, final run: pytest
+148 passed, 2 skipped; `check_window.py` 89 / 0 failed; `check_projects.py` 17 / 0 failed; `check_cp3.py` first ran 145 passed, **4 failed**:
+the four checks that open `MainWindow()` and expect the shot window as the start page (CP4 makes Projects the start page).
+**The Desk then allowed me to edit `tools/check_cp3.py` for this one change:** one line after `w.show()`,
+`w.pages.setCurrentIndex(1)`, with a comment saying why; nothing else of C's was touched. Final numbers: `check_cp3.py`
+149 passed, 0 failed at 100 % and at `--scale 1.5`; `check_window.py` 89 / 0; `check_projects.py` 17 / 0; pytest
+148 passed, 2 skipped.
+Fixed on my side: `known_projects.json` and the stills cache now sit beside `settings.json` read at call time, so test homes
+(`settings_mod.SETTINGS_FILE = ...`) no longer leak into the repo folder or into each other.
+
+**Built** (new files, all under 250 lines): `breakdown_tool/known_projects.py` (the list logic, no windows),
+`ui/projects_screen.py`, `ui/project_card.py` (card, 16:9 picture box using C's `paint_picture`, still worker),
+`ui/new_project.py`. In `window.py` only: a stacked page (Projects / shot window), the "‹ Projects" top-bar button,
+`show_projects`, `open_project_path`, `New` / `Open` (menu and sidebar) now reach the same box and folder picker,
+`load_project` notes the time and opens on the **first** shot (was the last). The window no longer auto-opens the last
+project: every start opens on Projects.
+
+**Tests.** `tests/test_projects_screen.py` 12 passed (0, 3, 9, 20 projects; 2 remembered, one deleted; "other folder" tag;
+order; New project good / used / bad characters; open from another folder good / not a project; nothing deleted, moved or
+renamed; dates; stills arrive later). `tools/check_projects.py` 17 checks, 0 failed (real `MainWindow`: opens on Projects,
+first-start view, 7 cards with stills, TEST_A / SH010 made and opened, "‹ Projects" and a card keep 1366 x 696, no file
+changes going back and forth, sidebar New / Open use the same box and picker, restart shows the last opened first).
+`tools/check_window.py` (CP2) 89 checks, 0 failed. Fits: 9 projects = 10 cards = 2 rows of 5, no scroll bar at 1366 x 696;
+20 projects: only the card grid scrolls. Full pytest (all of `tests/`): 123 passed, 2 skipped. Check kit: templates A to G through the CLI each print "Final comp section verified: identical".
+
+**Screenshots** (`docs/screenshots/`): `v04_projects`, `v04_projects_first_start`, `v04_projects_new`. Match the prototype in
+layout, card size (214 px), 5 per row, amber dashed New card, tags, footer. Looked at `v04_projects`: stills show with bars.
+
+**Desk's extra change in C's ZIP script (same ruling).** `tools/build_handover_zip.py` gets an optional
+`--ffmpeg-source "<text or url>"`: it replaces the gyan.dev text in `FFMPEG_SOURCE.txt` (the "What it is", "Taken from" and
+source-code lines); without it the note is unchanged, and the GPL v3 line and the ffmpeg.org source line stay either way.
+Tested with dummy exe files (`tests/test_zip.py::test_ffmpeg_source_option`: default has gyan.dev; with the BtbN text it has
+BtbN and no gyan.dev; both keep "GPL v3"). `tests/test_zip.py` 4 passed. The real BtbN build was not fetched or bundled here.
+
+**Desk's second change in the ZIP script.** Only `.whl` files are stored uncompressed now; `.exe` files are deflated (the Desk's
+figure for the real BtbN `ffmpeg.exe`: 165 MB to about 64 MB, ZIP about 490 MB to about 290 MB; not measured here, the real
+build was not fetched). `tests/test_zip.py` checks an `.exe` entry is deflated and a `.whl` is stored: 4 passed.
+
+**Bug fix after the Desk's re-run (QThread destroyed while running).** `ProjectsScreen.refresh()` asked the still worker to stop
+and then replaced it, so the old `QThread` was garbage-collected while running (abort, exit 134; 2 of 6 Desk runs). Now an
+interrupted worker is kept in `_retired` until its `finished` signal, its `ready` signal is disconnected, and `stop()` (window
+close) waits for every worker. Other QThreads looked at: `ThumbWorker` (kept in `FilePanel._workers`, waited in `stop_workers`)
+and the window's Preview / Render worker (only replaced when not busy) do not have the pattern; unchanged. New test
+`test_refresh_twice_while_stills_load` (slow still, two quick refreshes, then `stop()`): fails with the abort on the old code
+(3 of 3), passes now. `check_projects.py` 10 runs in a row: 10 exit 0, 0 aborts, 17/0 each. `tests/test_projects_screen.py`
+13 passed five times in a row; `check_window.py` 89/0.
+
+**Choices** (pop-up, 11 Dec): own tiny picture box until C's helper arrived (then swapped to it); spaces refused in project
+and shot names ("Use letters, numbers, - and _ only."); a project never opened here sorts by the date of its `project.json`.
+By reading: the version badge still says v0.3 (the bump is C's); `known_projects.json` and the stills `cache/` sit beside
+`settings.json` and are in `.gitignore`; the old "turn this folder into a project?" question is gone (a folder
+without `project.json` gets the card's message).
+**Not covered here:** a real Windows run, two screens, a real folder picker click.
 
 ## 9. Readings for the Desk
 

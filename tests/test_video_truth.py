@@ -152,3 +152,30 @@ def test_presets_survive_plan(shot_dir):
         st = presets.apply_preset(Settings(), name)
         plan = build_plan(load(shot_dir), seed=1, template="A", settings=st)
         assert plan.total_frames > 0
+
+
+@pytest.mark.parametrize("shape,move", [("hard", "ltr"), ("hard", "ttb"), ("soft", "ltr"), ("angled", "rtl")])
+def test_no_colour_change(fire_dir, shape, move):
+    """Card 5.12: the not-yet-revealed side is the previous picture exactly (max pixel difference 0)."""
+    shot = load(fire_dir)
+    st = Settings(wipe_shape_choice=shape, wipe_move_choice=move, diff_flash_on=False, ending_on=False)
+    plan = build_plan(shot, seed=5, template="A", settings=st)
+    i = plan.segments.index(_first_wipe(plan))
+    before = _frames_of(shot, plan, [plan.segments[i - 1]])[-1]
+    frames = _frames_of(shot, plan, [plan.segments[i]])
+    for f in frames[: len(frames) // 3]:
+        if move == "ltr":
+            a, b = f[:, -f.shape[1] // 4:], before[:, -f.shape[1] // 4:]
+        elif move == "rtl":
+            a, b = f[:, : f.shape[1] // 4], before[:, : f.shape[1] // 4]
+        else:
+            a, b = f[-f.shape[0] // 4:], before[-f.shape[0] // 4:]
+        assert int(np.abs(a.astype(np.int16) - b.astype(np.int16)).max()) == 0
+
+
+def test_old_settings_file_with_dim_keys_loads(tmp_path):
+    from breakdown_tool import settings as sm
+    f = tmp_path / "settings.json"
+    f.write_text('{"before_dim": 0.8, "before_saturation": 0.5, "wipe_duration": 1.1}', encoding="utf-8")
+    st = sm.load(f)
+    assert st.wipe_duration == 1.1 and not hasattr(st, "before_dim")

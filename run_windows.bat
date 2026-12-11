@@ -2,18 +2,15 @@
 rem VFX Breakdown Tool - one-click launcher for Windows.
 rem First start: makes a private Python environment and installs the libraries
 rem from the "wheels" folder (no internet needed). Later starts open the program at once.
-rem Needs: Python 3.12 and ffmpeg.exe + ffprobe.exe in the "bin" folder (see README.txt).
+rem Needs: Python 3.12 (README.txt, STEP 1). ffmpeg.exe and ffprobe.exe come inside this folder's "bin".
 cd /d "%~dp0"
 title VFX Breakdown Tool
 
 rem ---- 1. FFmpeg
-if exist "bin\ffmpeg.exe" goto have_ffmpeg
-where ffmpeg >nul 2>nul
-if not errorlevel 1 goto have_ffmpeg
+if exist "bin\ffmpeg.exe" if exist "bin\ffprobe.exe" goto have_ffmpeg
 echo.
-echo ffmpeg was not found.
-echo Please redo README.txt, STEP 3: copy ffmpeg.exe and ffprobe.exe
-echo into the "bin" folder inside VFXBreakdownTool.
+echo The bin folder is incomplete: unzip the whole ZIP again.
+echo (bin must hold ffmpeg.exe and ffprobe.exe. See README.txt, STEP 2.)
 echo.
 pause
 exit /b 1
@@ -23,6 +20,7 @@ rem ---- 2. Already set up? Then just check and start.
 if exist ".venv\Scripts\python.exe" goto verify
 
 rem ---- 3. Find Python
+set "PYLINK=https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe"
 set "PY="
 py -3.12 -c "import sys" >nul 2>nul
 if not errorlevel 1 set "PY=py -3.12"
@@ -35,8 +33,10 @@ if not errorlevel 1 set "PY=python"
 if defined PY goto make_venv
 echo.
 echo Python was not found.
-echo Please redo README.txt, STEP 1: install Python 3.12 and tick
-echo "Add python.exe to PATH" on the first screen of the installer.
+echo Open this link, which downloads the installer:
+echo   %PYLINK%
+echo Install it with the default settings, then double-click
+echo run_windows.bat again.
 echo.
 pause
 exit /b 1
@@ -63,7 +63,7 @@ goto verify
 :venv_failed
 echo.
 echo Could not create the setup folder for the program.
-echo Please redo README.txt, STEP 2 (unzip to a simple folder such as D:\VFX)
+echo Please redo README.txt, STEP 2 (unzip the whole ZIP)
 echo and STEP 1 (Python), then double-click run_windows.bat again.
 echo.
 if exist ".venv" rmdir /s /q ".venv"
@@ -86,12 +86,14 @@ if not errorlevel 1 goto launch
 echo.
 echo The program's libraries are not working. The setup folder was deleted.
 echo Please double-click run_windows.bat again to set it up fresh.
-echo If it fails a second time, see README.txt, STEP 4 and "If something goes wrong".
+echo If it fails a second time, see README.txt, "If something goes wrong".
 echo.
 if exist ".venv" rmdir /s /q ".venv"
 pause
 exit /b 1
 
 :launch
+rem ---- 5. Desktop icon, once (offline: a plain Windows shortcut, nothing is downloaded)
+if not exist "%USERPROFILE%\Desktop\VFX Breakdown Tool.lnk" powershell -NoProfile -ExecutionPolicy Bypass -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([IO.Path]::Combine([Environment]::GetFolderPath('Desktop'),'VFX Breakdown Tool.lnk'));$s.TargetPath='%~dp0run_windows.bat';$s.WorkingDirectory='%~dp0';$s.WindowStyle=7;if(Test-Path '%~dp0tool.ico'){$s.IconLocation='%~dp0tool.ico'};$s.Save()" >nul 2>nul
 start "" ".venv\Scripts\pythonw.exe" VFXBreakdownTool.py
 exit /b 0

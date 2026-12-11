@@ -12,3 +12,5 @@ shots/*/*
 bin/*
 !bin/PUT_FFMPEG_HERE.txt
 review/
+cache/
+known_projects.json

@@ -10,7 +10,7 @@ from typing import Callable, Optional
 import cv2
 import numpy as np
 
-from .compositor import WipeMaskBuilder, blend, ease, emphasize_before
+from .compositor import WipeMaskBuilder, blend, ease
 from .effects import apply_movement, before_after, diff_picture, divider_position, draw_label
 from .media import FrameReader, read_single_frame
 from .project import Shot
@@ -103,7 +103,7 @@ def write_segments(shot: Shot, plan: Plan, write: Callable[[np.ndarray], None], 
                 emit(pic, seg)
         elif isinstance(seg, MorphToComp):
             plate = pics.plate(seg.index)
-            a = emphasize_before(seg.stack.compose(seg.index, plate), seg.spec.before_dim, seg.spec.before_saturation)
+            a = seg.stack.compose(seg.index, plate)
             b = pics.comp(seg.index)
             masks = WipeMaskBuilder(seg.spec, W, H)
             for i in range(seg.frames):
@@ -163,12 +163,12 @@ def _wipe(shot, seg, pics, W, H, emit, tick):
             idx = min(seg.index + i, shot.plate.frame_count - 1)
             f = next(reader, None)
             last = pics.fit(f) if f is not None else last
-            a = emphasize_before(seg.before.compose(idx, last), spec.before_dim, spec.before_saturation)
+            a = seg.before.compose(idx, last)
             emit(frame_of(a, seg.after.compose(idx, last), sched[i]), seg)
             tick(seg, i)
     else:
         plate = pics.plate(seg.index)
-        a = emphasize_before(seg.before.compose(seg.index, plate), spec.before_dim, spec.before_saturation)
+        a = seg.before.compose(seg.index, plate)
         b = seg.after.compose(seg.index, plate)
         for i in range(seg.frames):
             emit(frame_of(a, b, sched[i]), seg)

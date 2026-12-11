@@ -32,14 +32,13 @@ def _spec(rng: random.Random, st: Settings, style: str, direction: int, up_down:
     soft = style.startswith("soft")
     if style == "grading":
         return WipeSpec(style="grading", direction=direction, angle_deg=angle, softness=st.grading_softness,
-                        line=False, glow_px=0, before_dim=1.0, before_saturation=1.0, up_down=up_down,
+                        line=False, glow_px=0, up_down=up_down,
                         movement="none")
     return WipeSpec(
         style=style, direction=direction, angle_deg=angle,
         softness=rng.uniform(st.softness_min, st.softness_max) if soft else 0.0,
         line=not soft, line_width_px=st.line_width_px, line_brightness=st.line_brightness,
         line_color=hex_to_rgb(st.line_color), glow_px=st.glow_px,
-        before_dim=st.before_dim, before_saturation=st.before_saturation,
         movement=st.movement_choice if st.movement_choice in ("slide", "scale") else "none")
 
 
