@@ -73,6 +73,7 @@ class Layer:
     width: int
     height: int
     filter_name: str = "lanczos"
+    out_size: Optional[tuple] = None     # (w, h) smaller than width x height: the quick preview only
     _cache_index: int = -2
     _cache: Optional[np.ndarray] = None
 
@@ -91,6 +92,8 @@ class Layer:
             return self._cache
         raw = read_single_frame(info, idx, want_alpha=self.has_alpha)
         fitted = fit_full_frame(raw, self.width, self.height, self.filter_name)
+        if self.out_size and tuple(self.out_size) != (self.width, self.height):
+            fitted = cv2.resize(fitted, tuple(self.out_size), interpolation=cv2.INTER_AREA)
         self._cache_index, self._cache = idx, fitted
         return fitted
 
@@ -124,7 +127,9 @@ class Stack:
 
 # --------------------------------------------------------------------------- wipes
 
-WIPE_STYLES = ["vertical", "horizontal", "angled", "soft_vertical", "soft_angled"]
+WIPE_STYLES = ["vertical", "horizontal", "angled", "soft_vertical", "soft_angled", "soft_horizontal", "grading"]
+
+MOVE_WORDS = {"ltr": "Left \u2192 Right", "rtl": "Right \u2192 Left", "ttb": "Top \u2192 Bottom", "btt": "Bottom \u2192 Top"}
 
 
 @dataclass
@@ -140,10 +145,24 @@ class WipeSpec:
     glow_px: int = 40            # soft glow either side of the edge line, in pixels at 1080p (0 = none)
     before_dim: float = 0.8      # brightness of the 'before' side during the wipe (1 = untouched)
     before_saturation: float = 0.5   # saturation of the 'before' side during the wipe (1 = untouched)
+    up_down: bool = False    # grading only: the field runs top to bottom instead of left to right
+    movement: str = "none"   # none | slide | scale (the new layer moves while it is wiped in)
+
+    @property
+    def travel(self) -> str:
+        """The way the wipe travels: ltr, rtl, ttb or btt."""
+        vertical_axis = self.style in ("horizontal", "soft_horizontal") or (self.style == "grading" and self.up_down)
+        if vertical_axis:
+            return "ttb" if self.direction > 0 else "btt"
+        return "ltr" if self.direction > 0 else "rtl"
 
     def label(self) -> str:
-        d = {1: "forward", -1: "reverse"}[self.direction]
-        return f"{self.style.replace('_', ' ')} ({d})"
+        """Plain words for render.log and the plan, e.g. 'hard edge, Left \u2192 Right + slide'."""
+        shape = {"vertical": "hard edge", "horizontal": "hard edge", "angled": "angled",
+                 "soft_vertical": "soft edge", "soft_horizontal": "soft edge", "soft_angled": "soft edge, angled",
+                 "grading": "grading"}.get(self.style, self.style.replace("_", " "))
+        extra = f" + {self.movement}" if self.movement in ("slide", "scale") else ""
+        return f"{shape}, {MOVE_WORDS[self.travel]}{extra}"
 
 
 def ease(t: float) -> float:
@@ -163,9 +182,9 @@ class WipeMaskBuilder:
         self.spec = spec
         self.width, self.height = width, height
         ys, xs = np.mgrid[0:height, 0:width].astype(np.float32)
-        if spec.style in ("vertical", "soft_vertical"):
+        if spec.style in ("vertical", "soft_vertical") or (spec.style == "grading" and not spec.up_down):
             p = xs / max(1, width - 1)
-        elif spec.style == "horizontal":
+        elif spec.style in ("horizontal", "soft_horizontal") or spec.style == "grading":
             p = ys / max(1, height - 1)
         else:  # angled
             a = math.radians(spec.angle_deg)
@@ -175,6 +194,8 @@ class WipeMaskBuilder:
             p = 1.0 - p
         self.field = p
         self.softness = spec.softness if spec.style.startswith("soft") else max(spec.softness, 0.0)
+        if spec.style == "grading":
+            self.softness = max(spec.softness, 0.05)
 
     def mask(self, progress: float) -> np.ndarray:
         """Float mask HxWx1 in 0..1 for wipe progress 0..1 (1 = B fully revealed)."""
@@ -192,13 +213,13 @@ class WipeMaskBuilder:
         # the field spans 0..1 over the frame's extent along the wipe direction
         if self.spec.style in ("vertical", "soft_vertical"):
             return float(self.width)
-        if self.spec.style == "horizontal":
+        if self.spec.style in ("horizontal", "soft_horizontal"):
             return float(self.height)
         return float(max(self.width, self.height))
 
     def line_mask(self, progress: float) -> Optional[np.ndarray]:
         """Highlight at the leading edge of a hard wipe: a solid line plus a soft glow. HxW float 0..1, or None."""
-        if not self.spec.line or self.softness > 0.0 or (self.spec.line_width_px <= 0 and self.spec.glow_px <= 0):
+        if progress >= 0.999 or not self.spec.line or self.softness > 0.0 or (self.spec.line_width_px <= 0 and self.spec.glow_px <= 0):
             return None
         if self.spec.style.startswith("soft"):
             return None

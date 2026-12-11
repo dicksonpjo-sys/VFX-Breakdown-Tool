@@ -286,7 +286,7 @@ Check targets, worked out before any code:
 | Export frames | plan frames + comp frames, exactly, and "Final comp section verified: identical" |
 | Window | 1366 x 696: no scroll bar on any of the 3 tabs; no text cut off except file names and info lines ("…") |
 
-### Checkpoint 1: the video (large) [ ]
+### Checkpoint 1: the video (large) [x]
 Sections 2, 3, 5 and the CLI. The v0.3 window stays, with one change: in `GenerateDialog` the Wipe type and
 Direction rows are removed and a grey line says "Wipe shape, direction and presets come with the new window. This
 build uses the preset: Clear change." Add `test_presets.bat` (drop a shot folder on it: four quick previews named
@@ -366,6 +366,66 @@ checkpoint's commits. No live service, no data change.
 Fill a "Report" section at the end of this card after each checkpoint, as in build-v0.3.md section 5: commits,
 screenshots and what you saw in them, test results with numbers, ZIP size, choices made where this card was open,
 what could not be tested here.
+
+### Report: Checkpoint 1 (Build v0.4 A, 11 Dec 2026, IST 16:30)
+
+Branch `build-v0.4-a`. Commits: `ca1dab3` (first commit, pushed at once for Lane B: settings keys + migration,
+`presets.py`, tests) and the checkpoint-1 commit that follows it (hash in the message to the Desk).
+
+**Built.** `settings.py` (keys 2.1, `PACING_PRESETS`, `wipe_seconds`, `hold_after_seconds`, v0.3 migration),
+`presets.py` (`PRESETS`, `apply_preset`, `current_preset`, `PRESET_LABELS`, `PRESET_HINTS`, ids = CLI names
+`clean|clear|show|quick`), `wipe_choice.py` (shape x direction, section 3), `templates.py` (teaser, difference
+flash, before | after, skip tiny, pacing, labels), `compositor.py` (`soft_horizontal`, `grading`, movement words),
+`effects.py` (label bar, difference, divider, slide / scale), `segments.py` (the drawing loop shared by export and
+preview), `render.py` (now thin), `preview_file.py`, `cli.py` (`--preset`, `--set`, `--preview`, `--preview-tag`),
+`project.py` (`Shot.name`), `tools/make_test_shot.py` (`--tiny`, `--small`), `tools/save_v04_frames.py`,
+`test_presets.bat`, `test_direction.bat`, and in `app.py` only the two `GenerateDialog` rows (replaced by the grey line).
+
+**Tests** (`pytest tests`, ffmpeg + OpenCV needed; `requirements-dev.txt`): see the final numbers in the message to the Desk.
+1. Clean equals v0.3: 24 plans (seeds 1, 2, 42 x templates A-G + Random) compared segment by segment against v0.3's
+   code from commit `5c7bbca`: identical. (Compared as plan data, not `summary()` text, because the wipe labels now
+   name the movement in words, as 3 requires.)
+2. Each choice alone (16 shape x direction, slide, scale, 3 paces, teaser, no ending, no flash, label bar, skip tiny)
+   on template A, seed 42: every export "Final comp section verified: identical", frames = plan + comp.
+3. 4 presets x templates A D E F, and everything on with slide / scale x A D E F, plus B C G: all verify.
+4. Direction truth: for hard, soft, angled (left / right only) and grading, each direction: the first frame where
+   8 % or more has changed has its centre on the named side. **Deviation:** the card says "25 % of the first wipe";
+   at 25 % of the time a grading wipe has revealed nothing yet (its feather is 0.6 of the frame), so the check
+   uses "first frame with 8 % revealed" for every shape.
+5. Pacing 1.40 / 1.19 / 1.01 / 0.86, fast and slow (planned wipe frames, 4 assets, within one frame); before | after =
+   101 frames with the divider at 0.50 / 0.88 / 0.12 / 0.50 / 0.00 on frames 0 / 30 / 61 / 79 / 93; preview sizes
+   960x540, 1920x1080, 1024x428; slide / scale no-jump (max difference <= 1); label bar position and size at 1080p.
+6. A v0.3 `settings.json` migrates (11 cases); a v0.4 file loads in the real v0.3 `settings.py` (checked from git).
+7. `--preview` writes h264 yuv420p 24 fps, half size, plan + comp frames exactly, and the export's frame hashes
+   are unchanged. Preview names follow `<comp>_breakdown_v###_preview[_tag].mp4`.
+
+**Video frames** (`docs/screenshots/v04_*.png`, all 15 looked at): each direction reveals from the named side
+(`v04_dir_ltr/rtl/ttb/btt`); the before | after frames show plate left, comp right, divider at the expected places,
+neither side dimmed; teaser = comp; slide and scale show the new layer moving in; grading is a wide soft band with
+no line; the difference flash shows only changed pixels on black; the label bar is bottom left ("shot1 | ai_fire_small").
+Frames come from the synthetic test shot; Dickson's ant shot is not available here.
+
+**Choices where the card was open** (Dickson answered by pop-up 11 Dec, before work): tests in `tests/` with pytest;
+a fixed old direction migrates for every old style except `horizontal` (which gives `ttb` / `btt`); `presets.py` is
+plain functions.
+Also decided here, without asking, because small and reversible:
+- The edge line is no longer drawn on the very last frame of a wipe (progress 1): it used to sit on the last pixel
+  column and made the last wipe frame differ from the hold. The plans are unchanged; only that one frame.
+- The ending's divider uses the edge line and glow from the settings (width, colour, brightness, glow).
+- Skip tiny measures each asset on its anchor frame, or the shot's default asset frame when none was matched.
+- The quick preview scales the fitted full-size asset picture down (the export never downscales an asset; the
+  preview is half size by design). `Layer` got an optional `out_size`.
+- `Plan` carries `skipped`, `label_bar`, `out_size`, `ending_line` so `render()` keeps its old signature for Lane B.
+- `test_presets.bat` and `test_direction.bat` are added to the handover ZIP list in `tools/build_handover_zip.py`
+  (the checkpoint-3 ZIP work will rebuild it; nothing else there changed).
+
+**Not done here / for Lane B or the Desk.**
+- `history.json` (card 5.10): logging the preset name, the ten choices, the seed and skipped assets is app work
+  (`app.py on_done`, Lane B). It can use `plan.skipped`, `plan.seed` and `presets.current_preset(settings)`.
+- The old v0.3 options window still shows "Wipe duration" and "Hold after each wipe"; with the default pace
+  (Normal) they no longer change anything. Lane B's new window replaces that dialog.
+- Not tested: Windows (the `.bat` files), Dickson's real ant shot, a 4K / non-24 fps comp, and the window beyond
+  "it opens offscreen and the dialog shows the new grey line".
 
 ## 9. Readings for the Desk
 

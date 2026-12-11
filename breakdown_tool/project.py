@@ -42,6 +42,7 @@ class Shot:
     comp: MediaInfo
     assets: list[Asset]
     warnings: list[str] = field(default_factory=list)
+    name: str = ""                   # the shot folder's name (e.g. SH0420); used by the optional label bar
 
     @property
     def width(self) -> int:
@@ -126,4 +127,4 @@ def load_shot(input_dir: Path, assets_dir: Path, output_dir: Path,
     if not assets:
         raise ShotError("None of the files in ASSETS could be read as video or image.")
 
-    return Shot(plate=plate, comp=comp, assets=assets, warnings=warnings)
+    return Shot(plate=plate, comp=comp, assets=assets, warnings=warnings, name=Path(input_dir).resolve().parent.name)

@@ -1106,17 +1106,8 @@ class GenerateDialog(QDialog):
 
         # 2. transition
         p2 = GroupPanel(2, "TRANSITION", label_width=130)
-        self.wipe = QComboBox()
-        for key, text in WIPE_CHOICES:
-            self.wipe.addItem(text, key)
-        self.wipe.setCurrentIndex(max(0, self.wipe.findData(st.wipe_style_choice)))
-        p2.row("Wipe type", self.wipe, "a0a3ab")
-        self.direction = QComboBox()
-        for key, text in [("random", "Random"), ("forward", "Left to right / top to bottom"),
-                          ("reverse", "Right to left / bottom to top")]:
-            self.direction.addItem(text, key)
-        self.direction.setCurrentIndex(max(0, self.direction.findData(st.direction)))
-        p2.row("Direction", self.direction, "a0a3ab")
+        p2.full(label("Wipe shape, direction and presets come with the new window. This build uses the preset: Clear change.",
+                      "dim", wrap=True))
         self.line_on = QCheckBox("Show a bright line on the wipe edge")
         self.line_on.setChecked(st.line_width_px > 0 or st.glow_px > 0)
         p2.row("Edge line", self.line_on, "a0a3ab")
@@ -1187,8 +1178,6 @@ class GenerateDialog(QDialog):
     def result_settings(self) -> Settings:
         st = self.st
         st.template_choice = self.template.currentData()
-        st.wipe_style_choice = self.wipe.currentData()
-        st.direction = self.direction.currentData()
         if self.line_on.isChecked():
             st.line_width_px = self.line_width.value()
             if st.glow_px <= 0:

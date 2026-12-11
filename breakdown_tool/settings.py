@@ -109,8 +109,7 @@ class Settings:
         return self.hold_after_wipe if p is None else p["hold"]
 
     def wipe_styles(self) -> list[str]:
-        if self.wipe_style_choice and self.wipe_style_choice != "random":
-            return [self.wipe_style_choice]
+        # v0.4: wipe_style_choice and direction are old keys that nothing reads after load (see _migrate_v03)
         styles = []
         if self.allow_vertical:
             styles.append("vertical")
