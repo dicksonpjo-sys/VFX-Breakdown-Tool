@@ -219,3 +219,26 @@ def test_stills_arrive_later(env, shot_dir):
     assert abs(r.width() / r.height() - 16 / 9) < 0.03
     assert not any(f.suffix for f in (p.path).rglob("*.png") if "cache" in str(f))   # nothing cached in the project
     s.stop()
+
+
+def test_refresh_twice_while_stills_load(env, monkeypatch):
+    """A refresh while the still worker is busy must not drop that QThread (it aborted the program when it did)."""
+    import gc
+    tmp, root = env
+    for i in range(4):
+        p = Project.create(root, f"S{i}")
+        p.add_shot("SH010")
+    monkeypatch.setattr(project_card, "plate_of", lambda path: path)
+    monkeypatch.setattr(project_card, "still_for", lambda plate: (time.sleep(0.3), None)[1])   # slow, no picture
+    s = screen(root)
+    first = s.worker
+    s.refresh()
+    s.refresh()                                   # twice, quickly, while the first worker still sleeps
+    gc.collect()
+    assert first.isRunning() or first.isFinished()
+    assert first in s._retired or first.isFinished()
+    assert s.worker is not first and s.worker.isRunning()
+    s.stop()                                      # shutdown path: waits for every worker
+    assert not first.isRunning()
+    assert not s._retired
+    gc.collect()

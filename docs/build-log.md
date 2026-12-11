@@ -22,3 +22,4 @@ One dated line per session, newest last: date — which chat (and card) — what
 - 11 Dec 2026 — Build v0.4 D (Lane D): one line added to tools/check_cp3.py (Desk allowed it) to open the shot page; check_cp3 149/0 at 100 % and 1.5x, window 89, projects 17, pytest 148 + 2 skipped.
 - 11 Dec 2026 — Build v0.4 D (Lane D): build_handover_zip.py gets --ffmpeg-source (Desk allowed; gyan.dev refuses the cloud, BtbN build to be used); dummy-exe test added.
 - 11 Dec 2026 — Build v0.4 D (Lane D): build_handover_zip.py deflates .exe files (only .whl stored); test added.
+- 11 Dec 2026 — Build v0.4 D (Lane D): fixed the Projects screen's still worker being dropped while running (QThread abort); test added; check_projects 10 runs, 0 aborts.

@@ -738,6 +738,15 @@ BtbN and no gyan.dev; both keep "GPL v3"). `tests/test_zip.py` 4 passed. The rea
 figure for the real BtbN `ffmpeg.exe`: 165 MB to about 64 MB, ZIP about 490 MB to about 290 MB; not measured here, the real
 build was not fetched). `tests/test_zip.py` checks an `.exe` entry is deflated and a `.whl` is stored: 4 passed.
 
+**Bug fix after the Desk's re-run (QThread destroyed while running).** `ProjectsScreen.refresh()` asked the still worker to stop
+and then replaced it, so the old `QThread` was garbage-collected while running (abort, exit 134; 2 of 6 Desk runs). Now an
+interrupted worker is kept in `_retired` until its `finished` signal, its `ready` signal is disconnected, and `stop()` (window
+close) waits for every worker. Other QThreads looked at: `ThumbWorker` (kept in `FilePanel._workers`, waited in `stop_workers`)
+and the window's Preview / Render worker (only replaced when not busy) do not have the pattern; unchanged. New test
+`test_refresh_twice_while_stills_load` (slow still, two quick refreshes, then `stop()`): fails with the abort on the old code
+(3 of 3), passes now. `check_projects.py` 10 runs in a row: 10 exit 0, 0 aborts, 17/0 each. `tests/test_projects_screen.py`
+13 passed five times in a row; `check_window.py` 89/0.
+
 **Choices** (pop-up, 11 Dec): own tiny picture box until C's helper arrived (then swapped to it); spaces refused in project
 and shot names ("Use letters, numbers, - and _ only."); a project never opened here sorts by the date of its `project.json`.
 By reading: the version badge still says v0.3 (the bump is C's); `known_projects.json` and the stills `cache/` sit beside

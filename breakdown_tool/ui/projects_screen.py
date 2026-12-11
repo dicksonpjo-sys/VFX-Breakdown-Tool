@@ -55,6 +55,7 @@ class ProjectsScreen(QWidget):
         self.cards: list[ProjectCard] = []
         self.items: list[QWidget] = []
         self.worker = None
+        self._retired: list = []        # interrupted workers kept alive until they really finish
         self._cols = 0
         self.pick_folder = self._ask_folder          # tests replace this
         self.new_box_factory = NewProjectDialog      # tests replace this
@@ -144,8 +145,7 @@ class ProjectsScreen(QWidget):
         root = self.root_fn()
         self.footer_path.setText(f"Projects folder: {root}")
         items = known_projects.cards(root)
-        if self.worker:
-            self.worker.requestInterruption()
+        self._retire_worker()
         for c in self.cards:
             c.deleteLater()
         self.cards = []
@@ -168,9 +168,9 @@ class ProjectsScreen(QWidget):
         self._cols = 0
         self._layout_grid()
         paths = [c.path for c in items if not c.missing]
-        self.worker = StillWorker(paths)
-        self.worker.ready.connect(self._still_ready)
-        self.worker.start()
+        w = self.worker = StillWorker(paths)
+        w.ready.connect(self._still_ready)
+        w.start()
 
     def _layout_grid(self):
         avail = self.scroll.viewport().width() or max(1, self.width() - 48)
@@ -196,10 +196,24 @@ class ProjectsScreen(QWidget):
             if str(c.card.path) == path:
                 c.still.set_image(img)
 
+    def _retire_worker(self):
+        """Ask the running still worker to stop, but keep a reference until it has finished: a QThread that is
+        garbage-collected while running aborts the program."""
+        w, self.worker = self.worker, None
+        if w is None:
+            return
+        w.requestInterruption()
+        w.ready.disconnect()
+        if w.isRunning():
+            self._retired.append(w)
+            w.finished.connect(lambda w=w: self._retired.remove(w) if w in self._retired else None)
+
     def stop(self):
-        if self.worker:
-            self.worker.requestInterruption()
-            self.worker.wait(5000)
+        """Closing the tool or leaving the screen for good: stop every worker and wait for it."""
+        self._retire_worker()
+        for w in list(self._retired):
+            w.wait(15000)
+        self._retired = [w for w in self._retired if w.isRunning()]
 
     # -- actions
     def _remove(self, path: str):
