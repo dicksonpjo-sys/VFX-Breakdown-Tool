@@ -61,10 +61,12 @@ Read these before any work, in this order:
 
 - Install: `pip install -r requirements.txt` (Linux CI also needs `apt-get install libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1`)
 - Run the window: `python VFXBreakdownTool.py` (Windows: `run_windows.bat`)
-- Headless render: `python -m breakdown_tool.cli <shot folder> [--template A..G] [--seed N] [--dry-run]`
+- Headless render: `python -m breakdown_tool.cli <shot folder> [--template A..G] [--seed N] [--dry-run] [--preset clean|clear|show|quick] [--set key=value] [--preview]`
 - Synthetic test shot: `python tools/make_test_shot.py test_shot`
 - Check kit (run before pushing): render every template on the test shot with the CLI and confirm
   "Final comp section verified: identical" for each; open the window offscreen with `QT_QPA_PLATFORM=offscreen`.
+- Handover ZIP: `python tools/build_handover_zip.py --ffmpeg-dir <folder with ffmpeg.exe, ffprobe.exe, licence>`
+- Window checks: `QT_QPA_PLATFORM=offscreen python tools/check_window.py` and `tools/check_cp3.py [--scale 1.25]`; unit tests: `python -m pytest tests`
 - Windows exe: `build_exe.bat` (needs a Windows machine)
 
 ## Never

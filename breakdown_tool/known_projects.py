@@ -14,9 +14,9 @@ from pathlib import Path
 from typing import Optional
 
 from .projects import Project, list_projects
-from .settings import SETTINGS_FILE
+from . import settings
 
-KNOWN_FILE = SETTINGS_FILE.parent / "known_projects.json"
+KNOWN_FILE: Optional[Path] = None      # tests set this; otherwise it sits beside settings.json (read at call time)
 NAME_OK = re.compile(r"^[A-Za-z0-9_-]+$")
 BAD_NAME = "Use letters, numbers, - and _ only."
 NAME_USED = "A project with this name already exists."
@@ -33,6 +33,10 @@ class Card:
     missing: bool           # remembered, but the folder or its project.json is gone
 
 
+def known_file() -> Path:
+    return KNOWN_FILE or settings.SETTINGS_FILE.parent / "known_projects.json"
+
+
 def _key(p: Path) -> str:
     try:
         return str(p.resolve()).lower()
@@ -42,14 +46,14 @@ def _key(p: Path) -> str:
 
 def load(file: Optional[Path] = None) -> list[dict]:
     try:
-        data = json.loads((file or KNOWN_FILE).read_text(encoding="utf-8"))
+        data = json.loads((file or known_file()).read_text(encoding="utf-8"))
         return [d for d in data if isinstance(d, dict) and d.get("path")]
     except Exception:  # noqa: BLE001  (missing or damaged file: start with an empty list)
         return []
 
 
 def _save(items: list[dict], file: Optional[Path]):
-    f = file or KNOWN_FILE
+    f = file or known_file()
     try:
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(json.dumps(items, indent=2), encoding="utf-8")

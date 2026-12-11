@@ -143,8 +143,6 @@ class WipeSpec:
     line_brightness: float = 0.85
     line_color: tuple = (255, 255, 255)
     glow_px: int = 40            # soft glow either side of the edge line, in pixels at 1080p (0 = none)
-    before_dim: float = 0.8      # brightness of the 'before' side during the wipe (1 = untouched)
-    before_saturation: float = 0.5   # saturation of the 'before' side during the wipe (1 = untouched)
     up_down: bool = False    # grading only: the field runs top to bottom instead of left to right
     movement: str = "none"   # none | slide | scale (the new layer moves while it is wiped in)
 
@@ -262,23 +260,6 @@ def hex_to_rgb(h: str) -> tuple:
     if len(h) != 6:
         return (255, 255, 255)
     return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
-
-
-def emphasize_before(pic: np.ndarray, dim: float, saturation: float) -> np.ndarray:
-    """Dim and desaturate the 'before' side so a wipe reads even when before and after look alike.
-
-    This touches only the breakdown's in-between pictures, never the final comp.
-    """
-    if dim >= 0.999 and saturation >= 0.999:
-        return pic
-    out = pic
-    if saturation < 0.999:
-        hsv = cv2.cvtColor(pic, cv2.COLOR_RGB2HSV)
-        hsv[:, :, 1] = (hsv[:, :, 1].astype(np.float32) * saturation).astype(np.uint8)
-        out = cv2.cvtColor(hsv, cv2.COLOR_HSV2RGB)
-    if dim < 0.999:
-        out = (out.astype(np.float32) * dim).astype(np.uint8)
-    return out
 
 
 def dissolve(a: np.ndarray, b: np.ndarray, t: float) -> np.ndarray:

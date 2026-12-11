@@ -54,6 +54,9 @@ def pump(secs=0.1):
 
 def fresh_window(root: Path) -> MainWindow:
     w = MainWindow()
+    w.avail_override = (1920, 1040)       # the offscreen screen is only 800 x 600
+    w.fit_screen()
+    w.resize(1366, 696)
     w.qs.setValue("projects_root", str(root))
     w.show_projects()
     pump(0.3)

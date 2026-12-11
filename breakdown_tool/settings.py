@@ -50,8 +50,6 @@ class Settings:
     line_brightness: float = 0.85         # 0..1, how white the edge line is
     line_color: str = "#FFFFFF"           # edge line colour
     glow_px: int = 40                     # soft glow around the edge line, pixels at 1080p (0 = none)
-    before_dim: float = 0.8               # brightness of the not-yet-revealed side during a wipe (1 = off)
-    before_saturation: float = 0.5        # saturation of the not-yet-revealed side during a wipe (1 = off)
     direction: str = "random"             # random | forward | reverse
     angle_min: float = 15.0               # angled wipes pick an angle between these (degrees)
     angle_max: float = 35.0
@@ -84,6 +82,7 @@ class Settings:
     grading_softness: float = 0.6         # grading wipe feather
     grading_slowdown: float = 1.3         # grading wipe is this many times slower
     settings_tab: str = "look"            # last open tab: look | wipe | addons
+    small_screen: str = "scroll"          # on a screen too small for the window: scroll (Shot settings column) | shrink
 
     # ---- templates
     allowed_templates: list[str] = field(default_factory=lambda: ALL_TEMPLATES[:])

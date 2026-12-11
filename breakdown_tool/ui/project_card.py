@@ -15,12 +15,16 @@ from ..app import ElidedLabel, button
 from ..known_projects import Card
 from ..media import _POPEN_FLAGS, ffmpeg
 from ..projects import Project, newest_version
-from ..settings import app_dir
+from .. import settings
 from .letterbox import fit_rect, paint_picture
 
 CARD_H = 214
 PIC_H = 128
-STILL_CACHE = app_dir() / "cache" / "project_stills"
+STILL_CACHE: Optional[Path] = None      # tests set this; otherwise beside settings.json
+
+
+def still_cache() -> Path:
+    return STILL_CACHE or settings.SETTINGS_FILE.parent / "cache" / "project_stills"
 
 
 class StillBox(QWidget):
@@ -116,7 +120,7 @@ def still_for(plate: Path) -> Optional[QImage]:
     """One small frame of the plate, cached in the app's own cache folder (never in the project)."""
     st = plate.stat()
     key = hashlib.sha1(f"{plate}|{st.st_mtime_ns}|{st.st_size}".encode()).hexdigest()[:20]
-    f = STILL_CACHE / f"{key}.png"
+    f = still_cache() / f"{key}.png"
     if f.exists():
         img = QImage(str(f))
         if not img.isNull():
@@ -130,7 +134,7 @@ def still_for(plate: Path) -> Optional[QImage]:
     if img.isNull():
         return None
     try:
-        STILL_CACHE.mkdir(parents=True, exist_ok=True)
+        still_cache().mkdir(parents=True, exist_ok=True)
         f.write_bytes(out.stdout)
     except OSError:
         pass

@@ -5,7 +5,8 @@ from PySide6.QtCore import QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QAbstractButton, QSizePolicy
 
-from . import pics
+from . import motion, pics
+from .animator import Animator
 
 BG, BG_ON = QColor("#1e1f22"), QColor("#2e2a22")
 LINE, LINE_HI, AMBER = QColor("#2f3035"), QColor("#4a4b52"), QColor("#f0a62b")
@@ -31,6 +32,8 @@ class PickTile(QAbstractButton):
         self.setFocusPolicy(Qt.FocusPolicy.TabFocus)
         self.clicked.connect(lambda: self.picked.emit(self.key))
         self._hover = False
+        self.u = None                          # loop phase while playing; None = resting middle frame
+        self.animator: Animator | None = None
 
     def sizeHint(self):  # noqa: N802
         return QSize(80, self.height())
@@ -49,10 +52,35 @@ class PickTile(QAbstractButton):
             self.dimmed, changed = dimmed, True
             self.setCursor(Qt.CursorShape.ArrowCursor if dimmed else Qt.CursorShape.PointingHandCursor)
         if changed:
+            self._kick()
             self.update()
+
+    def attach(self, animator: Animator):
+        self.animator = animator
+        animator.register(self)
+        if self.selected:
+            animator.wake()
+
+    def wants_motion(self) -> bool:
+        """Plays while hovered or picked, and only if the tile is on screen (other tabs do not animate)."""
+        on = (self._hover or self.selected) and not self.dimmed and self.isVisible()
+        if not on and self.u is not None:
+            self.u = None
+            self.update()
+        return on
+
+    def advance(self, dt: float):
+        base = motion.REST if self.u is None else self.u        # starts from the resting frame, no jump
+        self.u = (base + dt / pics.loop_seconds(self.spec)) % 1.0
+        self.update()
+
+    def _kick(self):
+        if self.animator and (self._hover or self.selected):
+            self.animator.wake()
 
     def enterEvent(self, e):  # noqa: N802
         self._hover = True
+        self._kick()
         self.update()
 
     def leaveEvent(self, e):  # noqa: N802
@@ -82,7 +110,7 @@ class PickTile(QAbstractButton):
         p.save()
         p.setClipPath(clip)
         dpr = self.devicePixelRatioF()
-        p.drawPixmap(pic_r.topLeft(), pics.pixmap(self.spec, int(pw), self.pic_h, max(1.0, dpr)))
+        p.drawPixmap(pic_r.topLeft(), pics.pixmap(self.spec, int(pw), self.pic_h, max(1.0, dpr), self.u))
         p.restore()
         if self.toggle:
             on = self.selected
