@@ -230,3 +230,8 @@ Still to do after A's final exists:
 3. Full check 5.1-5.6.
 
 Numbers not measured: GPU speed and quality (no GPU here; Dickson's rows 2.1-2.3).
+
+**Desk decision (Dickson, via Desk message 11 Dec 2026): one switch rules all GPU use.** `fast_encoding` off = no GPU encode, no `-hwaccel`, no `prores_aw`.
+Done: `accel.hwaccel_args(info, fast, pr)` returns `[]` when `fast` is off; the `-hwaccel` probe now runs lazily, only when a render with fast encoding on asks for it.
+Test `test_switch_off_means_no_gpu_anywhere` (with `VFX_ACCEL=nvenc`, `--set fast_encoding=false`, every ffmpeg command recorded: none has `-hwaccel`, `_nvenc`, `prores_aw`). 15 tests pass.
+Note: the app-start probe still tries each GPU encoder on one black frame to fill the "Speed:" line; that is detection, not a render. When wiring after A's merge, `FrameWriter`, the reader and the preview must pass `settings.fast_encoding`.

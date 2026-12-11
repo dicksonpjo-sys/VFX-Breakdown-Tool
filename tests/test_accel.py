@@ -100,16 +100,17 @@ def test_cores_used_table():
 
 def test_hwaccel_only_when_probe_passed_and_hash_equal(monkeypatch):
     h = info("h264", "yuv420p", "High")
-    assert accel.hwaccel_args(h, accel.Probe(set(), hwdecode=False)) == []
+    assert accel.hwaccel_args(h, True, accel.Probe(set(), hwdecode=False)) == []
     pr = accel.Probe({"h264_nvenc"}, hwdecode=True)
     monkeypatch.setattr(accel, "_frame_md5", lambda path, hw: "aa")
-    assert accel.hwaccel_args(h, pr) == ["-hwaccel", "auto"]
+    assert accel.hwaccel_args(h, True, pr) == ["-hwaccel", "auto"]
     monkeypatch.setattr(accel, "_hw_ok", {})
     monkeypatch.setattr(accel, "_frame_md5", lambda path, hw: "bb" if hw else "aa")
-    assert accel.hwaccel_args(h, pr) == []
-    assert accel.hwaccel_args(info("prores"), pr) == []                                   # ProRes: always CPU
+    assert accel.hwaccel_args(h, True, pr) == []
+    assert accel.hwaccel_args(h, False, pr) == []                                         # switch off: never
+    assert accel.hwaccel_args(info("prores"), True, pr) == []                                   # ProRes: always CPU
     img = info("png"); img.is_image = True
-    assert accel.hwaccel_args(img, pr) == []
+    assert accel.hwaccel_args(img, True, pr) == []
 
 
 def test_fallback_on_error_and_on_bad_verify(tmp_path):
@@ -146,3 +147,21 @@ def test_fake_gpu_encoder_really_fails_here_then_cpu_works(tmp_path, monkeypatch
         return media.probe(str(out)).frame_count
     res, warns = accel.with_cpu_fallback(make, log=lambda t: None)
     assert res == 5 and warns == [accel.FALLBACK_WARNING]
+
+
+def test_switch_off_means_no_gpu_anywhere(monkeypatch, shot_dir, capsys):
+    """Dickson's rule: with fast_encoding off no ffmpeg command has -hwaccel, a GPU encoder or prores_aw."""
+    from breakdown_tool import cli
+    monkeypatch.setenv("VFX_ACCEL", "nvenc")
+    cmds = []
+    real_popen, real_run = subprocess.Popen, subprocess.run
+    monkeypatch.setattr(subprocess, "Popen", lambda c, *a, **k: cmds.append(list(c)) or real_popen(c, *a, **k))
+    monkeypatch.setattr(subprocess, "run", lambda c, *a, **k: cmds.append(list(c)) or real_run(c, *a, **k))
+    rc = cli.main([str(shot_dir), "--template", "A", "--seed", "7", "--set", "fast_encoding=false"])
+    assert rc == 0 and cmds, capsys.readouterr().out
+    for c in cmds:
+        text = " ".join(map(str, c))
+        assert "-hwaccel" not in text and "_nvenc" not in text and "prores_aw" not in text, text
+    h = info("h264", "yuv420p", "High")
+    assert accel.hwaccel_args(h, False, accel.Probe({"h264_nvenc"}, hwdecode=True)) == []
+    assert not accel.is_gpu(media.encoder_args(h, fast=False))

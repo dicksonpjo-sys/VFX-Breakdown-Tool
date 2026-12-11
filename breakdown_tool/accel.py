@@ -28,7 +28,7 @@ _NO_WINDOW = media._POPEN_FLAGS
 @dataclass
 class Probe:
     encoders: set[str] = field(default_factory=set)      # usable GPU encoders, e.g. {"h264_nvenc"}
-    hwdecode: bool = False
+    hwdecode: bool | None = None                          # None = not checked yet (only checked when fast encoding is on)
 
     @property
     def vendor(self) -> str:
@@ -82,7 +82,7 @@ def probe(refresh: bool = False) -> Probe:
     global _cache
     f = forced()
     if f:
-        return Probe({f"h264_{f}", f"hevc_{f}"}, hwdecode=False)
+        return Probe({f"h264_{f}", f"hevc_{f}"})
     with _lock:
         if _cache is not None and not refresh:
             return _cache
@@ -91,7 +91,7 @@ def probe(refresh: bool = False) -> Probe:
             ok = list(ex.map(_try_encoder, names))
         found = {n for n, good in zip(names, ok) if good}
         # a software fallback of -hwaccel auto always "works", so it only means something with a GPU present
-        _cache = Probe(found, hwdecode=_try_hwdecode() if found else False)
+        _cache = Probe(found)          # the -hwaccel check waits until a render with fast encoding on asks for it
         return _cache
 
 
@@ -222,12 +222,15 @@ def _frame_md5(path: str, hw: bool) -> str | None:
     return hashlib.md5(r.stdout).hexdigest() if r and r.returncode == 0 and r.stdout else None
 
 
-def hwaccel_args(info, pr: Probe | None = None) -> list[str]:
-    """['-hwaccel', 'auto'] only for an H.264 / H.265 / AV1 file when the probe passed AND one frame of this very
+def hwaccel_args(info, fast: bool, pr: Probe | None = None) -> list[str]:
+    """[] whenever `fast` (the 'Fast export encoding' switch) is off. Else ['-hwaccel', 'auto'] only for an H.264 / H.265 / AV1 file when the probe passed AND one frame of this very
     file hashes the same as in software decode; otherwise []. ProRes and image sequences always decode on the CPU."""
-    if info.is_image or info.codec_name not in ("h264", "hevc", "av1"):
+    if not fast or info.is_image or info.codec_name not in ("h264", "hevc", "av1"):
         return []
-    if not (pr or probe()).hwdecode:
+    pr = pr or probe()
+    if pr.hwdecode is None:
+        pr.hwdecode = _try_hwdecode() if pr.encoders else False
+    if not pr.hwdecode:
         return []
     if info.path not in _hw_ok:
         sw = _frame_md5(info.path, False)
