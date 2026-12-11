@@ -111,7 +111,9 @@ argument), `ui/finetune.py` (+ a small helper file if it passes 250 lines), `ui/
    - Everything else, or `fast_encoding` off -> today's `encoder_args`.
    - GPU encoders run as one chunk stream per GPU (consumer NVIDIA cards allow few sessions): with a GPU encoder,
      drawing stays parallel but encoding goes through at most 2 GPU encoder processes.
-3. **Hardware decode** (`-hwaccel auto`) only for H.264 / H.265 / AV1 plates and assets, only if the probe passed, and
+3. **Hardware decode** (`-hwaccel auto`) only when `fast_encoding` is on (Dickson, 11 Dec 2026 20:12 IST: "One switch for everything
+fast": the one Fine-tune switch turns GPU encode, GPU decode and fast ProRes on or off together; off = no GPU at all),
+   only for H.264 / H.265 / AV1 plates and assets, only if the probe passed, and
    only if the 1-frame check of that file gives the same frame hash as software decode; else software. ProRes and
    image sequences always decode on the CPU (there is no Windows GPU ProRes decoder).
 4. **Fallback (rule 0).** Any GPU encode error, verify failure or frame-count mismatch -> redo the breakdown part on CPU
@@ -127,6 +129,20 @@ argument), `ui/finetune.py` (+ a small helper file if it passes 250 lines), `ui/
 no slower than v0.4 (probe in the background); every A-G render still verifies; with a fake probe result (test seam:
 `accel.FORCE` env var `VFX_ACCEL=nvenc`) the chosen arguments are the ones in 4.2, and a failing fake GPU encoder falls
 back to the CPU and still verifies. Real GPU numbers come from Dickson's row 2.3.
+
+### 4.9 App icon (added by the Desk, 11 Dec 2026 20:58 IST, Dickson: "Use it as the App icon, it must also reflect in the desktop shortcut")
+Lane B. Files are ready: `breakdown_tool/assets/app_icon.png` (1024 px, transparent) and `breakdown_tool/assets/app_icon.ico`
+(16, 24, 32, 48, 64, 128, 256). Use them everywhere:
+- Window and taskbar: `QApplication.setWindowIcon` / main window icon from `app_icon.ico` (PNG fallback); on Windows set
+  an AppUserModelID first so the taskbar shows this icon, not Python's.
+- Desktop shortcut (`run_windows.bat` step 5): point `IconLocation` at `breakdown_tool\assets\app_icon.ico`. It must also
+  **update an existing shortcut** (today it is created only once, so Dickson's current shortcut would keep the old
+  look): if the .lnk exists, set its IconLocation again. Offline, no download.
+- `VFXBreakdownTool.spec`: `icon=` the .ico, and add `breakdown_tool/assets` to `datas`.
+- `tools/build_handover_zip.py`: include `breakdown_tool/assets/`; test that the ZIP holds both files.
+- Test: the window's icon is not null; `run_windows.bat` names `app_icon.ico` in both the create and the update path.
+Dickson row 2.4: after `run_windows.bat`, the desktop shortcut, the window title bar and the taskbar all show the
+amber split-frame icon.
 
 ## 5. Tests
 
