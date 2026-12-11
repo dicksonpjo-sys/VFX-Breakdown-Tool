@@ -408,3 +408,19 @@ Merged: `origin/build-v0.5-a` 8f43e20 (A's final), then `origin/claude/great-bab
   Test values changed: `tests/test_clean_equals_v03.py` — none of its expected values were edited (they are v0.3's own output). The new run is fed each v0.3 plan's asset order through `plan_signature.py` (new optional argument), so only the way the order is chosen differs; all 24 plans still equal v0.3 exactly. Added: never dragged = name order for all 24. New tests: `tests/test_asset_order.py` (5, incl. a real drop on the panel), `tests/test_about.py` (3), `tests/test_app_icon.py` (5).
 
 Full check on this machine (4 cores, no GPU), merged tree: pytest **202 passed, 2 skipped** (includes A's same-picture, cap and cancel tests); window 89/89; cp3 149/149 at 1.0 and 1.25; CLI A-G seed 7 all "verified: identical"; fake NVENC on an H.264 comp falls back to CPU and verifies (section 12). Not checked here: real Windows taskbar / shortcut / .exe icon, mail and browser links, a visual look at the About tab and the drag, GPU numbers (Dickson's rows 2.1-2.6).
+### Report: fix round, empty tail hash on Windows (Build v0.5 A, 11 Dec 2026, evening IST)
+
+Dickson's Windows run (BtbN master `ffmpeg.exe`, 16 cores, path with spaces): the 72 hashes of the original comp came back, but
+the output tail came back with 0 hashes (rc 0) by both the seek and the select way, on the plain and the fast path, so every
+render was re-made once for nothing. **Not reproduced here.** With the BtbN `ffmpeg-master-latest-linux64-gpl` build
+(`N-129876-gaf226e2171-20261211`) on the 1080p ProRes speed-test export: select tail = 72 hashes, seek tail = 72, apt FFmpeg 6.1.1
+select = 72. So the build alone is not the cause; the cause is something only seen on the Windows run (suspects left: the
+Windows pipe / `communicate` loop, quoting, or the joined file itself being unreadable past the join there).
+Changes (commit in the Desk message): `media.tail_hashes` reads the tail three ways in turn (seek, select, every frame sliced)
+and takes the first that gives all frames; 0 frames (or a wrong count) is now "could not verify" (comp_verified = None, a warning
+that says so), never "FAILED" and never a plain-path re-render; `render.log` gets `HASH ... returned 0 frames` with the command,
+stdout and stderr, and `DIAG` lines (what FFmpeg decodes from the joined file, ffprobe counts, FFmpeg version).
+`tests/test_verify_tail.py`: exact tail on FFmpeg from PATH (path with spaces), the same again with a second build when
+`VFX_TEST_FFMPEG_ALT=<path to ffmpeg>` is set, and the zero-frames case. Ran: 2 passed with PATH FFmpeg; the ALT run was
+done by hand (three commands above) because only that was allowed here. test_renders + test_verify_tail: 59 passed.
+Next: Dickson runs `speed_test.bat` once on this commit and sends `render.log` (the `HASH` and `DIAG` lines).

@@ -517,10 +517,55 @@ def _run_hashes(cmd: list, stop: Optional[threading.Event]) -> list[str]:
                 proc.communicate()
                 raise RuntimeError("Cancelled by user.")
     if proc.returncode != 0:
+        log("HASH failed: " + " ".join(cmd) + "\n" + err_text)
         raise RuntimeError("framemd5 failed:\n" + err_text)
     hashes = []
     for line in out_text.splitlines():
         if line.startswith("#") or not line.strip():
             continue
         hashes.append(line.split(",")[-1].strip())
+    if not hashes:      # rc 0 but no frames: keep FFmpeg's own words so the cause can be read in render.log
+        log("HASH returned 0 frames: " + " ".join(cmd) + f"\n  stdout: {out_text.strip()[:500]!r}\n  stderr: {err_text.strip()[:1000]!r}")
     return hashes
+
+
+def diagnose_file(path: str):
+    """Write to render.log what FFmpeg really decodes from `path` (used when the tail check comes back empty):
+    the frames it can decode, the streams, and any warning it prints. Never raises."""
+    try:
+        r = subprocess.run([ffmpeg(), "-v", "warning", "-nostdin", "-i", path, "-an", "-f", "null", "-"],
+                           capture_output=True, text=True, timeout=300, **popen_flags())
+        log(f"DIAG decode of {path}: rc={r.returncode} stderr: {r.stderr.strip()[-1500:]!r}")
+        r = subprocess.run([ffprobe(), "-v", "error", "-count_frames", "-select_streams", "v:0", "-show_entries",
+                            "stream=codec_name,nb_frames,nb_read_frames,avg_frame_rate,r_frame_rate,time_base,duration",
+                            "-of", "default=nw=1", path], capture_output=True, text=True, timeout=300, **popen_flags())
+        log("DIAG probe: " + r.stdout.strip().replace("\n", " ") + f" stderr: {r.stderr.strip()[-500:]!r}")
+        r = subprocess.run([ffmpeg(), "-version"], capture_output=True, text=True, timeout=30, **popen_flags())
+        log("DIAG ffmpeg: " + r.stdout.splitlines()[0] if r.stdout else "DIAG ffmpeg: ?")
+    except Exception as e:  # noqa: BLE001
+        log(f"DIAG failed: {e}")
+
+
+def tail_hashes(path: str, start: int, count: int, fps: float, stop: Optional[threading.Event] = None,
+                expect: Optional[list] = None) -> tuple[list[str], str]:
+    """Frame hashes of frames start .. start+count-1, read three ways in turn until one gives `count` frames (and, when
+    `expect` is given, the right ones): a seek (fast), the select filter, then every frame of the file sliced.
+    The three behave the same in theory; FFmpeg builds differ in practice. Returns (hashes, which way worked or 'none')."""
+    ways = [("seek", lambda: frame_hashes(path, start, count, stop, seek_fps=fps)),
+            ("select", lambda: frame_hashes(path, start, count, stop)),
+            ("all frames", lambda: frame_hashes(path, stop=stop)[start:start + count])]
+    best: list[str] = []
+    for name, way in ways:
+        try:
+            got = way()
+        except RuntimeError as e:
+            if "Cancelled" in str(e):
+                raise
+            log(f"HASH way '{name}' failed: {e}")
+            continue
+        log(f"HASH way '{name}': {len(got)} of {count} frames")
+        if len(got) == count and (expect is None or got == expect):
+            return got, name
+        if len(got) > len(best):
+            best = got
+    return best, "none"
