@@ -90,7 +90,7 @@ def make_project() -> Project:
     import subprocess
     subprocess.run([sys.executable, str(ROOT / "tools" / "make_test_shot.py"), str(ts)], check=True, capture_output=True)
     proj = Project.create(TMP / "Projects", "ANT_SPOT")
-    sh = proj.add_shot("SH010")
+    proj.add_shot("SH010")
     sf = proj.shot("SH010")
     for kind in ("INPUT", "ASSETS", "OUTPUT"):
         for f in (ts / kind).iterdir():
@@ -114,6 +114,14 @@ def main(shots: bool):
         pump(100)
         return w
 
+    # a v0.3 settings file opens as "Clear change", keeping the old fixed wipe style (card 2.1, 6.1)
+    settings_mod.SETTINGS_FILE.write_text(json.dumps({"wipe_style_choice": "vertical", "direction": "forward", "wipe_duration": 1.1}))
+    w = new_window()
+    check(contract.current_preset(w.st) == "clear" and w.st.wipe_shape_choice == "hard" and w.st.wipe_move_choice == "ltr",
+          "v0.3 settings file: Clear change, hard edge, Left -> Right")
+    check(w.st.wipe_duration == 1.1, "v0.3 settings file: old numbers kept")
+    w.close()
+    settings_mod.SETTINGS_FILE.unlink()
     w = new_window()
     for size in ((1366, 696), (1920, 1040)):
         w.resize(*size)
@@ -185,7 +193,7 @@ def main(shots: bool):
     pump(50)
 
     # restart: choices and tab are back
-    saved = {k: getattr(w.st, k) for k in contract.NEW_DEFAULTS}
+    saved = {k: getattr(w.st, k) for k in contract.NEW_KEYS}
     saved["template_choice"] = w.st.template_choice
     w.close()
     w2 = new_window()

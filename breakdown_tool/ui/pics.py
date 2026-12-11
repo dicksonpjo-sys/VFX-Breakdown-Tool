@@ -11,11 +11,13 @@ from functools import lru_cache
 from PySide6.QtCore import QRectF, Qt
 from PySide6.QtGui import QColor, QImage, QPainter, QPen, QPixmap
 
+from ..settings import PACING_PRESETS
 from . import standin
 from .reveal import reveal
 
 AMBER = QColor("#f0a62b")
-PACE = {"custom": (0.9, 0.0, 0.9), "fast": (0.9, 0.15, 0.5), "normal": (1.4, 0.15, 0.7), "slow": (2.0, 0.10, 1.0)}
+PACE = {"custom": (0.9, 0.0, 0.9)}
+PACE.update({k: (v["first"], v["shrink"], v["minimum"]) for k, v in PACING_PRESETS.items()})   # Lane A's table
 
 
 def _finish(img: QImage, p: QPainter):

@@ -12,26 +12,17 @@ ARROW = {"L": "Left → Right", "R": "Right → Left", "T": "Top → Bottom", "B
 SHAPE_NAME = {"hard": "hard edge", "soft": "soft edge", "angled": "angled", "grading": "grading"}
 TPL_NAME = {"A": "Direct jump", "B": "Replay", "C": "Reverse", "D": "Play-stop-wipe", "E": "Split screen",
             "F": "Matte flash", "G": "Flicker"}
-PACE = {"fast": (0.9, 0.15, 0.5, 0.30), "normal": (1.4, 0.15, 0.7, 0.50), "slow": (2.0, 0.10, 1.0, 0.70)}
 PARTS = [("start", "PLATE", "#4b5546"), ("work", "YOUR WORK, 1 BY 1", "#6b4a1f"),
          ("ba", "BEFORE | AFTER", "#3f4a5e"), ("final", "FINAL COMP", "#2e4c38")]
 
 
-def pace_numbers(st) -> tuple[float, float, float, float]:
-    """(first wipe, shrink per wipe, shortest wipe, hold after) for the picked speed."""
-    if st.pacing_preset in PACE:
-        return PACE[st.pacing_preset]
-    return (st.wipe_duration, 0.0, st.wipe_duration, st.hold_after_wipe)
-
-
 def wipe_seconds(st, i: int) -> float:
-    first, decay, lo, _hold = pace_numbers(st)
-    return max(lo, first * (1 - decay) ** i) if decay else first
+    return st.wipe_seconds(i)                 # Lane A's pacing table (settings.py)
 
 
 def stages(st, shot_name: str = "SH010") -> list[dict]:
     """The stand-in's whole video from the current choices."""
-    first, decay, lo, hold = pace_numbers(st)
+    hold = st.hold_after_seconds()
     tpl = "D" if st.template_choice == "random" else st.template_choice
     out: list[dict] = []
 

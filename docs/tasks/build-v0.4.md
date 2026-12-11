@@ -315,7 +315,7 @@ Video frames to save (960 px wide, look at each): `v04_before_after_rest`, `_swe
    sweeps across and back, then the whole final comp plays. Is what changed in the shot clear now?
 3. Drop the folder on `test_direction.bat` and play `_ltr`: every wipe travels left to right. `_ttb`: top to bottom.
 
-### Checkpoint 2: the new window (large) [ ]
+### Checkpoint 2: the new window (large) [x] built 11 Dec 2026 (Lane B); two tests wait for Lane A, see Report
 Sections 1.1, 1.2, 4.1, 4.3 (stills). Remove both test .bat files' mention from the README (keep the files).
 Tests: drive the window offscreen at 1366x696 and at 1920x1040: click every tile on every tab, every preset
 (the seven keys equal 2.2, the pill reads right, Style/Shape/Direction picked before are unchanged), change one Speed or
@@ -366,6 +366,50 @@ checkpoint's commits. No live service, no data change.
 Fill a "Report" section at the end of this card after each checkpoint, as in build-v0.3.md section 5: commits,
 screenshots and what you saw in them, test results with numbers, ZIP size, choices made where this card was open,
 what could not be tested here.
+
+### Report: checkpoint 2 (Lane B), 11 Dec 2026 16:00 IST
+
+**Commits** on `build-v0.4-b`: window work (first commit), then the merge of `origin/build-v0.4-a` (A's first commit `ca1dab3`:
+real `settings.py` keys, migration, `presets.py`), then the swap of my temporary stand-in for A's real files. No file of
+Lane A was edited.
+
+**What was built.** New window in small files under `breakdown_tool/ui/`: `window.py` (wiring), `sidebar.py`, `filepanel.py`
+(three matching panels), `shotsettings.py` (presets + three tabs), `tiles.py`, `pics.py` + `reveal.py` + `standin.py`
+(still pictures drawn from the stand-in ant), `previewpanel.py` (resting small preview, strip, "Now:", 7 summary rows),
+`stages.py` (port of the prototype's `stages()`, text only for now), `actionbar.py`, `finetune.py`, `contract.py` (only
+forwards to A's settings/presets), `quickstub.py` (STUB). Inter (4 static TTFs + OFL) in `breakdown_tool/fonts/`, loaded at
+start, Segoe UI fallback; added to the PyInstaller spec. `app.py` shrank from 1664 to ~640 lines: `GenerateDialog`,
+`DropCard`, old `MainWindow` and `SettingsDialog` are deleted; `ColorButton` and `GroupPanel` fixed so "#FF8800" shows in full.
+
+**Tests** (`tools/check_window.py`, offscreen, 81 checks, 0 failed; `tests/` from A, 25 passed): no scroll bar and no widget
+bigger than its parent on all 3 tabs at 1366x696 and at 1920x1040; every tile on every tab clicked and stored; every preset
+writes exactly the seven keys, pill follows, Style / Shape / Direction untouched; one add-on change gives "Custom"; Shape
+change leaves the pill alone; Grading greys Movement and keeps the stored choice; Angled + Top / Bottom hint; restart keeps
+choices and tab; v0.3 settings file opens as Clear change (vertical + forward -> hard edge, Left -> Right, old numbers kept);
+Fine-tune has no duplicate and none of the banned rows; Restore defaults resets numbers, keeps choices; QUICK PREVIEW (stub)
+then GENERATE through the workers finished with "Final comp untouched, verified (identical)"; skipped-asset note.
+Check kit: templates A to G through the CLI each print "Final comp section verified: identical". The window starts offscreen.
+
+**Screenshots** (`docs/screenshots/v04_*.png`, looked at each against the prototype): main_look, main_wipe,
+main_addons_all_on, main_custom, main_preview_ready, main_rendering, main_done, main_1920, finetune (shows "#FF8800" in
+full). They match the prototype in layout, columns, tiles, pill, strip and bars. Differences: tile pictures are drawn
+by my stand-in code, so they are close to, not pixel-equal with, the prototype's CSS pictures; at 1920 the pictures
+stretch with the tile.
+
+**Could not be tested yet (waiting for Lane A's final):** the real QUICK PREVIEW then GENERATE with the same seed and the
+Clean-equals-v0.3 test. Until then QUICK PREVIEW is a marked STUB (`ui/quickstub.py`, writes a 1 s test clip; status line says
+STUB) and GENERATE runs today's v0.3 renderer, which does not read the new shape / direction / movement keys, so Dickson's
+row 3 (wipes travel left to right in preview and export) cannot pass until A is merged. After A's final merge:
+replace `quickstub.py` by A's preview worker, let `RenderWorker` use A's seed/skipped result, rerun `check_window.py`.
+
+**Choices where the card was open** (asked in the pop-up, 11 Dec): build against a temporary stand-in until A pushed (done, then
+removed); stub preview + old render; new window in `ui/`, old dialogs deleted; Inter downloaded from the official release.
+Others, decided by reading: the "Change…" button adds a file to the panel's folder (like Add files), the "v001 ▾" hint
+opens a version menu; the Assets list gets a scroll bar only when more assets than fit (4 never scroll); tabs and Add-ons
+tiles let the name wrap to two lines so no name is cut; version badge still shows v0.3 (version bump is checkpoint 3).
+Not done here, belongs later: README text for the new window and removing the two test .bat mentions (no mention exists
+yet, A adds the files), ZIP, small-preview movement. Three of my files are over the ~250 line aim (`window.py` 426,
+`filepanel.py` 312, `shotsettings.py` 285); worth a split in checkpoint 3.
 
 ## 9. Readings for the Desk
 
