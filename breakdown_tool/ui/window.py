@@ -7,10 +7,10 @@ from typing import Optional
 
 from PySide6.QtCore import QSettings, Qt, QTimer
 from PySide6.QtGui import QAction
-from PySide6.QtWidgets import (QDialog, QFileDialog, QFrame, QHBoxLayout, QInputDialog, QLabel, QMainWindow, QMessageBox,
-                               QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QDialog, QFrame, QHBoxLayout, QInputDialog, QLabel, QMainWindow, QMessageBox,
+                               QPushButton, QStackedWidget, QVBoxLayout, QWidget)
 
-from .. import __version__
+from .. import __version__, known_projects
 from ..app import RenderWorker, open_in_explorer, show_in_folder
 from ..project import Shot, ShotError, load_shot
 from ..projects import Project, ShotFolder, default_projects_root
@@ -22,6 +22,7 @@ from .actionbar import ActionBar
 from .filepanel import FilePanel
 from .finetune import FineTuneDialog, restored
 from .previewpanel import PreviewPanel
+from .projects_screen import ProjectsScreen
 from .shotsettings import ShotSettings
 from .sidebar import Sidebar
 from .workers import PreviewWorker
@@ -54,10 +55,20 @@ class MainWindow(QMainWindow):
         self._build_menu()
         central = QWidget()
         self.setCentralWidget(central)
-        root = QVBoxLayout(central)
+        outer = QVBoxLayout(central)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(0)
+        outer.addWidget(self._top_bar())
+        self.pages = QStackedWidget()           # page 0: Projects, page 1: the shot window (card 4.5)
+        outer.addWidget(self.pages, 1)
+        self.projects_page = ProjectsScreen(self.projects_root)
+        self.projects_page.project_chosen.connect(self.open_project_path)
+        self.pages.addWidget(self.projects_page)
+        main_page = QWidget()
+        self.pages.addWidget(main_page)
+        root = QVBoxLayout(main_page)
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(0)
-        root.addWidget(self._top_bar())
 
         body = QHBoxLayout()
         body.setSpacing(0)
@@ -108,9 +119,7 @@ class MainWindow(QMainWindow):
         self.update_crumb()
         self.bar.set_status("idle", "Open or create a project to begin.", "")
         self.bar.set_mode("idle", can_run=False)
-        last = self.qs.value("last_project", "")
-        if last and Path(last, "project.json").exists():
-            self.load_project(Project.open(Path(last)))
+        self.show_projects()                     # every start opens on the Projects screen
 
     # -- chrome
     def _top_bar(self) -> QFrame:
@@ -127,6 +136,12 @@ class MainWindow(QMainWindow):
         ver.setStyleSheet("font-size: 11px; color: #f0a62b; border: 1px solid #f0a62b; border-radius: 4px; padding: 1px 6px;")
         tl.addWidget(brand)
         tl.addWidget(ver)
+        self.back_btn = QPushButton("‹ Projects")
+        self.back_btn.setProperty("kind", "ghost")
+        self.back_btn.setFixedHeight(24)
+        self.back_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.back_btn.clicked.connect(self.show_projects)
+        tl.addWidget(self.back_btn)
         vd = QFrame()
         vd.setFixedSize(1, 20)
         vd.setStyleSheet("background: #36373c;")
@@ -188,28 +203,28 @@ class MainWindow(QMainWindow):
         h.addAction(a)
 
     # -- projects
-    def new_project(self):
-        name, ok = QInputDialog.getText(self, "New project", "Project name:")
-        if not ok or not name.strip():
-            return
+    def projects_root(self) -> Path:
         root = Path(self.qs.value("projects_root", str(default_projects_root())))
-        self.load_project(Project.create(root, name.strip()))
-        self.add_shot()
+        return root
+
+    def show_projects(self):
+        """Save, then go back to the Projects screen (card 4.5)."""
+        if self.project:
+            self.project.save()
+        self.projects_page.refresh()
+        self.pages.setCurrentIndex(0)
+        self.back_btn.setVisible(False)
+        self.update_crumb()
+
+    def new_project(self):
+        self.projects_page.new_project_box()
 
     def open_project(self):
-        root = Path(self.qs.value("projects_root", str(default_projects_root())))
-        root.mkdir(parents=True, exist_ok=True)
-        d = QFileDialog.getExistingDirectory(self, "Open project folder", str(root))
-        if not d:
-            return
-        p = Path(d)
-        if not (p / "project.json").exists():
-            if QMessageBox.question(self, "Not a project", "This folder has no project.json. Turn it into a project?") != QMessageBox.StandardButton.Yes:
-                return
-            proj = Project.create(p.parent, p.name)
-        else:
-            proj = Project.open(p)
-        self.load_project(proj)
+        self.projects_page.open_other_folder()
+
+    def open_project_path(self, path: str):
+        """A card, the New project box or the folder picker chose a project: open it on its first shot."""
+        self.load_project(Project.open(Path(path)))
 
     def save_project(self):
         if not self.project:
@@ -220,11 +235,14 @@ class MainWindow(QMainWindow):
     def load_project(self, proj: Project):
         self.project = proj
         self.qs.setValue("last_project", str(proj.path))
+        known_projects.touch(proj.path)
+        self.pages.setCurrentIndex(1)
+        self.back_btn.setVisible(True)
         self.side.set_project(proj)
         if self.save_action:
             self.save_action.setEnabled(True)
         if proj.shots:
-            self.side.shots.setCurrentRow(len(proj.shots) - 1)
+            self.side.shots.setCurrentRow(0)
         else:
             self.select_shot("")
         self._bold_current_shot()
@@ -263,7 +281,9 @@ class MainWindow(QMainWindow):
     def update_crumb(self):
         def part(n, v):
             return f"<span style='color:#a0a3ab'>{n}</span> <b>{html.escape(v)}</b>"
-        if not self.project:
+        if self.pages.currentIndex() == 0:
+            self.crumb.setText("<b>Projects</b>")
+        elif not self.project:
             self.crumb.setText("<span style='color:#a0a3ab'>No project open</span>")
         elif not self.shot_folder:
             self.crumb.setText(part("Project", self.project.name))
@@ -455,4 +475,5 @@ class MainWindow(QMainWindow):
             self.worker.wait(15000)
         for c in (self.card_in, self.card_as, self.card_out):
             c.stop_workers()
+        self.projects_page.stop()
         super().closeEvent(e)

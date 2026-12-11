@@ -673,6 +673,40 @@ Also decided here, without asking, because small and reversible:
 size, so the preview skips exactly the assets the export skips. New test `test_skip_tiny_same_in_preview_and_export`.
 Re-run: skip tiny / preview tests (4), Clean-equals-v0.3, video truth, settings and presets: all pass.
 
+### Report: checkpoint 4 (Lane D), 11 Dec 2026 (IST, written ~18:25)
+
+**Branch** `build-v0.4-d`. Merged `origin/build-v0.4-c` once, at `5483afc` (C's `ui/letterbox.py` helper only); C's
+final is **not** in yet. No file of Lane C was edited. **Still to do after C's final is pushed:** merge it, re-run the
+full check of checkpoints 1 to 4 once (below ran on the joined-B state plus C's helper), re-tick.
+
+**Built** (new files, all under 250 lines): `breakdown_tool/known_projects.py` (the list logic, no windows),
+`ui/projects_screen.py`, `ui/project_card.py` (card, 16:9 picture box using C's `paint_picture`, still worker),
+`ui/new_project.py`. In `window.py` only: a stacked page (Projects / shot window), the "‹ Projects" top-bar button,
+`show_projects`, `open_project_path`, `New` / `Open` (menu and sidebar) now reach the same box and folder picker,
+`load_project` notes the time and opens on the **first** shot (was the last). The window no longer auto-opens the last
+project: every start opens on Projects.
+
+**Tests.** `tests/test_projects_screen.py` 12 passed (0, 3, 9, 20 projects; 2 remembered, one deleted; "other folder" tag;
+order; New project good / used / bad characters; open from another folder good / not a project; nothing deleted, moved or
+renamed; dates; stills arrive later). `tools/check_projects.py` 17 checks, 0 failed (real `MainWindow`: opens on Projects,
+first-start view, 7 cards with stills, TEST_A / SH010 made and opened, "‹ Projects" and a card keep 1366 x 696, no file
+changes going back and forth, sidebar New / Open use the same box and picker, restart shows the last opened first).
+`tools/check_window.py` (CP2) 89 checks, 0 failed. Fits: 9 projects = 10 cards = 2 rows of 5, no scroll bar at 1366 x 696;
+20 projects: only the card grid scrolls. Full pytest (all of `tests/`): 123 passed, 2 skipped. Check kit: templates A to G through the CLI each print "Final comp section verified: identical".
+
+**Screenshots** (`docs/screenshots/`): `v04_projects`, `v04_projects_first_start`, `v04_projects_new`. Match the prototype in
+layout, card size (214 px), 5 per row, amber dashed New card, tags, footer. Looked at `v04_projects`: stills show with bars.
+
+**Choices** (pop-up, 11 Dec): own tiny picture box until C's helper arrived (then swapped to it); spaces refused in project
+and shot names ("Use letters, numbers, - and _ only."); a project never opened here sorts by the date of its `project.json`.
+By reading: the version badge still says v0.3 (the bump is C's); `known_projects.json` and the stills `cache/` sit beside
+`settings.json` and are now in `.gitignore`; the old "turn this folder into a project?" question is gone (a folder
+without `project.json` gets the card's message).
+**Heads up for the Desk:** C splits `window.py`, so merging C's final will conflict with my edits there (small, localised).
+`tools/check_window.py` (Lane B) writes a real `known_projects.json` and `cache/` into the repo folder when run; harmless,
+now ignored.
+**Not covered here:** a real Windows run, two screens, a real folder picker click.
+
 ## 9. Readings for the Desk
 
 Points decided by reading, not heard from Dickson. The Desk may confirm or change them.
