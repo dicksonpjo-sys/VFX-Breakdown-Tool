@@ -48,6 +48,22 @@ def newest_version(files: list[Path]) -> Optional[Path]:
     return max(files, key=lambda p: (version_of(p), p.stat().st_mtime))
 
 
+def apply_order(files: list[Path], saved: list[str]) -> list[Path]:
+    """Files in the saved order; new files go at the end in name order; saved names that are gone are dropped."""
+    by_name = {f.name: f for f in files}
+    first = [by_name[n] for n in dict.fromkeys(saved) if n in by_name]
+    rest = [f for f in files if f.name not in set(saved)]
+    return first + rest
+
+
+def move_name(names: list[str], name: str, index: int) -> list[str]:
+    """`name` moved so it sits at position `index` of the list as it was before the move (an insertion point)."""
+    old = names.index(name)
+    out = [n for n in names if n != name]
+    out.insert(index - 1 if index > old else index, name)
+    return out
+
+
 @dataclass
 class ShotFolder:
     project: "Project"
@@ -65,7 +81,20 @@ class ShotFolder:
             (self.path / sub).mkdir(parents=True, exist_ok=True)
 
     def files(self, kind: str) -> list[Path]:
-        return list_media(self.folder(kind))
+        files = list_media(self.folder(kind))
+        return apply_order(files, self.asset_names()) if kind == "ASSETS" else files
+
+    # ---- asset order (card 4.11): the list order is the reveal order, saved per shot in project.json
+    def asset_names(self) -> list[str]:
+        return list(self.project.asset_order.get(self.name, []))
+
+    def set_asset_order(self, names: list[str]):
+        self.project.asset_order[self.name] = list(names)
+        self.project.save()
+
+    def reset_asset_order(self):
+        if self.project.asset_order.pop(self.name, None) is not None:
+            self.project.save()
 
     def add_file(self, kind: str, src: Path) -> Path:
         """Copy a dropped file into INPUT / ASSETS / OUTPUT. Existing names get a _v### bump, never overwritten."""
@@ -100,6 +129,7 @@ class Project:
     shots: list[str] = field(default_factory=list)
     created: str = ""
     notes: str = ""
+    asset_order: dict = field(default_factory=dict)      # shot name -> asset file names, the reveal order (card 4.11)
 
     @property
     def file(self) -> Path:
@@ -125,6 +155,7 @@ class Project:
             p.shots = list(data.get("shots", []))
             p.created = data.get("created", "")
             p.notes = data.get("notes", "")
+            p.asset_order = dict(data.get("asset_order", {}))
         except Exception:  # noqa: BLE001
             pass
         # Pick up shot folders made by hand in Explorer too.
@@ -135,7 +166,7 @@ class Project:
 
     def save(self):
         self.file.write_text(json.dumps({"name": self.name, "created": self.created, "shots": self.shots,
-                                         "notes": self.notes}, indent=2), encoding="utf-8")
+                                         "notes": self.notes, "asset_order": self.asset_order}, indent=2), encoding="utf-8")
 
     def shot(self, name: str) -> ShotFolder:
         return ShotFolder(self, name)

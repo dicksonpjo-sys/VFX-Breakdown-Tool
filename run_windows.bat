@@ -93,7 +93,9 @@ pause
 exit /b 1
 
 :launch
-rem ---- 5. Desktop icon, once (offline: a plain Windows shortcut, nothing is downloaded)
-if not exist "%USERPROFILE%\Desktop\VFX Breakdown Tool.lnk" powershell -NoProfile -ExecutionPolicy Bypass -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([IO.Path]::Combine([Environment]::GetFolderPath('Desktop'),'VFX Breakdown Tool.lnk'));$s.TargetPath='%~dp0run_windows.bat';$s.WorkingDirectory='%~dp0';$s.WindowStyle=7;if(Test-Path '%~dp0tool.ico'){$s.IconLocation='%~dp0tool.ico'};$s.Save()" >nul 2>nul
+rem ---- 5. Desktop icon (offline: a plain Windows shortcut, nothing is downloaded).
+rem Made once; on every later start an existing shortcut gets the current icon (breakdown_tool\assets\app_icon.ico).
+if not exist "%USERPROFILE%\Desktop\VFX Breakdown Tool.lnk" powershell -NoProfile -ExecutionPolicy Bypass -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([IO.Path]::Combine([Environment]::GetFolderPath('Desktop'),'VFX Breakdown Tool.lnk'));$s.TargetPath='%~dp0run_windows.bat';$s.WorkingDirectory='%~dp0';$s.WindowStyle=7;$s.IconLocation='%~dp0breakdown_tool\assets\app_icon.ico';$s.Save()" >nul 2>nul
+if exist "%USERPROFILE%\Desktop\VFX Breakdown Tool.lnk" powershell -NoProfile -ExecutionPolicy Bypass -Command "$p=[IO.Path]::Combine([Environment]::GetFolderPath('Desktop'),'VFX Breakdown Tool.lnk');$s=(New-Object -ComObject WScript.Shell).CreateShortcut($p);$i='%~dp0breakdown_tool\assets\app_icon.ico';if($s.IconLocation -ne ($i+',0')){$s.IconLocation=$i;$s.Save()}" >nul 2>nul
 start "" ".venv\Scripts\pythonw.exe" VFXBreakdownTool.py
 exit /b 0

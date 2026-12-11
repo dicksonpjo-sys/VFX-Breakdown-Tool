@@ -4,13 +4,14 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Optional
 
-from PySide6.QtCore import QPointF, Qt
-from PySide6.QtGui import QColor, QImage, QPainter, QPainterPath, QPixmap
+from PySide6.QtCore import QMimeData, QPointF, Qt
+from PySide6.QtGui import QColor, QDrag, QImage, QPainter, QPainterPath, QPixmap
 from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QVBoxLayout)
 
 from ..app import ElidedLabel, human_size, set_prop
 
 TW, TH = 56, 32
+ASSET_MIME = "application/x-vfx-asset-name"      # an asset row being dragged to a new place in the list (card 4.11)
 
 
 def small_thumb(img: Optional[QImage]) -> QPixmap:
@@ -67,6 +68,25 @@ class Row(QFrame):
         col.addWidget(self.note)
         lay.addLayout(col, 1)
         self.setMinimumHeight(46)
+
+    draggable = False
+
+    def mousePressEvent(self, e):  # noqa: N802
+        self._press = e.position().toPoint() if e.button() == Qt.MouseButton.LeftButton else None
+        super().mousePressEvent(e)
+
+    def mouseMoveEvent(self, e):  # noqa: N802
+        p = getattr(self, "_press", None)
+        if self.draggable and p is not None and (e.position().toPoint() - p).manhattanLength() > 8:
+            self._press = None
+            mime = QMimeData()
+            mime.setData(ASSET_MIME, self.path.name.encode("utf-8"))
+            drag = QDrag(self)
+            drag.setMimeData(mime)
+            drag.setPixmap(self.grab().scaledToWidth(220, Qt.TransformationMode.SmoothTransformation))
+            drag.exec(Qt.DropAction.MoveAction)
+            return
+        super().mouseMoveEvent(e)
 
     def set_media(self, img, info: str):
         self.thumb.setPixmap(small_thumb(img))

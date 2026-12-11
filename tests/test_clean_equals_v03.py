@@ -21,7 +21,7 @@ def _v03_tree(tmp_path):
     return out
 
 
-def _signature(package_root, shot, home, *extra):
+def _signature(package_root, shot, home, *extra):          # extra: "clean" and / or a path to orders.json
     env = {"HOME": str(home), "PATH": __import__("os").environ["PATH"], "USERPROFILE": str(home)}
     r = subprocess.run([sys.executable, str(ROOT / "tests" / "plan_signature.py"), str(package_root), str(shot), *extra],
                        capture_output=True, text=True, env=env)
@@ -31,7 +31,14 @@ def _signature(package_root, shot, home, *extra):
 
 def test_clean_plan_equals_v03(shot_dir, tmp_path):
     old = _signature(_v03_tree(tmp_path), shot_dir, tmp_path / "h1")
-    new = _signature(ROOT, shot_dir, tmp_path / "h2", "clean")
+    # Card 4.11 (v0.5): reveal order is now the list order, no longer a random shuffle. So the new run is fed each v0.3
+    # plan's own asset order; everything else (template, wipes, frames, timings) must still equal v0.3 exactly.
+    orders = tmp_path / "orders.json"
+    orders.write_text(json.dumps({k: v["order"] for k, v in old.items()}))
+    new = _signature(ROOT, shot_dir, tmp_path / "h2", "clean", str(orders))
     assert old.keys() == new.keys() and len(old) == 24
     for key in old:
         assert old[key] == new[key], key
+    plain = _signature(ROOT, shot_dir, tmp_path / "h3", "clean")                    # never dragged: name order
+    names = sorted(plain["1-A"]["order"])
+    assert all(p["order"] == names for p in plain.values())

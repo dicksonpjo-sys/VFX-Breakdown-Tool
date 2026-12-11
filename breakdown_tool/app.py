@@ -657,9 +657,14 @@ def main() -> int:
     from .ui.window import MainWindow          # imported here: the window modules import this file
     # Per-monitor scaling (card 4.4): Windows 125 % / 150 % are used as they are, not rounded, so text and pictures re-fit.
     QGuiApplication.setHighDpiScaleFactorRoundingPolicy(Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)
+    from . import appicon
+    appicon.set_windows_app_id()                # before any window: the taskbar then shows our icon, not Python's
     app = QApplication(sys.argv)
     apply_style(app)
+    icon = appicon.load_icon()
+    app.setWindowIcon(icon)
     w = MainWindow()
+    w.setWindowIcon(icon)
     w.show()
     return app.exec()
 

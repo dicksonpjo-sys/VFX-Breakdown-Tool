@@ -146,3 +146,10 @@ Expect "Final comp section verified: identical to the original" and a file in `t
 - `tools/check_window.py`, `tools/check_cp3.py`  window checks (offscreen)
 - `test_presets.bat`, `test_direction.bat`  drop a shot folder on them for a set of quick previews
 - `docs/screenshots/`             window screenshots from the offscreen proof run
+
+## v0.5 additions
+
+- **App icon.** The amber split-frame icon is used for the window, the taskbar and the desktop shortcut. `run_windows.bat` makes the shortcut on first start and gives an existing shortcut the icon again on every start. Offline.
+- **About.** Settings -> About shows the icon, the version, what is new in each release and the developer card. Links open in your browser and mail app; the app itself fetches nothing.
+- **Drag to reorder assets.** Drag an asset row in the assets panel to change the order they are revealed in (the list order is the video order). Remembered for each shot. "Reset to name order" puts it back.
+- **`check_ffmpeg.bat`.** Double-click it (about 30 seconds, no files needed). It writes `ffmpeg_check.txt` next to it; send that file to the Desk.

@@ -1,6 +1,6 @@
 """Prints a JSON 'signature' of the plans a package builds, so v0.3 and v0.4 can be compared in two processes.
 
-    python plan_signature.py <package root> <shot folder> [clean]
+    python plan_signature.py <package root> <shot folder> [clean] [orders.json]
 
 With 'clean' the v0.4 Clean preset is applied (and no wipe shape / direction is picked: both stay Random).
 """
@@ -42,6 +42,9 @@ def seg_sig(seg):
     return d
 
 
+# v0.5 (card 4.11): the list order is the reveal order. orders.json = {"<seed>-<template>": [asset names]} from v0.3's run;
+# each plan is then built with the assets in v0.3's shuffled order, so only the way the order is chosen differs.
+orders = json.loads(Path(sys.argv[4]).read_text()) if len(sys.argv) > 4 else None
 shot = load_shot(shot_dir / "INPUT", shot_dir / "ASSETS", shot_dir / "OUTPUT")
 out = {}
 for seed in (1, 2, 42):
@@ -52,6 +55,9 @@ for seed in (1, 2, 42):
         state = Path.home() / ".vfx_breakdown_tool.json"
         if state.exists():
             state.unlink()
+        if orders is not None:
+            by_name = {a.name: a for a in shot.assets}
+            shot.assets = [by_name[n] for n in orders[f"{seed}-{tmpl}"]]
         plan = templates.build_plan(shot, seed=seed, template=tmpl, settings=st)
         out[f"{seed}-{tmpl}"] = {"template": plan.template, "order": plan.asset_order,
                                  "segments": [seg_sig(s) for s in plan.segments]}

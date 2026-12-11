@@ -13,7 +13,7 @@ a = Analysis(
     ["VFXBreakdownTool.py"],
     pathex=[],
     binaries=binaries,
-    datas=[("breakdown_tool/fonts", "breakdown_tool/fonts")],
+    datas=[("breakdown_tool/fonts", "breakdown_tool/fonts"), ("breakdown_tool/assets", "breakdown_tool/assets")],
     hiddenimports=["PySide6.QtSvg"],
     hookspath=[],
     runtime_hooks=[],
@@ -28,6 +28,6 @@ exe = EXE(
     name="VFXBreakdownTool",
     debug=False,
     console=False,          # no black console window
-    icon=None,
+    icon="breakdown_tool/assets/app_icon.ico",
 )
 coll = COLLECT(exe, a.binaries, a.zipfiles, a.datas, strip=False, upx=False, name="VFXBreakdownTool")

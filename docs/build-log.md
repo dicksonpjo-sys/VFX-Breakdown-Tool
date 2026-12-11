@@ -26,3 +26,4 @@ One dated line per session, newest last: date — which chat (and card) — what
 - 11 Dec 2026 — Desk (3rd): v0.4 CP3 (C) + CP4 (D) joined, Projects crash fixed, final re-run green; ZIP 280 MB with FFmpeg sent to Dickson. Plan v0.5 done.
 - 11 Dec 2026 19:01 IST: Plan v0.5: measured every render stage on v0.4-d (720p/1080p/4K, ProRes/H.264, preview/export; `docs/v0.5-measurements.md`), 5 decisions by pop-up, wrote `docs/tasks/build-v0.5.md` (2 checkpoints / lanes). No app code.
 - 11 Dec 2026 — Desk (3rd): Dickson tested v0.4 on Windows (all rows ticked); v0.4 merged into main.
+- 12 Dec 2026 — Build v0.5 B (ship): branch build-v0.5-ship from main: app icon, About, drag-to-reorder assets, check_ffmpeg.bat; no speed code (parked as v0.6 on build-v0.5-b 1cac414).
