@@ -23,3 +23,4 @@ One dated line per session, newest last: date — which chat (and card) — what
 - 11 Dec 2026 — Build v0.4 D (Lane D): build_handover_zip.py gets --ffmpeg-source (Desk allowed; gyan.dev refuses the cloud, BtbN build to be used); dummy-exe test added.
 - 11 Dec 2026 — Build v0.4 D (Lane D): build_handover_zip.py deflates .exe files (only .whl stored); test added.
 - 11 Dec 2026 — Build v0.4 D (Lane D): fixed the Projects screen's still worker being dropped while running (QThread abort); test added; check_projects 10 runs, 0 aborts.
+- 11 Dec 2026 — Desk (3rd): v0.4 CP3 (C) + CP4 (D) joined, Projects crash fixed, final re-run green; ZIP 280 MB with FFmpeg sent to Dickson. Plan v0.5 done.

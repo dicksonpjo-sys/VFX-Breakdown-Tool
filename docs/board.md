@@ -1,13 +1,17 @@
 # Board — now
 
-Written by the Desk only, rewritten every session. Last written 11 Dec 2026 18:59 IST.
+Written by the Desk only, rewritten every session. Last written 11 Dec 2026 19:11 IST.
 
 ## Your next step
 
-Nothing needed now. Build v0.4 C (checkpoint 3) and D (checkpoint 4) are working; come back to the Desk when they
-report, or ask for a % update.
+**Test the v0.4 ZIP on your PC** (sent in the Desk chat; 6 steps, no files needed), then tell the Desk. The Desk then
+asks the tick list and the merge-into-main question.
 
 For the next Desk:
+- 11 Dec 2026 19:11 IST: D fix 729f0ff (StillWorker kept alive until done; Desk 10/10 clean). Desk final re-run on 729f0ff: pytest
+  150/2, window 89/89, cp3 149/149 at 1.0 and 1.5, CLI A-G identical. ZIP rebuilt at 729f0ff (280.2 MB, BtbN FFmpeg)
+  in `dist/` (not committed), sent to Dickson with 6 rows. build-v0.4-d joined into the working branch. Plan v0.5
+  done (2c6585c on `spec-v0.5`; 13 readings in build-v0.5.md section 10, not yet Desk-reviewed).
 - 11 Dec 2026 18:59 IST: D final 9ac9e86 -> +`--ffmpeg-source` 50fec65 -> exe deflated 6a44da5. Desk full re-run on 9ac9e86: pytest
   148/2, window 89/89, cp3 149/149 at 1.0 and 1.5, CLI A-G all verified identical; **check_projects flaky: 2 of 6 runs
   abort (QThread destroyed while running; projects_screen.py ~147 replaces StillWorker without wait)** -> sent to D,
