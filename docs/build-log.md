@@ -31,3 +31,4 @@ One dated line per session, newest last: date — which chat (and card) — what
 - 12 Dec 2026 — Desk (4th): v0.5 speed failed twice on Dickson's PC (Windows FFmpeg select read = 0 frames; v0.4 has it too); Dickson: ship v0.5 without speed; speed = v0.6.
 - 12 Dec 2026 — Desk (4th): v0.5 ship (icon, About, drag) built on v0.4 and Desk-checked; Dickson: drag fails on Windows, buttons cut off; fix round after his test; Desk renewed (5th).
 - 12 Dec 2026 00:44 IST: the 5th Desk took over; tidy pass (4th Desk archived, Build v0.5 A and B re-pointed). Waiting on Dickson's test ZIP 3 rows.
+- 12 Dec 2026 02:22 IST: Plan v0.5 UI: design page (steps, Settings menu, About fold, Assets buttons), Dickson picked A / recommended x3; spec U1-U4 + rows R1-R3 on `docs/tasks/plan-v0.5-ui.md`.
