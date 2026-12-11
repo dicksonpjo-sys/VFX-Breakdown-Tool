@@ -418,7 +418,7 @@ Screenshots (`docs/screenshots/`, look at each, compare with the prototype): `v0
 3. Pick Wipe → Left → Right, press QUICK PREVIEW, play it, then GENERATE: no options pop-up, the wipes travel
    left to right in both, and it ends "Final comp untouched, verified".
 
-### Checkpoint 3: moving pictures, Bottle stand-in, no stretch, no colour change, easy install (large) [ ] (rewritten by rev4)
+### Checkpoint 3: moving pictures, Bottle stand-in, no stretch, no colour change, easy install (large) [x] built 11 Dec 2026 (Lane C) (rewritten by rev4)
 Sections 4.2, 4.3 (Bottle), 4.4, 5.12, then section 7. Keep everything checkpoints 1 and 2 built. Worth doing first:
 split `window.py` (458 lines), `filepanel.py`, `shotsettings.py` below about 250 lines each (CP2 report).
 
@@ -554,6 +554,29 @@ service, no data change.
 Fill a "Report" section at the end of this card after each checkpoint, as in build-v0.3.md section 5: commits,
 screenshots and what you saw in them, test results with numbers, ZIP size, choices made where this card was open,
 what could not be tested here.
+
+### Report: checkpoint 3 (Lane C, Build v0.4 C, 11 Dec 2026, IST afternoon), branch `build-v0.4-c`
+**Built:** `ui/letterbox.py` (16:9 helper, pushed first), Bottle stand-in (`standin.py`), `motion.py` (prototype keyframes),
+moving tile pictures (`pics.py`, `tiles.py`), `animator.py` (one 30 fps timer, stops when nothing plays or the window is
+minimised), `preview_player.py`, `stage_frame.py`, `strip.py`, preview column growing 330 to 480, `small_screen.py`
+(scroll / shrink, Fine-tune choice `small_screen`), PassThrough DPI policy, 5.12 (dim keys removed everywhere), section 7
+(version 0.4, README.md, README.txt, CLAUDE.md commands, `run_windows.bat`, ZIP script with `--ffmpeg-dir`).
+`window.py`, `filepanel.py`, `shotsettings.py` split (now 189 / 240 / 232 lines).
+**Tests:** pytest 136 passed, 2 skipped (incl. new: stage lists vs the prototype's own `stages()` run in node, 7 cases;
+no-colour-change max pixel difference 0 for 4 shape/direction cases; old settings file with dim keys loads; ZIP; letterbox).
+`tools/check_window.py` (checkpoint 2) 89/89. `tools/check_cp3.py` 149/149 at scale 1, 1.25 and 1.5: player 304x171 /
+398x224 / 454x255 at 1366 / 1920 / 2249+; tile pictures 16:9 at 1366, 1600, 1920, 2249, 2560; no scroll bar at 1366x696 on
+all tabs; 1093x614 screen: scroll = only the Shot settings column scrolls, shrink = no bar, drawn at 0.80.
+CLI templates A to G, seed 7: all "Final comp section verified: identical".
+**Screenshots** (`docs/screenshots/`, looked at): v04_preview_wipe, _split_E, _before_after, _label_bar, _ended, v04_tiles_hover,
+v04_main_1920_letterbox, v04_main_scale150. **Not saved:** `v04_frame_no_dim` (the numeric test covers it).
+**Choices where the card was open:** (1) FFmpeg could not be fetched (gyan.dev 503, GitHub 403 via the proxy); Dickson chose
+"script + stand-in test": the ZIP was tested only with DUMMY exe files (144.5 MB with wheels; size will change with the real
+build). The real ZIP still has to be built with `--ffmpeg-dir`. (2) Python rounding made 12.5 to 12; stage times now round
+halves up like the prototype. (3) Shrink mode uses a scaled graphics view; drag-and-drop of files inside it is untested.
+(4) The desktop shortcut is made at each start only if missing (also covers a OneDrive desktop).
+**Could not test here:** Windows (run_windows.bat, shortcut, two-screen DPI move, real click count; 14 is counted from the card,
+and assumes Lane D's Projects screen, until then "New" costs more clicks). README first-start wording needs a touch when Lane D joins.
 
 ### Report: checkpoint 2 (Lane B), 11 Dec 2026 16:00 IST
 

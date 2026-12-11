@@ -46,7 +46,7 @@ Sizes are token cost for the Build chat: small, medium, large. No calendar dates
   Design (approved prototype, 11 Dec): https://claude.ai/artifact/LQ3fvxiXjhVnEC3NLR8f89
 - All new choices off by default; with defaults the plan is identical to v0.3.
 - **Done when:** the card's section 6 tests pass and Dickson's rows (to be written by the Desk from the card) pass on his computer.
-- Progress: checkpoint 1 (the video, Lane A) built and tested on 11 Dec; checkpoint 2 (window, Lane B) and 3 (moving pictures, handover) open.
+- Progress: checkpoint 1 (the video, Lane A) built and tested on 11 Dec; checkpoint 2 (window, Lane B) built; checkpoint 3 (moving pictures, Bottle, no stretch, install; Lane C) built 11 Dec on `build-v0.4-c`; checkpoint 4 (Lane D) open.
 
 ### Phase 2 of the brief (now folded into v0.4 and later)   · size: medium
 - Re-roll button (new random look, same files) and template lock in the window, as on artboard 2 of the design.
