@@ -4,10 +4,15 @@ Written by the Desk only, rewritten every session. Last written 11 Dec 2026 21:0
 
 ## Your next step
 
-**Nothing needed from you.** The two v0.5 build chats are working; the Desk checks their result and then sends you a
-small test ZIP with the rows to try. Keep using the chat named `VFX Breakdown Tool · Desk`.
+**Test v0.5 on your PC**: unzip `VFX_Breakdown_Tool_v0.5_test.zip` over your install and do the 9 steps the Desk sent, then tell the Desk "done". Keep using the chat named `VFX Breakdown Tool · Desk`.
 
 For the next Desk:
+- 11 Dec 2026 21:39 IST: B final da20482 (merged A 8f43e20 + working 59c3f6c; 4.9 icon, 4.10 About, 4.11 reorder; __version__ 0.5 accepted).
+  Desk full re-run on a clean worktree: pytest 202/2, window 89/89, cp3 149/149 at 1.0 and 1.25, CLI A-G identical = B's
+  report. About tab and drag looked at offscreen: fine. Tool-only test ZIP `dist/VFX_Breakdown_Tool_v0.5_test.zip` (1.6 MB,
+  71 files, incl. speed_test.bat; unzipped copy renders, comp identical) sent to Dickson with rows 1.1-1.3, 2.1-2.6.
+  Fix round to B: shipping ZIP recipe lacks speed_test.bat + tools/speed_test.py. Waiting: Dickson's rows, then checklist,
+  ProRes pop-up, merge question.
 - 11 Dec 2026 21:11 IST: Dickson asked for drag-to-reorder in the assets panel. Pop-ups: list order = video reveal order, always (random
   shuffle goes; reveal order changes from v0.4 by his word), saved per shot, Lane B in v0.5 -> card item 4.11, row 2.6.
 - 11 Dec 2026 21:07 IST: A final 8f43e20 (every row faster than v0.4; numbers in card section 11 addendum). B told to go (merge A, then the
