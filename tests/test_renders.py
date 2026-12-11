@@ -108,3 +108,21 @@ def test_preview_default_name_and_sizes(shot_dir, capsys):
     d = shot_dir / "BREAKDOWN"
     assert Path(default_preview_path(shot, d)).name == "comp_v001_breakdown_v001_preview.mp4"
     assert Path(default_preview_path(shot, d, "clean")).name == "comp_v001_breakdown_v001_preview_clean.mp4"
+
+
+def test_skip_tiny_same_in_preview_and_export(shot_dir, tmp_path, capsys):
+    """The quick preview must skip exactly the assets the export skips (and not crash)."""
+    args = [*SEED, "--preset", "clean", "--set", "skip_tiny_on=true"]
+    exp = run_cli(shot_dir, *args, "--dry-run", capsys=capsys)
+    prev = run_cli(shot_dir, *args, "--preview", "--out", str(tmp_path / "p.mp4"), capsys=capsys)
+    skipped = lambda t: re.findall(r"Skipped '([^']+)': only ([\d.]+) %", t)
+    assert skipped(exp) == skipped(prev) == [("dust_fix", "0.3")]
+    from tests.conftest import load
+    from breakdown_tool.preview_file import preview_size
+    from breakdown_tool.settings import Settings
+    from breakdown_tool.templates import build_plan
+    shot = load(shot_dir)
+    st = Settings(skip_tiny_on=True)
+    a = build_plan(shot, seed=5, template="A", settings=st)
+    b = build_plan(shot, seed=5, template="A", settings=st, size=preview_size(shot.width, shot.height))
+    assert a.skipped == b.skipped and a.asset_order == b.asset_order
