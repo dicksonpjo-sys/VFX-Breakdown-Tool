@@ -9,6 +9,9 @@ When an answer arrives, the Desk moves it into the document it belongs to and de
 - Will the studio export assets from Nuke with alpha (element only) rather than full-frame pictures? Changes how reveals look and how Phase 3 placement can work.
 - Breakdown length target: he said shots run 1 to 20 s; is the current pacing (about plate + 1.7 s per asset + 1.5 s + comp) right?
 
+- (v0.5) Which GPU do Dickson's and the artist's PCs have (Task Manager → Performance → GPU)? Not blocking: the tool will auto-detect.
+- (v0.5) Are final comps ever EXR sequences? The export currently matches the comp's codec; EXR would need its own rule.
+
 ## Waiting for someone outside the build (asked through Dickson)
 
 - (none yet)

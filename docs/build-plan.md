@@ -48,6 +48,16 @@ Sizes are token cost for the Build chat: small, medium, large. No calendar dates
 - **Done when:** the card's section 6 tests pass and Dickson's rows (to be written by the Desk from the card) pass on his computer.
 - Progress: checkpoint 1 (the video, Lane A) built and tested on 11 Dec; checkpoint 2 (window, Lane B) and 3 (moving pictures, handover) open.
 
+### v0.5 — speed (Dickson, 11 Dec 2026 18:46 IST: "generate the preview and the final render as fast as possible", "use 60 to 70% of system resources")   · size: medium-large, not yet planned
+- Measure first: time each stage of a real render (drawing frames, encoding, joining).
+- Draw breakdown frames on several CPU cores at once, capped at about 65 % of the cores (a setting); keep the PC usable.
+- GPU encoding where the codec allows it: NVIDIA NVENC, Intel QuickSync, AMD AMF, auto-detected, CPU fallback.
+  Helps the quick preview (H.264) and H.264/H.265 finals; ProRes finals stay CPU (no GPU ProRes encoder on Windows).
+- GPU decoding of plate and assets where available. GPU drawing of the wipes only if the above is not enough
+  (would need a new dependency: ask Dickson).
+- Rules unchanged: offline, final comp copied untouched and hash-verified, codec/resolution from the comp.
+- Dickson does not know his or the artist's GPU, and comps are mixed (ProRes, H.264/H.265, EXR?): auto-detect, all cases.
+
 ### Phase 2 of the brief (now folded into v0.4 and later)   · size: medium
 - Re-roll button (new random look, same files) and template lock in the window, as on artboard 2 of the design.
 - Zoom in or out during a wipe; speed variation; simple outline reveal.
