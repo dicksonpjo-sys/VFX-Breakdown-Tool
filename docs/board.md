@@ -1,6 +1,6 @@
 # Board — now
 
-Written by the Desk only, rewritten every session. Last written 12 Dec 2026 02:19 IST.
+Written by the Desk only, rewritten every session. Last written 12 Dec 2026 02:35 IST.
 
 ## Your next step
 
@@ -10,6 +10,10 @@ what did not, with `ffmpeg_check.txt` attached.Your look choices are in (Plan v0
 the same fix round. The drag failure is already noted; it and the cut-off buttons are fixed together after your test.
 
 For the next Desk:
+- 12 Dec 2026 02:35 IST: Dickson asked for a save-or-discard pop-up when the tool closes. Pop-up: **ask only if unsaved**
+  (clicks keep saving at once as today; on close, if the project has changes not yet saved by Save project, or a render
+  is running, ask Save / Don't save / Cancel; nothing unsaved = close at once). Goes into the v0.5 fix round as item
+  **(d)**; Build B first lists what Project.save writes that is not autosaved, and tests all three buttons offscreen.
 - 12 Dec 2026 02:19 IST: **Plan v0.5 UI done** (`spec-v0.5-ui` eddd704, joined into the working branch). Design page
   https://claude.ai/artifact/UKQf86EiKZes6QpaVC5yH4. Dickson's picks: steps Option A (amber 1/2 boxes + segmented bar),
   Settings menu = Fine-tune + small-screen choice + About (About leaves the tabs, own window), About fold row, Assets

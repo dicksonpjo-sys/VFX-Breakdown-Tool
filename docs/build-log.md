@@ -36,3 +36,4 @@ One dated line per session, newest last: date — which chat (and card) — what
 - 12 Dec 2026 02:19 IST: Desk joined spec-v0.5-ui (eddd704) into the working branch; U5 release notes accepted; how-to note placed in about-dickson.md.
 - 12 Dec 2026 02:31 IST: Plan v0.5 UI: Dickson changed the Assets buttons to option B (one row: Add… / A–Z order / Open folder); U4 and R3 rewritten, measured 235 of ~266 px.
 - 12 Dec 2026 02:33 IST: Plan v0.5 UI: Dickson asked for the crowded left-panel project box; option B (folder name, full path on hover) -> U6, row R4.
+- 12 Dec 2026 02:35 IST: Dickson: save-or-discard pop-up on close, only when unsaved -> v0.5 fix round item (d).
