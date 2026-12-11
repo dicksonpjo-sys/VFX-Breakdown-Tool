@@ -734,6 +734,10 @@ source-code lines); without it the note is unchanged, and the GPL v3 line and th
 Tested with dummy exe files (`tests/test_zip.py::test_ffmpeg_source_option`: default has gyan.dev; with the BtbN text it has
 BtbN and no gyan.dev; both keep "GPL v3"). `tests/test_zip.py` 4 passed. The real BtbN build was not fetched or bundled here.
 
+**Desk's second change in the ZIP script.** Only `.whl` files are stored uncompressed now; `.exe` files are deflated (the Desk's
+figure for the real BtbN `ffmpeg.exe`: 165 MB to about 64 MB, ZIP about 490 MB to about 290 MB; not measured here, the real
+build was not fetched). `tests/test_zip.py` checks an `.exe` entry is deflated and a `.whl` is stored: 4 passed.
+
 **Choices** (pop-up, 11 Dec): own tiny picture box until C's helper arrived (then swapped to it); spaces refused in project
 and shot names ("Use letters, numbers, - and _ only."); a project never opened here sorts by the date of its `project.json`.
 By reading: the version badge still says v0.3 (the bump is C's); `known_projects.json` and the stills `cache/` sit beside

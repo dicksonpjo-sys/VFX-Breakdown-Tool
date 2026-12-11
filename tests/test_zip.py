@@ -37,6 +37,11 @@ def test_zip_tree_and_import(tmp_path):
     note = z.read("VFXBreakdownTool/bin/FFMPEG_SOURCE.txt").decode()
     for exe in ("ffmpeg.exe", "ffprobe.exe"):
         assert hashlib.sha256(z.read(f"VFXBreakdownTool/bin/{exe}")).hexdigest() in note
+    for info in z.infolist():     # .exe files are compressed (the real ffmpeg.exe shrinks a lot); only wheels are stored
+        if info.filename.endswith(".exe"):
+            assert info.compress_type == zipfile.ZIP_DEFLATED, info.filename
+        if info.filename.endswith(".whl"):
+            assert info.compress_type == zipfile.ZIP_STORED, info.filename
     assert b"\r\n" in z.read("VFXBreakdownTool/run_windows.bat") and b"\n" not in z.read("README.txt").replace(b"\r\n", b"")
     unz = tmp_path / "unz"
     z.extractall(unz)

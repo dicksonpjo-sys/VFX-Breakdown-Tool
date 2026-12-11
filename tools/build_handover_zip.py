@@ -125,7 +125,7 @@ def main(argv=None) -> int:
             if arc.endswith((".bat", ".txt")):
                 data = crlf(data)
             info = zipfile.ZipInfo(arc, date_time=(2026, 1, 1, 0, 0, 0))
-            info.compress_type = zipfile.ZIP_STORED if arc.endswith((".whl", ".exe")) else zipfile.ZIP_DEFLATED
+            info.compress_type = zipfile.ZIP_STORED if arc.endswith(".whl") else zipfile.ZIP_DEFLATED
             info.external_attr = 0o644 << 16
             z.writestr(info, data)
     print(f"Built {out}")
