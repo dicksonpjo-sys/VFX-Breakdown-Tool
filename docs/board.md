@@ -7,6 +7,7 @@ Written by the Desk only, rewritten every session. Last written 11 Dec 2026 21:0
 **Test v0.5 on your PC**: unzip `VFX_Breakdown_Tool_v0.5_test.zip` over your install and do the 9 steps the Desk sent, then tell the Desk "done". Keep using the chat named `VFX Breakdown Tool · Desk`.
 
 For the next Desk:
+- 11 Dec 2026 21:39 IST: B fix ecbe537 (ZIP recipe adds speed_test.bat + tools/speed_test.py; Desk re-ran its 12 tests: pass). v0.5 final = ecbe537 (code unchanged from the tested ZIP).
 - 11 Dec 2026 21:39 IST: B final da20482 (merged A 8f43e20 + working 59c3f6c; 4.9 icon, 4.10 About, 4.11 reorder; __version__ 0.5 accepted).
   Desk full re-run on a clean worktree: pytest 202/2, window 89/89, cp3 149/149 at 1.0 and 1.25, CLI A-G identical = B's
   report. About tab and drag looked at offscreen: fine. Tool-only test ZIP `dist/VFX_Breakdown_Tool_v0.5_test.zip` (1.6 MB,
