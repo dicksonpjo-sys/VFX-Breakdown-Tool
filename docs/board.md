@@ -1,13 +1,13 @@
 # Board — now
 
-Written by the Desk only, rewritten every session. Last written 11 Dec 2026 20:02 IST.
+Written by the Desk only, rewritten every session. Last written 11 Dec 2026 20:42 IST.
 
 ## Your next step
 
-**Test the v0.4 ZIP on your PC** (sent in the Desk chat; 6 steps, no files needed), then tell the Desk. The Desk then
-asks the tick list and the merge-into-main question.
+Nothing needed now. v0.5 (speed) is being built in two lanes; the Desk sends a tool-only test ZIP when it is checked.
 
 For the next Desk:
+- 11 Dec 2026 20:42 IST: Dickson tested v0.4 tool-only ZIP on Windows: rows 1-6 all ticked. Merge into main = yes. v0.4 merged to main.
 - 11 Dec 2026 20:02 IST: Dickson asked for a tool-only test ZIP (sent, 0.9 MB; rule in desk.md). Then "can u give v0.5" = yes to build
   (large). Desk reviewed `build-v0.5.md` (2c6585c), confirmed readings 1-13, joined `spec-v0.5`, started Build v0.5 A
   (CPU speed, `build-v0.5-a`) and B (GPU + window, `build-v0.5-b`), Sonnet, base = working branch. Risk noted to Dickson:
