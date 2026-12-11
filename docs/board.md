@@ -1,6 +1,6 @@
 # Board — now
 
-Written by the Desk only, rewritten every session. Last written 11 Dec 2026 15:38 IST.
+Written by the Desk only, rewritten every session. Last written 11 Dec 2026 15:54 IST.
 
 ## Your next step
 
@@ -8,6 +8,10 @@ Written by the Desk only, rewritten every session. Last written 11 Dec 2026 15:3
 build without stopping. Come back here when either one says it is done.
 
 For the next Desk:
+- 11 Dec 2026 15:54 IST: Build v0.4 B reported CP2 at 3dac16c (`build-v0.4-b`, merged A's ca1dab3): 81 window checks, 25 of A's tests,
+  A-G identical, 9 screenshots (Desk looked at v04_main_look: matches the prototype). QUICK PREVIEW is a stub and
+  GENERATE is still v0.3's renderer until A's final is merged into B. When A reports: message B to merge
+  `origin/build-v0.4-a` and run its full check, then the Desk re-run, then Dickson's 6 rows.
 - 11 Dec 2026 15:38 IST: rev3 reported (78367ea): prototype approved, `build-v0.4.md` rewritten, one v0.4 in 3 checkpoints. Desk checked
   the card and joined `spec-v0.4-rev2` into the working branch (5c7bbca). Dickson by pop-up: panel order Plate, Assets,
   Final comp (reading 15 confirmed); **presets keep Style/Shape/Direction** (reading 5 changed, card 2.2 now seven
@@ -62,7 +66,7 @@ For the next Desk:
 |---|---|---|
 | `VFX Breakdown Tool · Desk` (the 3rd, started 11 Dec 14:35 IST) | open, THE Desk | Waiting on Dickson's test and the artist's form |
 | `VFX Breakdown Tool · Build v0.4 A` | working | Checkpoint 1, the video (branch `build-v0.4-a`) |
-| `VFX Breakdown Tool · Build v0.4 B` | working | Checkpoint 2, the new window (branch `build-v0.4-b`) |
+| `VFX Breakdown Tool · Build v0.4 B` | waiting on A | CP2 built (3dac16c); merges A's final, then full check |
 | `VFX Breakdown Tool · Plan v0.4 rev3` | idle, done | Spec joined into the working branch; archive after the merge to main |
 | `VFX Breakdown Tool · Plan v0.4 rev2` | idle, done | Same |
 | `VFX Breakdown Tool · Plan v0.4` | idle, done | Spec pushed on the branch; archive after the merge |
