@@ -10,69 +10,60 @@ against the file you supplied.
 
 ## Status
 
+Version 0.3: redesigned window (dark theme, thumbnails and file info on every file, status dot, Save project,
+Show in folder), offline install from the `wheels` folder, handover ZIP builder.
+
 Phase 1 (done): folders and drop zones, projects/shots/versions, templates A to G, one wipe per
 asset, upscale-only fitting, export matching the comp's codec/resolution/fps, untouched final
 comp with verification, settings panel, command-line runner.
+Also done: each still asset is matched to the plate frame it was made from, and its wipe happens
+on exactly that frame (no jump). The breakdown part uses the final comp's time scale, so the joined
+file has the right length, and ProRes is written at Apple's standard data rate (no oversized files).
 Phase 2 (next): Re-roll button, template lock in the window, zoom during wipes, grading wipes
 (grain, noise, chromatic aberration). Phase 3: smart asset placement and frame selection.
 
 ## Install on a new Windows PC (step by step, about 15 minutes)
 
-### 1. Install Python
-1. Open https://www.python.org/downloads/windows/ and download the latest **Python 3.12** "Windows installer (64-bit)".
-2. Run it. On the FIRST screen tick **"Add python.exe to PATH"**, then click **Install Now**.
-3. When it says Setup was successful, close it.
+The handover ZIP (`VFX_Breakdown_Tool_v0.3.zip`, built with `python tools/build_handover_zip.py`) holds a
+beginner guide `README.txt` and the program folder `VFXBreakdownTool`. The same steps in short:
 
-### 2. Get the tool
-1. Download the ZIP: https://github.com/dicksonpjo-sys/VFX-Breakdown-Tool/archive/refs/heads/claude/great-babbage-49sell.zip
-   (if a GitHub page opens instead, click the green **Code** button and choose **Download ZIP**).
-2. In Downloads, right-click `VFX-Breakdown-Tool-claude-great-babbage-49sell.zip` > **Extract All...** and extract to
-   `D:\01 VFX STUDIO CONSOLE` (or any folder you like).
-3. Rename the extracted folder `VFX-Breakdown-Tool-claude-great-babbage-49sell` to `VFXBreakdownTool`.
-4. Open it. You must see `run_windows.bat`, `README.md`, a `breakdown_tool` folder and a `tools` folder directly inside.
-   If you see one more folder with the long name instead, open it and move everything up one level.
+1. **Python 3.12**: https://www.python.org/downloads/windows/ , tick **"Add python.exe to PATH"** on the first screen.
+2. **Unzip** the handover ZIP to a simple folder such as `D:\VFX`.
+3. **FFmpeg**: download https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip and copy `ffmpeg.exe` and
+   `ffprobe.exe` into `VFXBreakdownTool\bin` (the note `bin\PUT_FFMPEG_HERE.txt` says the same).
+4. **First start**: double-click `run_windows.bat`. It makes a private `.venv` and installs the libraries from the
+   `wheels` folder, so **no internet is needed** (Windows, Python 3.12). Online install is only the fallback if those
+   files do not fit. It then checks that the libraries import and starts the program. Every error message in the
+   black window says which step to redo.
 
-### 3. Add FFmpeg
-1. Download https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip
-2. Extract it anywhere and open its `bin` folder.
-3. Inside `VFXBreakdownTool` create a new folder called `bin`.
-4. Copy `ffmpeg.exe` and `ffprobe.exe` into `VFXBreakdownTool\bin`.
+The `wheels` folder holds numpy, opencv-python-headless, PySide6-Essentials and shiboken6 (the app only needs
+QtCore, QtGui and QtWidgets, so the big full PySide6 is not used). To refresh them:
+`pip download --only-binary=:all: --platform win_amd64 --python-version 3.12 --implementation cp --abi cp312 -d wheels -r requirements.txt`
 
-### 4. First start
-1. Double-click `run_windows.bat`. A black window appears and installs the libraries. This takes 2 to 5 minutes the first time.
-2. The VFX Breakdown Tool window opens. From now on the first start is instant.
+Updating later: copy the new `breakdown_tool` folder over the old one. Your `Projects`, `bin` and `settings.json` stay.
 
-If the window does not open, run `run_windows.bat` again and read the message in the black window. The two usual causes are
-"Python was not found" (step 1, the PATH tick box) and "ffmpeg was not found" (step 3).
-
-### 5. Check it works
-1. **File > New project**, type a name, OK. Then **Add shot**, type a name such as `SH010`, OK.
-2. Drop the plate on the **INPUT** card, one or more assets on **ASSETS**, the final comp on **OUTPUT**.
-3. Press **GENERATE**. The bar fills; the status then reads "Done in ... s. Final comp untouched, verified."
-4. Press **Open video**. You should see: plate, a wipe per asset with a bright edge, a soft morph into the comp, then the full comp.
-
-### Updating later
-Download the ZIP again and copy its `breakdown_tool` folder over the one in `VFXBreakdownTool`, replacing files.
-Your `Projects`, `bin` and `settings.json` are not touched.
-
-### Optional: a double-click .exe that needs no Python
-After steps 1 to 3, double-click `build_exe.bat` once. It writes `dist\VFXBreakdownTool\VFXBreakdownTool.exe` with FFmpeg bundled.
-Copy that whole `dist\VFXBreakdownTool` folder to any Windows PC; no installation is needed there.
+Optional: `build_exe.bat` writes a double-click `.exe` (FFmpeg bundled) that needs no Python.
 
 ## How to use
 
-1. **File > New project**: give it a name. Projects live in the `Projects` folder next to the
-   program (one folder per project, one sub-folder per shot).
-2. **Add shot**: give it a name like `SH0420`.
+1. **New** (left column, or File > New project): give it a name, then name the first shot (`SH0420`).
+   Projects live in the `Projects` folder next to the program (one folder per project, one sub-folder per shot).
+2. **+ Add shot** adds more shots. **Save** (or File > Save project, Ctrl+S) saves the project and says "Project saved".
 3. Drag files onto the three cards (or use *Add files...*):
-   - INPUT: the plate.
-   - ASSETS: every asset used in the shot. Stills (PNG with alpha are composited), clips.
-   - OUTPUT: the final comp from Nuke.
-   Files are copied into the shot folder. Dropping another version of a file never overwrites;
-   the newest version (`_v###`) is used and a drop-down lets you pick another.
-4. Press **GENERATE**. The breakdown is written to the shot's `BREAKDOWN` folder as
-   `<comp name>_breakdown_v001.mov` (auto-versioned). **Open video** plays it.
-5. **File > Settings** changes pacing, edge line width/colour/brightness, wipe direction, angles,
+   - 1 INPUT: the plate.
+   - 2 ASSETS: every asset used in the shot. Stills (PNG with alpha are composited), clips.
+   - 3 OUTPUT: the final comp from Nuke.
+   Files are copied into the shot folder. Each file shows a thumbnail and codec, size, fps, length and file size.
+   Dropping another version of a file never overwrites; the newest version (`_v###`) is used and a drop-down
+   lets you pick another.
+4. The status dot tells the state: grey = not ready (the line says what is missing), green = ready or done,
+   amber = rendering, red = failed.
+5. Press **GENERATE**. The **Breakdown options** window opens: pick the breakdown style (or Random),
+   the wipe type (or a random mix), direction, edge line, wipe timing and automatic asset-frame
+   matching, then press GENERATE in that window. Your choices are remembered. The breakdown is written to the
+   shot's `BREAKDOWN` folder as `<comp name>_breakdown_v001.mov` (auto-versioned). **Open video** plays it and
+   **Show in folder** opens the folder with the file selected.
+6. **Settings** (button or File > Settings) changes pacing, edge line width/colour/brightness, wipe direction, angles,
    feather, which wipe styles and templates are allowed, and the verification switch.
 
 Each render is logged in the shot's `history.json` with its template and seed.
@@ -88,6 +79,11 @@ Each render is logged in the shot's `history.json` with its template and seed.
 | E | Split screen | Each wipe parks mid-frame while the shot keeps playing |
 | F | Matte flash | The asset's black-and-white matte flashes before it wipes in |
 | G | Before / after | Quick flips between plate and comp, then the wipes |
+
+Asset frames: every still asset (PNG, JPG, TIFF...) is compared with every plate frame and wiped
+in on the frame it matches best. Assets from different frames get their own stop: the plate plays
+on to the next asset's frame. If no frame matches clearly, the Settings rule (middle, start, end,
+random) is used and render.log says so. Turn this off in Settings > Templates.
 
 Random per shot: template (never the same twice in a row), asset order, wipe style (never
 repeated within a shot), direction, angle, feather. All wipes are 2D.
@@ -130,3 +126,8 @@ Expect "Final comp section verified: identical to the original" and a file in `t
 - `breakdown_tool/app.py`         the PySide6 window
 - `breakdown_tool/cli.py`         command-line runner
 - `VFXBreakdownTool.py`           entry point (the .exe is built from it)
+- `run_windows.bat`               Windows launcher (venv, offline install from `wheels/`, start)
+- `wheels/`                       Windows (Python 3.12) libraries for the offline install
+- `bin/`                          put `ffmpeg.exe` and `ffprobe.exe` here
+- `tools/build_handover_zip.py`   builds `dist/VFX_Breakdown_Tool_v0.3.zip`
+- `docs/screenshots/`             window screenshots from the offscreen proof run

@@ -89,6 +89,7 @@ class MediaInfo:
     has_alpha: bool = False
     duration: float = 0.0
     container: str = ""           # file extension, e.g. ".mov"
+    time_base: Fraction = Fraction(1, 24)   # the stream's time unit (MOV 'timescale' = denominator)
     raw: dict = field(default_factory=dict)
 
     @property
@@ -115,7 +116,7 @@ def probe(path: str | os.PathLike) -> MediaInfo:
     path = str(path)
     ext = Path(path).suffix.lower()
     cmd = [ffprobe(), "-v", "error", "-select_streams", "v:0", "-count_packets",
-           "-show_entries", "stream=width,height,r_frame_rate,avg_frame_rate,nb_frames,nb_read_frames,nb_read_packets,"
+           "-show_entries", "stream=width,height,r_frame_rate,avg_frame_rate,time_base,nb_frames,nb_read_frames,nb_read_packets,"
            "codec_name,profile,pix_fmt,bit_rate,duration:format=duration,bit_rate",
            "-of", "json", path]
     out = subprocess.run(cmd, capture_output=True, text=True, **_POPEN_FLAGS)
@@ -151,8 +152,25 @@ def probe(path: str | os.PathLike) -> MediaInfo:
         path=path, width=int(s["width"]), height=int(s["height"]), fps=fps, frame_count=frame_count,
         codec_name=s.get("codec_name", ""), profile=str(s.get("profile", "") or ""), pix_fmt=pix_fmt,
         bit_rate=int(s.get("bit_rate") or fmt.get("bit_rate") or 0), is_image=is_image, has_alpha=has_alpha,
-        duration=duration, container=ext, raw=data,
+        duration=duration, container=ext, raw=data, time_base=_time_base(s.get("time_base")),
     )
+
+
+def _time_base(text) -> Fraction:
+    try:
+        tb = Fraction(str(text))
+        return tb if tb > 0 else Fraction(1, 24)
+    except (ValueError, ZeroDivisionError):
+        return Fraction(1, 24)
+
+
+def track_timescale(ref: MediaInfo) -> int:
+    """Timescale for the breakdown part. It MUST equal the final comp's, otherwise the
+    copy-join stretches the comp's timestamps and the file claims to be many minutes long."""
+    ts = ref.time_base.denominator if ref.time_base.numerator == 1 else 0
+    if ts <= 0:
+        ts = ref.fps.numerator * 1000 if ref.fps.denominator != 1 else ref.fps.numerator
+    return ts
 
 
 class FrameReader:
@@ -240,8 +258,8 @@ def encoder_args(ref: MediaInfo) -> list[str]:
         prof = profiles.get(p, "3")
         if "4444" in ref.profile.lower():
             prof = "5" if "xq" in ref.profile.lower() else "4"
-        return ["-c:v", "prores_ks", "-profile:v", prof, "-pix_fmt", pix, "-vendor", "apl0",
-                "-bits_per_mb", "8000" if prof in ("3", "4", "5") else "4000"]
+        # Standard Apple data rates for the profile (no forced bit budget, which made files huge).
+        return ["-c:v", "prores_ks", "-profile:v", prof, "-pix_fmt", pix, "-vendor", "apl0"]
     if codec == "h264":
         args = ["-c:v", "libx264", "-preset", "slow", "-pix_fmt", pix if pix else "yuv420p"]
         if ref.bit_rate:
@@ -280,7 +298,7 @@ class FrameWriter:
         cmd = [ffmpeg(), "-v", "error", "-nostdin", "-y",
                "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{width}x{height}", "-r", fps, "-i", "-",
                "-an", "-r", fps, "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
-               *encoder_args(ref), "-video_track_timescale", str(ref.fps.numerator * (1 if ref.fps.denominator == 1 else 1)),
+               *encoder_args(ref), "-video_track_timescale", str(track_timescale(ref)),
                out_path]
         self._cmd = cmd
         self._proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE, **_POPEN_FLAGS)

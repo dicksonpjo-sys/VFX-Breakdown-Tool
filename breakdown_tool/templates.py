@@ -245,36 +245,64 @@ def build_plan(shot: Shot, seed: Optional[int] = None, template: Optional[str] =
 
     assets = shot.assets[:]
     rng.shuffle(assets)                                      # random reveal order
-    specs = pick_wipe_specs(rng, len(assets), st)
     layers = [Layer(a, W, H, st.upscale_filter) for a in assets]
+    default_target = asset_frame_index(rng, usable, st)
+
+    def anchor(layer: Layer) -> Optional[int]:
+        f = getattr(layer.asset, "anchor_frame", None)
+        return None if f is None else max(0, min(int(f), usable - 1))
+
+    def is_still(layer: Layer) -> bool:
+        return layer.asset.info.is_image
 
     morph_spec = WipeSpec(style="soft_vertical", direction=rng.choice([1, -1]), softness=st.morph_softness, line=False,
                           before_dim=st.before_dim, before_saturation=st.before_saturation)
+    # Taking a still back off when the plate plays on: a quick soft wipe, no dimming.
+    back_spec = WipeSpec(style="soft_vertical", direction=rng.choice([1, -1]), softness=st.morph_softness, line=False,
+                         before_dim=1.0, before_saturation=1.0)
 
     segs: list[Segment] = []
     base = Stack(W, H)
     notes: list[str] = []
+    for a in assets:
+        if getattr(a, "anchor_frame", None) is not None:
+            notes.append(f"Asset '{a.name}' is wiped in on plate frame {a.anchor_frame} (matched automatically).")
 
     hold_b, wipe_f, hold_a = _f(st.hold_before_wipe, fps), _f(st.wipe_duration, fps), _f(st.hold_after_wipe, fps)
 
-    def wipe_run(index: int, stack: Stack, matte: bool = False) -> Stack:
-        """Hold, then one wipe per asset at a fixed plate frame. Returns the final stack."""
-        segs.append(Hold(frames=hold_b, index=index, stack=stack))
-        for layer, spec in zip(layers, specs):
-            if matte:
-                segs.append(MatteFlash(frames=_f(st.matte_flash, fps), index=index, layer=layer))
-            after = stack.with_layer(layer)
-            segs.append(Wipe(frames=wipe_f, index=index, before=stack, after=after, spec=spec, asset_name=layer.asset.name))
-            segs.append(Hold(frames=hold_a, index=index, stack=after))
-            stack = after
-        return stack
+    def moving_layers_only(stack: Stack) -> Stack:
+        s = Stack(W, H)
+        s.layers = [l for l in stack.layers if not is_still(l)]
+        return s
+
+    def leave_frame(index: int, stack: Stack) -> Stack:
+        """Before the plate moves on, take still layers off (they belong to one frame only)."""
+        kept = moving_layers_only(stack)
+        if len(kept.layers) != len(stack.layers):
+            segs.append(Wipe(frames=max(1, wipe_f // 2), index=index, before=stack, after=kept, spec=back_spec,
+                             asset_name="(back to plate)"))
+        return kept
 
     def finish(index: int, stack: Stack):
         segs.append(MorphToComp(frames=_f(st.morph_duration, fps), index=index, stack=stack, spec=morph_spec))
         segs.append(Hold(frames=_f(st.hold_on_comp, fps), index=index, stack=None))   # on the comp frame, then cut to the comp
 
     if t in ("A", "B", "C", "F", "G"):
-        target = asset_frame_index(rng, usable, st)
+        # Group the assets by the frame they belong to. Assets without a matched frame join the first group.
+        groups: dict[int, list[Layer]] = {}
+        loose = [l for l in layers if anchor(l) is None]
+        for l in layers:
+            if anchor(l) is not None:
+                groups.setdefault(anchor(l), []).append(l)
+        if not groups:
+            groups[default_target] = []
+        frames_sorted = sorted(groups)
+        groups[frames_sorted[0]] = loose + groups[frames_sorted[0]]
+        ordered = [l for f in frames_sorted for l in groups[f]]
+        specs = pick_wipe_specs(rng, len(ordered), st)
+        spec_of = {id(l): sp for l, sp in zip(ordered, specs)}
+        target = frames_sorted[0]
+
         segs.append(Play(frames=n_plate, start=0, stack=base))                         # 1. full plate
         if t == "B":
             segs.append(Play(frames=max(1, target + 1), start=0, stack=base))
@@ -294,52 +322,67 @@ def build_plan(shot: Shot, seed: Optional[int] = None, template: Optional[str] =
             notes.append("Flashes each asset's matte before wiping it in.")
         else:
             notes.append("Cuts straight from the end of the plate to the asset frame.")
-        stack = wipe_run(target, base, matte=(t == "F"))
-        finish(target, stack)
 
-    elif t == "E":
-        # Plate plays in full, then replays; each asset wipe parks at 50% while the plate keeps moving.
-        segs.append(Play(frames=n_plate, start=0, stack=base))
+        stack, prev = base, None
+        for f in frames_sorted:
+            if prev is not None:
+                stack = leave_frame(prev, stack)
+                segs.append(Play(frames=f - prev, start=prev, stack=stack))           # plate plays on to the next asset frame
+            segs.append(Hold(frames=hold_b, index=f, stack=stack))
+            for layer in groups[f]:
+                if t == "F":
+                    segs.append(MatteFlash(frames=_f(st.matte_flash, fps), index=f, layer=layer))
+                after = stack.with_layer(layer)
+                segs.append(Wipe(frames=wipe_f, index=f, before=stack, after=after, spec=spec_of[id(layer)],
+                                 asset_name=layer.asset.name))
+                segs.append(Hold(frames=hold_a, index=f, stack=after))
+                stack = after
+            prev = f
+        finish(prev, stack)
+        specs = [spec_of[id(l)] for l in ordered]
+        assets = [l.asset for l in ordered]
+
+    else:  # D (play, stop, wipe, play on) and E (split screen that parks mid-frame)
         k = len(layers)
+        even = [min(max(0, int(round(usable * (i + 1) / (k + 1)))), usable - 1) for i in range(k)]
+        stops = [(anchor(l) if anchor(l) is not None else even[i], i, l) for i, l in enumerate(layers)]
+        stops.sort(key=lambda x: (x[0], x[1]))
+        ordered = [l for _, _, l in stops]
+        specs = pick_wipe_specs(rng, len(ordered), st)
         hold_split = _f(st.split_hold, fps)
-        per = wipe_f + hold_split
-        total_needed = k * (per + hold_a)
-        start = max(0, min(usable // 4, usable - total_needed - 1))
+        if t == "E":
+            segs.append(Play(frames=n_plate, start=0, stack=base))
         pos, stack = 0, base
-        if start > 0:
-            segs.append(Play(frames=start, start=0, stack=base))
-            pos = start
-        for layer, spec in zip(layers, specs):
-            after = stack.with_layer(layer)
-            sched = split_schedule(wipe_f // 2 or 1, hold_split, wipe_f - wipe_f // 2 or 1)
-            segs.append(Wipe(frames=len(sched), index=pos, before=stack, after=after, spec=spec,
-                             asset_name=layer.asset.name, moving=True, schedule=sched))
-            pos = min(pos + len(sched), n_plate - 1)
-            segs.append(Play(frames=hold_a, start=pos, stack=after))
-            pos = min(pos + hold_a, n_plate - 1)
-            stack = after
-        if n_plate - 1 > pos:
-            segs.append(Play(frames=(n_plate - 1) - pos, start=pos, stack=stack))
-        finish(min(n_plate - 1, usable - 1), stack)
-        notes.append("Split-screen: each wipe parks mid-frame while the shot keeps playing.")
-
-    else:  # D: play, stop, wipe, play on...
-        k = len(layers)
-        stops = [int(round(usable * (i + 1) / (k + 1))) for i in range(k)]
-        stops = [min(max(0, s), max(0, usable - 1)) for s in stops]
-        pos, stack = 0, base
-        for layer, spec, stop in zip(layers, specs, stops):
+        for (stop, _, layer), spec in zip(stops, specs):
             if stop > pos:
+                stack = leave_frame(pos, stack)
                 segs.append(Play(frames=stop - pos, start=pos, stack=stack))
-            segs.append(Hold(frames=hold_b, index=stop, stack=stack))
+                pos = stop
+            elif stop < pos and is_still(layer):
+                stack = leave_frame(pos, stack)                      # a still must sit on its own frame: cut back to it
+                pos = stop
             after = stack.with_layer(layer)
-            segs.append(Wipe(frames=wipe_f, index=stop, before=stack, after=after, spec=spec, asset_name=layer.asset.name))
-            segs.append(Hold(frames=hold_a, index=stop, stack=after))
-            stack, pos = after, stop
-        if n_plate - 1 > pos:
-            segs.append(Play(frames=(n_plate - 1) - pos, start=pos, stack=stack))
-        finish(min(n_plate - 1, usable - 1), stack)
-        notes.append("Plate stops once per asset, wipes it in, then plays on.")
+            if t == "E":
+                sched = split_schedule(wipe_f // 2 or 1, hold_split, wipe_f - wipe_f // 2 or 1)
+                # a still belongs to one frame, so the plate freezes on it; video assets keep playing
+                moving = not is_still(layer) and not any(is_still(l) for l in stack.layers)
+                segs.append(Wipe(frames=len(sched), index=pos, before=stack, after=after, spec=spec,
+                                 asset_name=layer.asset.name, moving=moving, schedule=sched))
+                if moving:
+                    pos = min(pos + len(sched), n_plate - 1)
+            else:
+                segs.append(Hold(frames=hold_b, index=pos, stack=stack))
+                segs.append(Wipe(frames=wipe_f, index=pos, before=stack, after=after, spec=spec, asset_name=layer.asset.name))
+            segs.append(Hold(frames=hold_a, index=pos, stack=after))
+            stack = after
+        end = min(n_plate - 1, usable - 1)
+        if end > pos:
+            stack = leave_frame(pos, stack)
+            segs.append(Play(frames=end - pos, start=pos, stack=stack))
+            pos = end
+        finish(pos, stack)
+        assets = [l.asset for l in ordered]
+        notes.append("Split-screen: each wipe parks mid-frame." if t == "E" else "Plate stops once per asset, wipes it in, then plays on.")
 
     remember_template(t)
     return Plan(template=t, seed=seed, segments=segs, asset_order=[a.name for a in assets],

@@ -9,4 +9,5 @@ settings.json
 Projects/
 shots/*/*
 !shots/*/.keep
-bin/
+bin/*
+!bin/PUT_FFMPEG_HERE.txt

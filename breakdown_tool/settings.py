@@ -55,18 +55,25 @@ class Settings:
     allow_soft: bool = True
     morph_softness: float = 0.35          # feather of the final morph into the comp
 
+    # ---- choices made in the window that opens when GENERATE is pressed
+    template_choice: str = "random"       # random | A..G
+    wipe_style_choice: str = "random"     # random | vertical | horizontal | angled | soft_vertical | soft_angled
+
     # ---- templates
     allowed_templates: list[str] = field(default_factory=lambda: ALL_TEMPLATES[:])
     avoid_repeat_template: bool = True    # never the same template twice in a row
 
     # ---- asset frame choice (Phase 1 rule, replaced by Phase 3 detection)
-    asset_frame_zone: str = "middle"      # middle | start | end | random
+    asset_frame_zone: str = "middle"      # middle | start | end | random (used when no frame match is found)
+    auto_match_asset_frame: bool = True   # still assets are wiped in on the plate frame they were made from
 
     # ---- output
     verify_comp: bool = True              # hash-check the final comp section after export
     upscale_filter: str = "lanczos"       # lanczos | cubic
 
     def wipe_styles(self) -> list[str]:
+        if self.wipe_style_choice and self.wipe_style_choice != "random":
+            return [self.wipe_style_choice]
         styles = []
         if self.allow_vertical:
             styles.append("vertical")

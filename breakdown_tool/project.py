@@ -28,6 +28,8 @@ class Asset:
     info: MediaInfo
     name: str
     needs_upscale: bool = False      # smaller than the plate: will be scaled up (AI-department clips, etc.)
+    anchor_frame: Optional[int] = None   # still assets: the plate frame it was made from (see matching.py)
+    match_score: float = 0.0
 
     @property
     def path(self) -> str:

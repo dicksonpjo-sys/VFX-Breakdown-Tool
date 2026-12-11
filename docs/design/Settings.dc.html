@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings dialog</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#f0a62b}a:hover{color:#f7b94f}
+</style>
+</helmet>
+<div style="width: 680px; height: 640px; box-sizing: border-box; background: #1b1c1f; color: #e4e5e8; font-family: Inter, 'Segoe UI', system-ui, sans-serif; font-size: 12px; display: flex; flex-direction: column; border-radius: 8px; overflow: hidden; border: 1px solid #36373c">
+
+  <!-- title bar -->
+  <div style="height: 34px; background: #242528; border-bottom: 1px solid #36373c; display: flex; align-items: center; padding: 0 14px; justify-content: space-between">
+    <span style="font-weight: 600">Settings</span>
+    <span style="color: #74777f; font-size: 14px">✕</span>
+  </div>
+
+  <div style="flex: 1; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px">
+
+    <!-- tabs -->
+    <div style="display: flex; border-bottom: 1px solid #36373c; gap: 4px">
+      <span style="padding: 8px 14px; color: #a0a3ab; border-bottom: 2px solid transparent">Pacing</span>
+      <span style="padding: 8px 14px; color: #e4e5e8; font-weight: 600; border-bottom: 2px solid #f0a62b">Wipe look</span>
+      <span style="padding: 8px 14px; color: #a0a3ab; border-bottom: 2px solid transparent">Templates</span>
+      <span style="padding: 8px 14px; color: #a0a3ab; border-bottom: 2px solid transparent">Output</span>
+    </div>
+
+    <!-- two columns -->
+    <div style="flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+
+      <div style="background: #242528; border: 1px solid #36373c; border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px">
+        <div style="font-size: 10px; font-weight: 700; color: #a0a3ab">EDGE LINE</div>
+        <div style="display: grid; grid-template-columns: 1fr 96px; gap: 9px 12px; align-items: center">
+          <span style="color: #c2c4ca">Line width (at 1080p)</span>
+          <div style="height: 28px; background: #1e1f22; border: 1px solid #36373c; border-radius: 6px; display: flex; align-items: center; justify-content: space-between; padding: 0 0 0 8px"><span>6 px</span><span style="width: 20px; height: 100%; border-left: 1px solid #36373c; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #74777f; font-size: 7px; line-height: 8px"><span>▲</span><span>▼</span></span></div>
+          <span style="color: #c2c4ca">Line brightness</span>
+          <div style="height: 28px; background: #1e1f22; border: 1px solid #36373c; border-radius: 6px; display: flex; align-items: center; justify-content: space-between; padding: 0 0 0 8px"><span>0.85</span><span style="width: 20px; height: 100%; border-left: 1px solid #36373c; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #74777f; font-size: 7px; line-height: 8px"><span>▲</span><span>▼</span></span></div>
+          <span style="color: #c2c4ca">Line colour</span>
+          <div style="height: 28px; background: #33343a; border: 1px solid #44454c; border-radius: 6px; display: flex; align-items: center; gap: 6px; padding: 0 6px"><span style="width: 14px; height: 14px; border-radius: 3px; background: #fff; border: 1px solid #5a5b62"></span><span style="font-size: 11px">#FFFFFF</span></div>
+          <span style="color: #c2c4ca">Glow width (at 1080p)</span>
+          <div style="height: 28px; background: #1e1f22; border: 1px solid #36373c; border-radius: 6px; display: flex; align-items: center; justify-content: space-between; padding: 0 0 0 8px"><span>40 px</span><span style="width: 20px; height: 100%; border-left: 1px solid #36373c; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #74777f; font-size: 7px; line-height: 8px"><span>▲</span><span>▼</span></span></div>
+        </div>
+        <div style="height: 1px; background: #36373c; margin: 2px 0"></div>
+        <div style="font-size: 10px; font-weight: 700; color: #a0a3ab">NOT-YET-REVEALED SIDE</div>
+        <div style="display: grid; grid-template-columns: 1fr 96px; gap: 9px 12px; align-items: center">
+          <span style="color: #c2c4ca">Dim to</span>
+          <div style="height: 28px; background: #1e1f22; border: 1px solid #36373c; border-radius: 6px; display: flex; align-items: center; justify-content: space-between; padding: 0 0 0 8px"><span>0.80</span><span style="width: 20px; height: 100%; border-left: 1px solid #36373c; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #74777f; font-size: 7px; line-height: 8px"><span>▲</span><span>▼</span></span></div>
+          <span style="color: #c2c4ca">Desaturate to</span>
+          <div style="height: 28px; background: #1e1f22; border: 1px solid #36373c; border-radius: 6px; display: flex; align-items: center; justify-content: space-between; padding: 0 0 0 8px"><span>0.50</span><span style="width: 20px; height: 100%; border-left: 1px solid #36373c; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #74777f; font-size: 7px; line-height: 8px"><span>▲</span><span>▼</span></span></div>
+          <span style="color: #c2c4ca">Final morph feather</span>
+          <div style="height: 28px; background: #1e1f22; border: 1px solid #36373c; border-radius: 6px; display: flex; align-items: center; justify-content: space-between; padding: 0 0 0 8px"><span>0.35</span><span style="width: 20px; height: 100%; border-left: 1px solid #36373c; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #74777f; font-size: 7px; line-height: 8px"><span>▲</span><span>▼</span></span></div>
+        </div>
+      </div>
+
+      <div style="background: #242528; border: 1px solid #36373c; border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px">
+        <div style="font-size: 10px; font-weight: 700; color: #a0a3ab">ANGLES AND FEATHER</div>
+        <div style="display: grid; grid-template-columns: 1fr 96px; gap: 9px 12px; align-items: center">
+          <span style="color: #c2c4ca">Wipe direction</span>
+          <div style="height: 28px; background: #1e1f22; border: 1px solid #36373c; border-radius: 6px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px"><span>random</span><span style="color: #74777f">▾</span></div>
+          <span style="color: #c2c4ca">Angled wipes: min angle</span>
+          <div style="height: 28px; background: #1e1f22; border: 1px solid #36373c; border-radius: 6px; display: flex; align-items: center; justify-content: space-between; padding: 0 0 0 8px"><span>15 deg</span><span style="width: 20px; height: 100%; border-left: 1px solid #36373c; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #74777f; font-size: 7px; line-height: 8px"><span>▲</span><span>▼</span></span></div>
+          <span style="color: #c2c4ca">Angled wipes: max angle</span>
+          <div style="height: 28px; background: #1e1f22; border: 1px solid #36373c; border-radius: 6px; display: flex; align-items: center; justify-content: space-between; padding: 0 0 0 8px"><span>35 deg</span><span style="width: 20px; height: 100%; border-left: 1px solid #36373c; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #74777f; font-size: 7px; line-height: 8px"><span>▲</span><span>▼</span></span></div>
+          <span style="color: #c2c4ca">Soft wipes: min feather</span>
+          <div style="height: 28px; background: #1e1f22; border: 1px solid #36373c; border-radius: 6px; display: flex; align-items: center; justify-content: space-between; padding: 0 0 0 8px"><span>0.12</span><span style="width: 20px; height: 100%; border-left: 1px solid #36373c; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #74777f; font-size: 7px; line-height: 8px"><span>▲</span><span>▼</span></span></div>
+          <span style="color: #c2c4ca">Soft wipes: max feather</span>
+          <div style="height: 28px; background: #1e1f22; border: 1px solid #36373c; border-radius: 6px; display: flex; align-items: center; justify-content: space-between; padding: 0 0 0 8px"><span>0.30</span><span style="width: 20px; height: 100%; border-left: 1px solid #36373c; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #74777f; font-size: 7px; line-height: 8px"><span>▲</span><span>▼</span></span></div>
+        </div>
+        <div style="height: 1px; background: #36373c; margin: 2px 0"></div>
+        <div style="font-size: 10px; font-weight: 700; color: #a0a3ab">ALLOWED WIPES</div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 12px">
+          <label style="display: flex; align-items: center; gap: 8px; color: #c2c4ca"><span style="width: 16px; height: 16px; border-radius: 4px; background: #f0a62b; display: flex; align-items: center; justify-content: center; flex: none"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="#1a1205" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5l2.5 2.5 4.5-5"/></svg></span>Vertical</label>
+          <label style="display: flex; align-items: center; gap: 8px; color: #c2c4ca"><span style="width: 16px; height: 16px; border-radius: 4px; background: #f0a62b; display: flex; align-items: center; justify-content: center; flex: none"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="#1a1205" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5l2.5 2.5 4.5-5"/></svg></span>Horizontal</label>
+          <label style="display: flex; align-items: center; gap: 8px; color: #c2c4ca"><span style="width: 16px; height: 16px; border-radius: 4px; background: #f0a62b; display: flex; align-items: center; justify-content: center; flex: none"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="#1a1205" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5l2.5 2.5 4.5-5"/></svg></span>Angled</label>
+          <label style="display: flex; align-items: center; gap: 8px; color: #c2c4ca"><span style="width: 16px; height: 16px; border-radius: 4px; background: #1e1f22; border: 1px solid #4a4b52; flex: none"></span>Soft edge</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- buttons -->
+    <div style="display: flex; align-items: center; gap: 10px; padding-top: 12px; border-top: 1px solid #2d2e33">
+      <button style="height: 32px; padding: 0 14px; background: transparent; border: 1px solid #3c3d43; border-radius: 6px; color: #a0a3ab; font: inherit">Restore defaults</button>
+      <span style="flex: 1"></span>
+      <button style="height: 32px; padding: 0 16px; background: #33343a; border: 1px solid #44454c; border-radius: 6px; color: #e4e5e8; font: inherit; font-weight: 500">Cancel</button>
+      <button style="height: 32px; padding: 0 22px; background: #f0a62b; border: 1px solid #f0a62b; border-radius: 6px; color: #1a1205; font: inherit; font-weight: 700">Save</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":680,"height":640}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
