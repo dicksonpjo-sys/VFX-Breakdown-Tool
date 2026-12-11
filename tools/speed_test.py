@@ -71,6 +71,9 @@ def main() -> int:
     print(f"New way: {new:.1f} s")
     print(f"Same picture: {'yes' if same else 'NO'}")
     print(speed)
+    verdicts = (r_old.comp_verified, r_new.comp_verified)
+    if False not in verdicts and None in verdicts:      # the check itself could not run (0 tail hashes): not a mismatch
+        print("Comp check: could not verify (see render.log)")
     if not ok:
         print("Something did not check out: send render.log from speed_test_shot\\BREAKDOWN to the Desk.")
     return 0 if ok else 1
