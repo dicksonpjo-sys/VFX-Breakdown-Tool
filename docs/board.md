@@ -1,13 +1,14 @@
 # Board — now
 
-Written by the Desk only, rewritten every session. Last written 11 Dec 2026 18:11 IST.
+Written by the Desk only, rewritten every session. Last written 11 Dec 2026 18:12 IST.
 
 ## Your next step
 
-**Watch the 3 test videos the Desk sent**, then **open `VFX Breakdown Tool · Plan v0.4 rev4`** and answer its questions
-(new picture idea, welcome screen, easy install).
+Nothing needed now. Build v0.4 C (checkpoint 3) and D (checkpoint 4) are working; come back to the Desk when they
+report, or ask for a % update.
 
 For the next Desk:
+- 11 Dec 2026 18:12 IST: Dickson watched the 3 CP1 videos: "All good I checked good to go". CP1 seen by him; real-shot test with the final v0.4 ZIP.
 - 11 Dec 2026 18:11 IST: rev4 reported (2a2e1f1): prototype rev4 approved 17:53 IST, Bottle stand-in, CP3 rewritten, CP4 added,
   lanes C/D. Desk checked the card, joined `spec-v0.4-rev4` into the working branch. Dickson by pop-up: two lanes =
   yes (reading 30), start CP3 + CP4 now = yes. Started Build v0.4 C (`build-v0.4-c`) and D (`build-v0.4-d`), Sonnet.
@@ -79,8 +80,7 @@ For the next Desk:
 
 ## Waiting on you
 
-1. Plan v0.4 rev4's questions and prototype.
-1b. Watching the 3 CP1 test videos the Desk sent.
+1. The first pop-ups of Build v0.4 C and Build v0.4 D, if they ask any.
 2. Dickson's own test of the 11 Dec build on his real shot: are the wipes visible now? (He reported invisible
    wipes with full-frame PNG layers on 11 Dec morning; the fix is pushed, untested on his PC.)
 3. The artist's install test of the v0.3 ZIP (the other Desk made a form for the report; say "check the report"
