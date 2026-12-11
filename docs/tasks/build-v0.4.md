@@ -728,6 +728,12 @@ changes going back and forth, sidebar New / Open use the same box and picker, re
 **Screenshots** (`docs/screenshots/`): `v04_projects`, `v04_projects_first_start`, `v04_projects_new`. Match the prototype in
 layout, card size (214 px), 5 per row, amber dashed New card, tags, footer. Looked at `v04_projects`: stills show with bars.
 
+**Desk's extra change in C's ZIP script (same ruling).** `tools/build_handover_zip.py` gets an optional
+`--ffmpeg-source "<text or url>"`: it replaces the gyan.dev text in `FFMPEG_SOURCE.txt` (the "What it is", "Taken from" and
+source-code lines); without it the note is unchanged, and the GPL v3 line and the ffmpeg.org source line stay either way.
+Tested with dummy exe files (`tests/test_zip.py::test_ffmpeg_source_option`: default has gyan.dev; with the BtbN text it has
+BtbN and no gyan.dev; both keep "GPL v3"). `tests/test_zip.py` 4 passed. The real BtbN build was not fetched or bundled here.
+
 **Choices** (pop-up, 11 Dec): own tiny picture box until C's helper arrived (then swapped to it); spaces refused in project
 and shot names ("Use letters, numbers, - and _ only."); a project never opened here sorts by the date of its `project.json`.
 By reading: the version badge still says v0.3 (the bump is C's); `known_projects.json` and the stills `cache/` sit beside

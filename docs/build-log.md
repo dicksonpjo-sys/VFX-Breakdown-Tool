@@ -20,3 +20,4 @@ One dated line per session, newest last: date — which chat (and card) — what
 - 11 Dec 2026 18:25 IST: Build v0.4 D (Lane D): checkpoint 4 (Projects screen) built on `build-v0.4-d`: known_projects, projects_screen, project_card, new_project, stacked page + ‹ Projects; 12 pytest + 17 window checks pass; waits for Lane C's final for the full 1-4 check.
 - 11 Dec 2026 — Build v0.4 D (Lane D): merged Lane C's final (`fa7ea8c`), re-applied the Projects page on C's split window files; pytest 148/2 skipped, window 89, projects 17, cp3 145 + 4 that expect the old start page (one-line fix in C's check).
 - 11 Dec 2026 — Build v0.4 D (Lane D): one line added to tools/check_cp3.py (Desk allowed it) to open the shot page; check_cp3 149/0 at 100 % and 1.5x, window 89, projects 17, pytest 148 + 2 skipped.
+- 11 Dec 2026 — Build v0.4 D (Lane D): build_handover_zip.py gets --ffmpeg-source (Desk allowed; gyan.dev refuses the cloud, BtbN build to be used); dummy-exe test added.

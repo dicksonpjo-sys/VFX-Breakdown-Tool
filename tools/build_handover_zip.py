@@ -62,19 +62,22 @@ def ffmpeg_version(exe: Path) -> str:
     return m.group(1).decode("ascii", "replace") if m else "unknown (not found in the file)"
 
 
-def source_note(ffmpeg: Path, ffprobe: Path) -> str:
+def source_note(ffmpeg: Path, ffprobe: Path, source: str | None = None) -> str:
+    """`source` (from --ffmpeg-source, a text or a URL) replaces the default gyan.dev text; the GPL v3 line stays."""
+    what = "the Windows 64-bit 'release essentials' build from gyan.dev" if not source else "a Windows 64-bit FFmpeg build (see 'Taken from')"
+    urls = SOURCE_URLS if not source else [f"{source} (the build's page, with its configuration)", SOURCE_URLS[1]]
     lines = ["FFmpeg inside this tool", "",
-             "What it is:   the Windows 64-bit 'release essentials' build from gyan.dev",
-             f"Taken from:   {BUILD_URL}",
+             f"What it is:   {what}",
+             f"Taken from:   {source or BUILD_URL}",
              f"Version:      {ffmpeg_version(ffmpeg)}",
              f"sha256 ffmpeg.exe:   {sha256(ffmpeg)}",
              f"sha256 ffprobe.exe:  {sha256(ffprobe)}",
              "Licence:      FFMPEG_LICENSE.txt (this build is GPL v3 because it includes libx264)",
              "Source code is offered at:"]
-    return "\n".join(lines + [f"  {u}" for u in SOURCE_URLS]) + "\n"
+    return "\n".join(lines + [f"  {u}" for u in urls]) + "\n"
 
 
-def collect(ffmpeg_dir: Path) -> list[tuple[Path | bytes, str]]:
+def collect(ffmpeg_dir: Path, ffmpeg_source: str | None = None) -> list[tuple[Path | bytes, str]]:
     """(source file or bytes, path inside the ZIP) for everything that ships."""
     ffmpeg, ffprobe, lic = find_ffmpeg(ffmpeg_dir)
     if b"libx264" not in ffmpeg.read_bytes():
@@ -90,17 +93,19 @@ def collect(ffmpeg_dir: Path) -> list[tuple[Path | bytes, str]]:
               for p in sorted(pkg.rglob("*")) if p.is_file() and "__pycache__" not in p.parts and p.suffix in (".py", ".ttf", ".txt")]
     items += [(p, f"{PROGRAM}/wheels/{p.name}") for p in sorted((ROOT / "wheels").glob("*.whl"))]
     items += [(ffmpeg, f"{PROGRAM}/bin/ffmpeg.exe"), (ffprobe, f"{PROGRAM}/bin/ffprobe.exe"),
-              (lic, f"{PROGRAM}/bin/FFMPEG_LICENSE.txt"), (source_note(ffmpeg, ffprobe).encode("utf-8"), f"{PROGRAM}/bin/FFMPEG_SOURCE.txt")]
+              (lic, f"{PROGRAM}/bin/FFMPEG_LICENSE.txt"), (source_note(ffmpeg, ffprobe, ffmpeg_source).encode("utf-8"), f"{PROGRAM}/bin/FFMPEG_SOURCE.txt")]
     return items
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--ffmpeg-dir", required=True, type=Path, help="folder with ffmpeg.exe, ffprobe.exe and the licence file")
+    ap.add_argument("--ffmpeg-source", default=None, metavar="TEXT_OR_URL",
+                    help="where the FFmpeg build came from, written into FFMPEG_SOURCE.txt (default: the gyan.dev text)")
     ap.add_argument("--out", type=Path, default=ROOT / "dist" / NAME, help="where to write the ZIP")
     a = ap.parse_args(argv)
     try:
-        items = collect(a.ffmpeg_dir)
+        items = collect(a.ffmpeg_dir, a.ffmpeg_source)
     except (FileNotFoundError, ValueError) as e:
         print("Cannot build:", e)
         return 1

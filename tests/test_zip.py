@@ -63,3 +63,24 @@ def test_one_python_link_everywhere():
     for f in ("README.md", "README.txt", "run_windows.bat"):
         links = set(re.findall(r"https://www\.python\.org/[^\s\"'`),]+", (ROOT / f).read_text()))
         assert links == {PY_LINK}, (f, links)
+
+
+def _note(tmp_path, *extra):
+    ff = tmp_path / "ff"
+    dummy_ffmpeg(ff)
+    out = tmp_path / "z.zip"
+    r = subprocess.run([sys.executable, str(ROOT / "tools" / "build_handover_zip.py"), "--ffmpeg-dir", str(ff), "--out", str(out), *extra],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr
+    return zipfile.ZipFile(out).read("VFXBreakdownTool/bin/FFMPEG_SOURCE.txt").decode().replace("\r\n", "\n")
+
+
+def test_ffmpeg_source_option(tmp_path):
+    (tmp_path / "a").mkdir()
+    (tmp_path / "b").mkdir()
+    default = _note(tmp_path / "a")
+    assert "gyan.dev" in default and "GPL v3" in default
+    url = "https://github.com/BtbN/FFmpeg-Builds/releases (ffmpeg-master-latest-win64-gpl.zip, GPL with libx264)"
+    note = _note(tmp_path / "b", "--ffmpeg-source", url)
+    assert f"Taken from:   {url}" in note and "BtbN" in note and "gyan.dev" not in note
+    assert "GPL v3" in note and "ffmpeg.org/download.html#get-sources" in note
