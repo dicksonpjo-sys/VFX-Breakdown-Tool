@@ -262,7 +262,7 @@ def main(shots: bool):
     # QUICK PREVIEW then GENERATE through the workers: Left -> Right, hard edge, skip tiny on
     w.settings_panel.tiles["wipe_move_choice"]["ltr"].click()
     w.settings_panel.tiles["wipe_shape_choice"]["hard"].click()
-    if w.st.skip_tiny_on:                    # skip tiny + preview crashes in Lane A's templates.py (reported to the Desk)
+    if not w.st.skip_tiny_on:
         w.settings_panel.addon_tiles["skip_tiny_on"].click()
     pump(100)
     w.bar.quick_btn.click()
@@ -277,6 +277,8 @@ def main(shots: bool):
     check(pv is not None and not pv.warnings and pv.total_frames == pv.plan.total_frames + shot.comp.frame_count, "preview frames = plan + comp")
     check(pv is not None and all("left" in x.lower() or "ltr" in x.lower() or "->" in x or "→" in x for x in pv.plan.wipe_styles) if pv else False,
           f"preview wipes go left to right: {pv and pv.plan.wipe_styles}")
+    check(pv is not None and len(pv.plan.skipped) == 1, f"skip tiny: one asset skipped {pv and pv.plan.skipped}")
+    check(any("Skipped: only" in r.note.fullText() for r in w.card_as.rows.values()), "skipped note shown after the preview")
     seed = w.preview_seed
     grab(w, "v04_main_preview_ready", shots)
     w.bar.gen_btn.click()
@@ -289,7 +291,7 @@ def main(shots: bool):
     check(lr is not None and lr.plan.seed == seed == pv.plan.seed, "GENERATE after the preview reuses its seed")
     check(lr is not None and lr.total_frames == pv.total_frames, f"export frames = preview frames ({lr and lr.total_frames} vs {pv.total_frames})")
     h = w.shot_folder.history()[-1]
-    check(h.get("preset") == "Clear change" and len(h.get("choices", {})) == 10 and h.get("seed") == seed and "skipped" in h, f"history.json entry: {h}")
+    check(h.get("preset") == "Custom" and len(h.get("choices", {})) == 10 and h.get("seed") == seed and h.get("skipped"), f"history.json entry: {h}")
     check("verified" in w.bar.title.fullText(), "done line: " + w.bar.title.fullText())
     check(w.bar.gen_btn.text() == "GENERATE AGAIN" and w.bar.open_btn.isVisibleTo(w), "done buttons")
     pump(100)
