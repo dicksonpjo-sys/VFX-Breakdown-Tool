@@ -396,3 +396,15 @@ Check on this machine (4 cores, no GPU):
    Also measured: `prores_ks -bits_per_mb 1500` (still ks): 1080p noisy 2.74 s, 41.3 dB vs ks, 34.2 vs source, files 35 MB.
    Desk decides: keep aw (default), or turn `fast_encoding` off for ProRes, or add `-bits_per_mb` to ks.
 3. Previews: accepted as faster than v0.4 (3.2 vs 4.0 s, 9.9 vs 15.1 s here). Deviations accepted as ruled.
+
+## 13. Report: Build v0.5 B, final pass (A final 8f43e20 + working branch 59c3f6c merged), 11 Dec 2026 21:31 IST
+
+Merged: `origin/build-v0.5-a` 8f43e20 (A's final), then `origin/claude/great-babbage-49sell` 59c3f6c (icon assets, About 4.10, reorder 4.11). Only docs conflicted (kept both sides).
+- **ProRes fast encoder in one place:** `accel.PRORES_FAST_ENCODER` / `PRORES_FAST_EXTRA` (`prores_aw` now). Switch to `prores_ks` + `-bits_per_mb 1500` = change those two lines. A's duplicate `_fast_prores` in `media.py` removed.
+- **speed_test:** `accel.speed_line(cores)` takes the core count (A's call) or the Settings; prints "Speed: <vendor> GPU found / CPU only, using N of M cores".
+- **4.9 icon, switch-off rule, GPU preview/cap/hw-decode wiring:** as in section 12 (unchanged).
+- **4.10 About:** new tab "About" in the Settings panel (`ui/about.py`, `TAB_LABELS`); texts from `assets/releases.json` (v0.5, v0.4, v0.3) and `assets/developer.json`; version label from `__version__`; links via `QDesktopServices`; no update button; test that no network module is imported. **I bumped `__version__` to "0.5"** so the label matches the top release note (ZIP name becomes v0.5): say if you want it kept at 0.4 until release. The v0.4/v0.3 notes are my wording from the build log; check them.
+- **4.11 reorder:** `ShotFolder.files("ASSETS")`, `load_shot(asset_order=)` and `window_actions.current_shot` use the saved order; saved in the project's `project.json` under `asset_order` -> {shot name: file names} (the shot folder has no project.json of its own); `rng.shuffle` now shuffles a throwaway copy, so every other seeded draw is unchanged; drag a row (8 px threshold) and drop; "Reset to name order" button; new files go last, missing files drop out. CLI has no project.json so it uses name order.
+  Test values changed: `tests/test_clean_equals_v03.py` — none of its expected values were edited (they are v0.3's own output). The new run is fed each v0.3 plan's asset order through `plan_signature.py` (new optional argument), so only the way the order is chosen differs; all 24 plans still equal v0.3 exactly. Added: never dragged = name order for all 24. New tests: `tests/test_asset_order.py` (5, incl. a real drop on the panel), `tests/test_about.py` (3), `tests/test_app_icon.py` (5).
+
+Full check on this machine (4 cores, no GPU), merged tree: pytest **202 passed, 2 skipped** (includes A's same-picture, cap and cancel tests); window 89/89; cp3 149/149 at 1.0 and 1.25; CLI A-G seed 7 all "verified: identical"; fake NVENC on an H.264 comp falls back to CPU and verifies (section 12). Not checked here: real Windows taskbar / shortcut / .exe icon, mail and browser links, a visual look at the About tab and the drag, GPU numbers (Dickson's rows 2.1-2.6).
