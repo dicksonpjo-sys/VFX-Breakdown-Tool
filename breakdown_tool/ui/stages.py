@@ -5,6 +5,8 @@ Directions here are the prototype letters: L left to right, R right to left, T t
 """
 from __future__ import annotations
 
+import math
+
 from . import standin
 
 DIR_OF = {"ltr": "L", "rtl": "R", "ttb": "T", "btt": "B"}
@@ -14,6 +16,11 @@ TPL_NAME = {"A": "Direct jump", "B": "Replay", "C": "Reverse", "D": "Play-stop-w
             "F": "Matte flash", "G": "Flicker"}
 PARTS = [("start", "PLATE", "#4b5546"), ("work", "YOUR WORK, 1 BY 1", "#6b4a1f"),
          ("ba", "BEFORE | AFTER", "#3f4a5e"), ("final", "FINAL COMP", "#2e4c38")]
+
+
+def _r1(x: float) -> float:
+    """One decimal, halves going up like the prototype's Math.round (Python's round() goes to even)."""
+    return math.floor(x * 10 + 0.5 + 1e-9) / 10
 
 
 def wipe_seconds(st, i: int) -> float:
@@ -64,7 +71,7 @@ def stages(st, shot_name: str = "SH010") -> list[dict]:
         add(kind="wipe", tag="PLATE" if split else f"WIPE {n + 1}/{len(todo)}", tagR=f"WIPE {n + 1}/{len(todo)}" if split else "",
             bar=name, dir=d, shape=shape, move=move, split=split,
             label=("Split screen, plate left: wipe in " if split else "Wipe in ") + f"{name}{of}: {SHAPE_NAME[shape]}, {ARROW[d]}{mv_say}",
-            secs=round((w + hold) * 10) / 10, **x)
+            secs=_r1(w + hold), **x)
     add(kind="morph", part="work", tag="GRADE", bar="Final comp", before=tuple(todo), secs=1.0,
         label="The colours blend from the plate grade into the comp grade")
     if st.ending_on:
@@ -76,7 +83,7 @@ def stages(st, shot_name: str = "SH010") -> list[dict]:
 
 
 def total_seconds(st) -> float:
-    return round(sum(s["secs"] for s in stages(st)) * 10) / 10
+    return _r1(sum(s["secs"] for s in stages(st)))
 
 
 def parts_of(st_list: list[dict]) -> list[tuple[str, str, str, float]]:

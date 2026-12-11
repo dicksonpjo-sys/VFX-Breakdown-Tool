@@ -70,7 +70,8 @@ class PickTile(QAbstractButton):
         return on
 
     def advance(self, dt: float):
-        self.u = ((self.u or 0.0) + dt / pics.loop_seconds(self.spec)) % 1.0 if self.u is not None else motion.REST
+        base = motion.REST if self.u is None else self.u        # starts from the resting frame, no jump
+        self.u = (base + dt / pics.loop_seconds(self.spec)) % 1.0
         self.update()
 
     def _kick(self):
