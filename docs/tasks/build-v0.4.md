@@ -725,5 +725,5 @@ greyed missing projects, prototype approved):
 27. New project asks a name and a first shot (`SH010`); names allow letters, numbers, - and _ only.
 28. The sidebar keeps New / Open / Save; New and Open open the same box and picker as the Projects screen.
 29. Checkpoint 1 and 2 rows can be replaced by easier in-window rows once checkpoint 3 is in (section 6 note).
-30. Dickson first chose "one after the other" for checkpoints 3 and 4, then, in his next answer, "run in multi lane";
+30. (Confirmed by Dickson 11 Dec 2026 18:11 IST: "Two lanes at once"; readings 20-29 accepted by the Desk.) Dickson first chose "one after the other" for checkpoints 3 and 4, then, in his next answer, "run in multi lane";
     the card follows the later answer (two lanes C and D). The Desk may confirm.

@@ -1,6 +1,6 @@
 # Board — now
 
-Written by the Desk only, rewritten every session. Last written 11 Dec 2026 17:38 IST.
+Written by the Desk only, rewritten every session. Last written 11 Dec 2026 18:11 IST.
 
 ## Your next step
 
@@ -8,6 +8,10 @@ Written by the Desk only, rewritten every session. Last written 11 Dec 2026 17:3
 (new picture idea, welcome screen, easy install).
 
 For the next Desk:
+- 11 Dec 2026 18:11 IST: rev4 reported (2a2e1f1): prototype rev4 approved 17:53 IST, Bottle stand-in, CP3 rewritten, CP4 added,
+  lanes C/D. Desk checked the card, joined `spec-v0.4-rev4` into the working branch. Dickson by pop-up: two lanes =
+  yes (reading 30), start CP3 + CP4 now = yes. Started Build v0.4 C (`build-v0.4-c`) and D (`build-v0.4-d`), Sonnet.
+  He asked for a link to the 3 CP1 videos.
 - 11 Dec 2026 17:38 IST: Dickson cannot prepare a shot to test (no real shot folder; "ANT" was only the prototype). Desk rendered
   the CP1 rows on the synthetic test shot and sent 3 preview videos (clear, ltr, ttb; export verified identical).
   New asks -> `docs/tasks/plan-v0.4-rev4.md`, chat `Plan v0.4 rev4` (branch `spec-v0.4-rev4`): new stand-in concept
@@ -89,7 +93,9 @@ For the next Desk:
 | Chat | State | Doing |
 |---|---|---|
 | `VFX Breakdown Tool · Desk` (the 3rd, started 11 Dec 14:35 IST) | open, THE Desk | Waiting on Dickson's test and the artist's form |
-| `VFX Breakdown Tool · Plan v0.4 rev4` | working | New stand-in concept, welcome screen (CP4), easy install; updates CP3 |
+| `VFX Breakdown Tool · Build v0.4 C` | working | CP3: moving Bottle pictures, no stretch, no dimming, FFmpeg in ZIP (`build-v0.4-c`) |
+| `VFX Breakdown Tool · Build v0.4 D` | working | CP4: Projects screen (`build-v0.4-d`) |
+| `VFX Breakdown Tool · Plan v0.4 rev4` | idle, done | Spec joined; archive after v0.4 merges |
 | `VFX Breakdown Tool · Build v0.4 A` | idle, done, Desk-checked | CP1 + fix 17d27b7; archive after v0.4 merges |
 | `VFX Breakdown Tool · Build v0.4 B` | idle, done, Desk-checked | CP1+CP2 joined at 7348f3a; archive after v0.4 merges |
 
