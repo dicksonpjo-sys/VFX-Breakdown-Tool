@@ -1,12 +1,30 @@
 # Board — now
 
-Written by the Desk only, rewritten every session. Last written 11 Dec 2026 20:44 IST.
+Written by the Desk only, rewritten every session. Last written 11 Dec 2026 21:02 IST.
 
 ## Your next step
 
-Nothing needed now. v0.5 (speed) is being built in two lanes; the Desk sends a tool-only test ZIP when it is checked.
+**Open the chat named `VFX Breakdown Tool · Desk`** (the 4th, started 11 Dec 21:0x IST). Nothing else is needed from
+you until it sends the v0.5 test ZIP.
 
 For the next Desk:
+- 11 Dec 2026 21:02 IST: **HANDOVER from the 3rd Desk (457k tokens, over the 150k setting).** Open work:
+  1. **v0.5 Lane A** (`VFX Breakdown Tool · Build v0.5 A`, session_01SRrqnQq4YTDgWHfHRToVi5, `build-v0.5-a`, last ca73522
+     WIP): doing the Desk rulings of 20:42 IST (never slower than v0.4: workers=C for x264/x265, single piece for previews
+     and short plans; measure prores_ks-in-chunks vs prores_aw at higher quality on noisy + clean, 1080p + 4K; **the Desk
+     picks** — if it is a real speed/quality trade-off, ask Dickson by pop-up; previews accepted if faster than v0.4).
+  2. **v0.5 Lane B** (`· Build v0.5 B`, session_01SRrqnU7KQtTsFm9BhbzQnz, `build-v0.5-b`, last 35d2874): waits for A's
+     final; then merges A, merges the working branch (3252bc9: app icon assets + card 4.9), wires accel into render,
+     icon everywhere (window, taskbar, desktop shortcut incl. existing one, spec, ZIP), full check 5.1-5.6.
+     B's caveat: app-start GPU probe runs one black frame even with the fast switch off (detection only); Dickson not asked.
+  3. Then: Desk full re-run of B's final; build a **tool-only test ZIP** (rule in desk.md; libraries unchanged since
+     v0.3, so Dickson's install works) and send it with the card's Dickson rows (section 6, incl. 2.4 icon) and
+     `speed_test.bat`; pop-up checklist; merge question for main.
+  4. v0.4 shipping ZIP (complete, 280 MB) is NOT in the repo: rebuild with `tools/build_handover_zip.py --ffmpeg-dir <dir>
+     --ffmpeg-source "BtbN FFmpeg-Builds, ffmpeg-master-latest-win64-gpl (GPL, with libx264): https://github.com/BtbN/FFmpeg-Builds/releases"`;
+     FFmpeg from https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip
+     (gyan.dev answers 503 from the cloud). Linux re-runs need `apt-get install libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1`.
+  5. Parked: timeline tab, batch mode, Phase 2 and 3 (build-plan "Later"); open questions: Nuke alpha, EXR comps, GPU model.
 - 11 Dec 2026 20:44 IST: v0.5 A reported CP1 (9db9575): same picture 0 diffs, v0.4 kit green; 1080p ProRes 25.3->9.8 s, 4K ProRes
   82.7->37.0 s, but 1080p H.264 15.0->16.2 s (slower) and prores_aw 43 dB on noisy clip (target 48). Desk rulings sent:
   never slower than v0.4 (workers=C for x264/x265, single path when chunking won't win); measure prores_ks-in-chunks vs
@@ -116,9 +134,10 @@ For the next Desk:
 
 | Chat | State | Doing |
 |---|---|---|
-| `VFX Breakdown Tool · Desk` (the 3rd) | open, THE Desk | v0.5 oversight |
-| `VFX Breakdown Tool · Build v0.5 A` | working | CPU speed (`build-v0.5-a`) |
-| `VFX Breakdown Tool · Build v0.5 B` | working | GPU, fast switch, Fine-tune speed line (`build-v0.5-b`) |
+| `VFX Breakdown Tool · Desk` (the 4th) | open, THE Desk | Takes over from the 3rd |
+| `VFX Breakdown Tool · Desk (11 Dec, 3rd, closed)` | closed | Ran v0.4 to main and started v0.5; archive it in the tidy pass |
+| `VFX Breakdown Tool · Build v0.5 A` | working | CPU speed rework (`build-v0.5-a`) |
+| `VFX Breakdown Tool · Build v0.5 B` | waiting on A | GPU, fast switch, Speed line, app icon (`build-v0.5-b`) |
 
 Archived: everything else, incl. Build v0.4 A-D, Plan v0.4 rev2-rev4, Plan v0.5 (all work in main). Do not start work in an archived chat; ask the Desk.
 
