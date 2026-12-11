@@ -312,3 +312,43 @@ Check on this machine (4 cores, no GPU):
 - 5.6 v0.4 kit: window 89/89, cp3 149/149, pytest 171 passed, 2 skipped, 1 failed that was my own test writing into the shared shot folder (fixed; test_accel + test_renders 74 passed). `test_same_picture.py` run on its own (long).
 - 5.4 cap obeyed and 5.5 cancel: A's lane; I did not re-test them.
 - Not done: no speed numbers measured by me (A's timing table is pending); GPU numbers are Dickson's rows 2.1-2.3.
+### Report addendum: Desk rulings on checkpoint 1 (Build v0.5 A, 11 Dec 2026, evening IST)
+
+1. **Never slower than v0.4.** `workers = C` (one single-threaded encoder per core) for libx264 / libx265 comps; the quick
+   preview and plans under 96 frames always use one piece. Measured on this machine in one session, `--plain` (= v0.4 path)
+   against the new default, seconds, seed 7, Clear change, template A, C = 3:
+
+   | Run | v0.4 measured earlier | `--plain` today | New | Now vs plain |
+   |---|---|---|---|---|
+   | 1080p ProRes export | 25.3 | 32.3 | 9.9 | 3.3x faster |
+   | 1080p H.264 export | 15.0 | 17.9 | 16.3 | 9 % faster |
+   | 1080p preview | 4.2 | 4.0 | 3.2 | 20 % faster |
+   | 4K ProRes export | 82.7 | 100.4 | 35.7 | 2.8x faster |
+   | 4K H.264 export | 67.6 | 73.4 | 55.5 | 24 % faster |
+   | 4K preview | 16.2 | 15.1 | 9.9 | 34 % faster |
+
+   Every row is faster than the plain path. This machine runs about 20-30 % slower than the Plan's measuring run, so the
+   H.264 1080p row is "faster than v0.4 on the same machine", not the old 15.0 s number. Re-run:
+   `python -m breakdown_tool.cli <shot> --template A --seed 7 --preset clear --timings [--plain]`.
+   Pytest `test_renders`, `test_clean_equals_v03`, `test_video_truth`: 91 passed, 2 skipped after the change.
+
+2. **ProRes quality, measured, not chosen** (24 frames at 1080p, 8 frames at 4K, 3 encoder threads; "noisy" = the fire-clip
+   wipe frames, "clean" = plate frames; dB = RGB-equivalent average vs the reference named; the source is the drawn RGB):
+
+   | | encode time | dB vs `prores_ks` output | dB vs the drawn source | file size |
+   |---|---|---|---|---|
+   | 1080p noisy: ks / aw | 4.65 s / 0.58 s | - / 41.1 | 33.2 / 34.2 | 22 MB / 37 MB |
+   | 1080p clean: ks / aw | 1.74 s / 0.39 s | - / 56.5 | 47.6 / 47.5 | 7 MB / 6 MB |
+   | 4K noisy: ks / aw | 2.96 s / 0.85 s | - / 48.8 | 39.2 / 39.5 | 28 MB / 38 MB |
+   | 4K clean: ks / aw | 2.62 s / 0.55 s | - / 57.1 | 47.8 / 47.5 | 8 MB / 6 MB |
+
+   (a) `prores_ks` with parallel chunks (fast_encoding off, whole renders): 1080p 35.7 s single piece vs 43.9 s chunked
+   (workers = C); 4K 99.9 s vs 123.2 s. ks already uses every core, so chunking makes it slower; `prores_aw`: 9.6 s / 37.2 s.
+   (b) `prores_aw` has **no quality setting** in this FFmpeg (only `-vendor`; `-q:v` changes nothing, output identical). So a
+   "higher aw quality" does not exist. What the numbers say: the 41-43 dB against ks is mostly ks losing detail, not aw:
+   against the real source aw is as good as ks on clean frames and 0.3-1 dB better on noisy ones, because ks stops at
+   the ProRes HQ data-rate cap and aw does not (aw files are 1.7x bigger on noise). The 48 dB target is met at 4K
+   noisy (48.8) and clean, missed at 1080p noisy (41.1) only because the reference (ks) is the lossy one.
+   Also measured: `prores_ks -bits_per_mb 1500` (still ks): 1080p noisy 2.74 s, 41.3 dB vs ks, 34.2 vs source, files 35 MB.
+   Desk decides: keep aw (default), or turn `fast_encoding` off for ProRes, or add `-bits_per_mb` to ks.
+3. Previews: accepted as faster than v0.4 (3.2 vs 4.0 s, 9.9 vs 15.1 s here). Deviations accepted as ruled.
