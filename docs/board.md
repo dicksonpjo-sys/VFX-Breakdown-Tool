@@ -4,8 +4,8 @@ Written by the Desk only, rewritten every session. Last written 11 Dec 2026 14:3
 
 ## Your next step
 
-**Choose which Desk chat continues** (the pop-up in the chat you are reading). Two chats carry the name
-`VFX Breakdown Tool · Desk`; only one may. After that, the kept Desk's next step is below.
+**Open the chat named `VFX Breakdown Tool · Desk`** (the one started 10 Dec 20:45 UTC; Dickson chose it on 11 Dec 14:35 IST)
+and tell it the result of your real-shot test with the 11 Dec build: are the wipes visible now?
 
 For the next Desk:
 - 11 Dec 2026 14:33 IST: the Desk method pages (this board, handoff, chats, desk, build plan, cards README, recap) were
@@ -22,20 +22,19 @@ For the next Desk:
 
 ## Waiting on you
 
-1. Which Desk chat continues (pop-up).
-2. Dickson's own test of the 11 Dec build on his real shot: are the wipes visible now? (He reported invisible
+1. Dickson's own test of the 11 Dec build on his real shot: are the wipes visible now? (He reported invisible
    wipes with full-frame PNG layers on 11 Dec morning; the fix is pushed, untested on his PC.)
-3. The artist's install test of the v0.3 ZIP (the other Desk made a form for the report; say "check the report"
+2. The artist's install test of the v0.3 ZIP (the other Desk made a form for the report; say "check the report"
    there once it is in).
-4. Yes or no to merging the branch `claude/great-babbage-49sell` (v0.3 + the 11 Dec fixes) into main.
-5. Whether assets can be exported from Nuke with alpha (`docs/open-questions.md`).
+3. Yes or no to merging the branch `claude/great-babbage-49sell` (v0.3 + the 11 Dec fixes) into main.
+4. Whether assets can be exported from Nuke with alpha (`docs/open-questions.md`).
 
 ## The chats
 
 | Chat | State | Doing |
 |---|---|---|
-| `VFX Breakdown Tool · Desk` (session 01SRrqnUdXcfVBhTVq74cJuT, the original build chat) | open, over its renewal size | Set up the method pages; waiting for Dickson's choice |
-| `VFX Breakdown Tool · Desk` (session 01SRrqnRUL8q9PDAtTxKyVdC, started 10 Dec 20:45 UTC) | idle | Ran v0.3 build, research, v0.4 plan; waiting on the artist's form |
+| `VFX Breakdown Tool · Desk (11 Dec 2026, closed)` (the original build chat) | closed | Set up the method pages; handed over to the Desk below |
+| `VFX Breakdown Tool · Desk` (started 10 Dec 20:45 UTC) | open, THE Desk | Ran v0.3 build, research, v0.4 plan; waiting on Dickson's test and the artist's form |
 | `VFX Breakdown Tool_Plan v0.4` | idle, done | Spec pushed; can be archived |
 | `VFX Breakdown Tool_Plan research v1` | idle, done | Report pushed; can be archived |
 | `VFX Breakdown Tool: Windows install troubleshooting` | idle | Pre-Desk support chat; can be archived once v0.3 is on Dickson's PC |
