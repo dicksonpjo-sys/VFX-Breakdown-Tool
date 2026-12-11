@@ -7,6 +7,7 @@ Written by the Desk only, rewritten every session. Last written 11 Dec 2026 21:0
 **Unzip `VFX_Breakdown_Tool_v0.5_test3.zip` over your install, do the 3 rows (icon, About, drag), say "done" in the Desk chat; run `check_ffmpeg.bat` when you have 30 s and send `ffmpeg_check.txt`.** Keep using the chat named `VFX Breakdown Tool · Desk`.
 
 For the next Desk:
+- 12 Dec 2026 00:42 IST: Dickson installed test ZIP 3 (window shows v0.5). Screenshot shows the Assets panel's three bottom buttons cut off at his window width (new "Reset to name order" button). Pop-up: fix **later** (merge v0.5 as is) -> parked for the next version. He asked where Settings is: the About is the last tab of the SHOT SETTINGS column.
 - 12 Dec 2026 00:34 IST: **v0.5 ship = `build-v0.5-ship` 44df4d2** (B; from main). Desk full re-run on a clean worktree: section-0 render files
   byte-identical to main (diff 0 lines; no parallel/accel/speed_test), pytest 165/2, window 89/89, cp3 149/149 at 1.0 and
   1.25, check_projects 17/17 x10, CLI A-G identical, check_ffmpeg.py 5/5 MATCHES + comp at position 24, About looked at.
