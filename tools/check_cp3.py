@@ -60,6 +60,7 @@ def main(shots: bool, scale: float) -> int:
     # 1. the window opens with no project and the preview plays at once
     w = MainWindow()
     w.show()
+    w.pages.setCurrentIndex(1)   # CP4: every start opens on Projects; these checks need the shot window, as before CP4
     pump(150)
     check(w.preview.player.playing and w.animator.timer.isActive(), "preview plays as soon as the window shows, no files")
     i0, e0 = w.preview.player.idx, w.preview.player.el

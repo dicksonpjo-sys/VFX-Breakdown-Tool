@@ -701,13 +701,12 @@ Re-run: skip tiny / preview tests (4), Clean-equals-v0.3, video truth, settings 
 **Branch** `build-v0.4-d`. Merged `origin/build-v0.4-c` twice: the helper `5483afc`, then C's final `fa7ea8c`. No file of Lane C was edited. **Join with C's final (11 Dec 2026, later).** Conflicts in `window.py` (C split it) and `build-log.md`. I took C's files and
 re-applied my small edits: stacked page and close handling in `window.py`; the "‹ Projects" button in `window_chrome.py`;
 `show_projects`, `open_project_path`, New / Open and `load_project` in `window_projects.py`. Numbers, final run: pytest
-148 passed, 2 skipped; `check_window.py` 89 / 0 failed; `check_projects.py` 17 / 0 failed; `check_cp3.py` (at 100 % and at
-`--scale 1.5`) 145 passed, **4 failed**: "preview plays as soon as the window shows, no files", "the preview moves with the
-clock", "picked tiles of the open tab play", "a hovered tile plays". They are not a break in C's work: they open
-`MainWindow()` and expect the shot window to be the start page, which CP4 deliberately changes (every start opens on
-Projects, the preview is on the shot page). With one line after `w.show()` in `tools/check_cp3.py`,
-`w.pages.setCurrentIndex(1)`, I ran a copy: 148 passed, 1 failed, and that one (small-screen "scroll") was a test-home leak,
-since fixed here (below), so it passes. **That one line is C's file: I did not edit it. The Desk or C should.**
+148 passed, 2 skipped; `check_window.py` 89 / 0 failed; `check_projects.py` 17 / 0 failed; `check_cp3.py` first ran 145 passed, **4 failed**:
+the four checks that open `MainWindow()` and expect the shot window as the start page (CP4 makes Projects the start page).
+**The Desk then allowed me to edit `tools/check_cp3.py` for this one change:** one line after `w.show()`,
+`w.pages.setCurrentIndex(1)`, with a comment saying why; nothing else of C's was touched. Final numbers: `check_cp3.py`
+149 passed, 0 failed at 100 % and at `--scale 1.5`; `check_window.py` 89 / 0; `check_projects.py` 17 / 0; pytest
+148 passed, 2 skipped.
 Fixed on my side: `known_projects.json` and the stills cache now sit beside `settings.json` read at call time, so test homes
 (`settings_mod.SETTINGS_FILE = ...`) no longer leak into the repo folder or into each other.
 
