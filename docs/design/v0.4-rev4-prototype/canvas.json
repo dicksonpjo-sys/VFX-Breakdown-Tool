@@ -1,0 +1,55 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Welcome.dc.html": {
+      "h": 696,
+      "is_interactive": true,
+      "title": "1 · Welcome / Projects (opens first, every start)",
+      "w": 1366,
+      "x": 0,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "h": 696,
+      "is_interactive": true,
+      "title": "2 · Main window (click through) · fits a 1366x768 laptop",
+      "w": 1366,
+      "x": 1446,
+      "y": 0
+    },
+    "Sizes.dc.html": {
+      "h": 470,
+      "title": "3 · Pictures keep their shape (resize, two screens)",
+      "w": 1366,
+      "x": 1446,
+      "y": 816
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-11T09:30:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "file": "Welcome.dc.html",
+    "view": "focused"
+  },
+  "notes": {
+    "rev4": {
+      "x": 0,
+      "y": 816,
+      "w": 560,
+      "size": "m",
+      "fill": "orange",
+      "text": "rev4, approved by Dickson 11 Dec 2026: the ant is replaced by the built-in Bottle stand-in (label, shine, splash, dust clean-up). Pictures never stretch (dark bars instead); the small preview grows with the window. New first screen: Projects (checkpoint 4). Dim / desaturate the before side is removed: no colour change anywhere."
+    }
+  },
+  "order": [
+    "Welcome.dc.html",
+    "Main.dc.html",
+    "Sizes.dc.html"
+  ],
+  "pages": [],
+  "title": "VFX Breakdown Tool v0.4 prototype (rev4, approved)"
+}

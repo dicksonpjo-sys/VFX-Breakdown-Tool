@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Welcome and projects</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#111214}
+a{color:#f0a62b}a:hover{color:#f7b94f}
+button{font-family:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:2px solid #f0a62b;outline-offset:1px}
+.card:hover{border-color:#f0a62b!important;background:#2a2b30!important}
+.newcard:hover{background:#2e2a22!important}
+.ghost:hover{background:#2c2d32!important;color:#e4e5e8!important}.prim:hover{background:#f7b94f!important}
+</style>
+</helmet>
+<div style="width: 1366px; height: 696px; box-sizing: border-box; display: flex; flex-direction: column; background: #1b1c1f; color: #e4e5e8; font-family: Inter, 'Segoe UI', system-ui, sans-serif; font-size: 12px; line-height: 1.35; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; position: relative; overflow: hidden">
+
+<div style="height: 24px; flex-shrink: 0; display: flex; align-items: center; gap: 18px; padding: 0 12px; background: #161719; border-bottom: 1px solid #2a2b2f; color: #a0a3ab"><span>File</span><span>Help</span></div>
+
+<div style="height: 36px; flex-shrink: 0; display: flex; align-items: center; gap: 12px; padding: 0 14px; border-bottom: 1px solid #36373c">
+<strong style="font-size: 13px; letter-spacing: .5px">VFX BREAKDOWN TOOL</strong>
+<span style="font-size: 11px; color: #f0a62b; border: 1px solid #f0a62b; border-radius: 4px; padding: 1px 6px">v0.4</span>
+<span style="width: 1px; height: 20px; background: #36373c"></span>
+<strong>Projects</strong>
+<span style="flex-grow: 1"></span>
+<div style="display: flex; align-items: center; gap: 4px; padding: 3px 4px 3px 10px; border: 1px dashed #6b5a3a; border-radius: 8px"><span style="color: #c9a96a; font-size: 11px; margin-right: 4px">Prototype only · show:</span>
+<sc-for list="{{ viewBtns }}" as="b" hint-placeholder-count="2">
+<button onClick="{{ b.pick }}" style="{{ b.style }}">{{ b.label }}</button>
+</sc-for>
+</div>
+<span style="width: 6px"></span>
+<span style="width: 8px; height: 8px; border-radius: 50%; background: #4fc27a"></span><span style="color: #a0a3ab">Offline · nothing leaves this machine</span>
+</div>
+
+<sc-if value="{{ hasProjects }}" hint-placeholder-val="{{ true }}">
+<div style="flex-grow: 1; min-height: 0; box-sizing: border-box; padding: 18px 24px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 10px; height: 30px; flex-shrink: 0">
+<strong style="font-size: 13px">Your projects</strong><span style="color: #a0a3ab; font-size: 11px">6 projects · last opened first · click one to open it</span>
+<span style="flex-grow: 1"></span>
+<button class="ghost" style="height: 30px; padding: 0 12px; background: transparent; border: 1px solid #3c3d43; border-radius: 6px; color: #a0a3ab">Open a project from another folder…</button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px">
+<button class="newcard" onClick="{{ openNew }}" style="box-sizing: border-box; height: 214px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: #26231d; border: 1px dashed #f0a62b; border-radius: 8px; color: #e4e5e8">
+<span style="width: 44px; height: 44px; border-radius: 50%; background: #f0a62b; color: #1a1205; font-size: 26px; font-weight: 700; display: flex; align-items: center; justify-content: center">+</span>
+<strong style="font-size: 13px">New project</strong>
+<span style="color: #a0a3ab; font-size: 11px; text-align: center; padding: 0 16px">Name it, then drop in the plate, assets and final comp</span>
+</button>
+<sc-for list="{{ projects }}" as="p" hint-placeholder-count="6">
+<a href="Main.dc.html" class="card" style="box-sizing: border-box; height: 214px; display: flex; flex-direction: column; gap: 6px; padding: 8px; background: #242528; border: 1px solid #36373c; border-radius: 8px; color: #e4e5e8; text-decoration: none">
+<div style="container-type: size; width: 100%; height: 128px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: #0d0e10; border-radius: 4px; overflow: hidden"><div style="{{ p.still }}"></div></div>
+<div style="display: flex; align-items: center; gap: 6px; min-width: 0"><strong style="font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ p.name }}</strong><span style="flex-grow: 1"></span><span style="{{ p.tagStyle }}">{{ p.tag }}</span></div>
+<span style="color: #c8cad0; font-size: 11px; white-space: nowrap">{{ p.shots }} · last opened {{ p.when }}</span>
+<span style="color: #a0a3ab; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ p.path }}</span>
+</a>
+</sc-for>
+</div>
+<span style="flex-grow: 1"></span>
+<div style="display: flex; gap: 18px; color: #a0a3ab; font-size: 11px; flex-shrink: 0"><span>New projects go in the tool's projects folder. Projects you open from elsewhere are remembered here; nothing is ever deleted from this screen.</span></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+<div style="flex-grow: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px">
+<strong style="font-size: 13px">Welcome. Your projects will show here.</strong>
+<span style="color: #a0a3ab; max-width: 460px; text-align: center; line-height: 1.45">Start one: name it, then drop in a plate, your assets and the final comp. Every choice already shows a moving picture, so you can look around first.</span>
+<button class="newcard" onClick="{{ openNew }}" style="box-sizing: border-box; width: 260px; height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: #26231d; border: 1px dashed #f0a62b; border-radius: 8px; color: #e4e5e8">
+<span style="width: 44px; height: 44px; border-radius: 50%; background: #f0a62b; color: #1a1205; font-size: 26px; font-weight: 700; display: flex; align-items: center; justify-content: center">+</span>
+<strong style="font-size: 13px">New project</strong>
+</button>
+<button class="ghost" style="height: 30px; padding: 0 12px; background: transparent; border: 1px solid #3c3d43; border-radius: 6px; color: #a0a3ab">Open a project from another folder…</button>
+</div>
+</sc-if>
+
+<div style="height: 20px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; color: #a0a3ab; font-size: 11px; background: #161719"><span>Projects folder: D:\01 VFX STUDIO CONSOLE\VFXBreakdownTool\projects</span><span>v0.4</span></div>
+
+<sc-if value="{{ dialog }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center">
+<div style="width: 460px; box-sizing: border-box; padding: 18px; background: #242528; border: 1px solid #4a4b52; border-radius: 8px; display: flex; flex-direction: column; gap: 12px">
+<strong style="font-size: 13px">New project</strong>
+<label style="display: flex; flex-direction: column; gap: 4px"><span style="color: #a0a3ab; font-size: 11px">Project name</span><input value="ANT_SPOT" style="height: 30px; box-sizing: border-box; padding: 0 10px; background: #1e1f22; border: 1px solid #f0a62b; border-radius: 6px; color: #e4e5e8; font-family: inherit; font-size: 12px"></label>
+<label style="display: flex; flex-direction: column; gap: 4px"><span style="color: #a0a3ab; font-size: 11px">First shot</span><input value="SH010" style="height: 30px; box-sizing: border-box; padding: 0 10px; background: #1e1f22; border: 1px solid #44454c; border-radius: 6px; color: #e4e5e8; font-family: inherit; font-size: 12px"></label>
+<span style="color: #a0a3ab; font-size: 11px; line-height: 1.4">Saved in the projects folder. You can add more shots later.</span>
+<div style="display: flex; gap: 8px; margin-top: 2px"><span style="flex-grow: 1"></span><button class="ghost" onClick="{{ closeNew }}" style="height: 32px; padding: 0 14px; background: transparent; border: 1px solid #3c3d43; border-radius: 6px; color: #a0a3ab">Cancel</button><a href="Main.dc.html" class="prim" style="height: 32px; display: flex; align-items: center; padding: 0 18px; background: #f0a62b; border-radius: 6px; color: #1a1205; font-weight: 700; text-decoration: none">Create</a></div>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":696}}'>
+const back = (a, b, floor) => 'linear-gradient(transparent 80%,' + floor + ' 80%),radial-gradient(ellipse 70% 80% at 50% 35%,' + a + ',' + b + ')';
+const ell = (x, y, rx, ry, c) => 'radial-gradient(ellipse ' + rx + '% ' + ry + '% at ' + x + '% ' + y + '%,' + c + ' 0 97%,transparent 100%)';
+const STILL = 'position:relative;width:min(100cqw,calc(100cqh * 16 / 9));height:min(100cqh,calc(100cqw * 9 / 16));background:';
+const PROJECTS = [
+  { name: 'ANT_SPOT', shots: '3 shots', when: 'today, 17:40', path: 'projects\\ANT_SPOT', bg: ell(50, 52, 14, 9, '#241b13') + ',' + back('#7d6c45', '#4a3e27', '#3a2c18') },
+  { name: 'BOTTLE_AD', shots: '5 shots', when: 'today, 11:05', path: 'projects\\BOTTLE_AD', bg: ell(50, 55, 7, 24, '#1f4a33') + ',' + back('#8a7458', '#3b3026', '#2b2219') },
+  { name: 'MONSOON_FILM', shots: '24 shots', when: 'yesterday', path: 'projects\\MONSOON_FILM', bg: 'linear-gradient(transparent 62%,#1d2a2c 62%),linear-gradient(#55707a,#2a3a40)' },
+  { name: 'PERFUME_TVC', shots: '2 shots', when: '8 Dec 2026', path: 'E:\\Clients\\Lumen\\PERFUME_TVC', other: true, bg: ell(50, 58, 10, 20, '#a978b8') + ',' + back('#93725e', '#3e2d27', '#33241e') },
+  { name: 'TEMPLE_SEQ', shots: '11 shots', when: '2 Dec 2026', path: 'projects\\TEMPLE_SEQ', bg: ell(50, 50, 18, 30, '#4a3a2a') + ',' + 'linear-gradient(transparent 70%,#2c2418 70%),linear-gradient(#c58b4a,#5a3a22)' },
+  { name: 'SNEAKER_SPOT', shots: '1 shot', when: '28 Nov 2026', path: 'projects\\SNEAKER_SPOT', bg: ell(50, 62, 24, 10, '#d3d7dc') + ',' + back('#7d6a52', '#382c22', '#2a2019') }
+];
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { view: 'list', dialog: false };
+  }
+  renderVals() {
+    const s = this.state;
+    return {
+      hasProjects: s.view === 'list',
+      isEmpty: s.view === 'empty',
+      dialog: s.dialog,
+      openNew: () => this.setState({ dialog: true }),
+      closeNew: () => this.setState({ dialog: false }),
+      viewBtns: [['list', 'With projects'], ['empty', 'First start']].map(([id, label]) => ({
+        label,
+        pick: () => this.setState({ view: id }),
+        style: 'height:22px;padding:0 9px;border-radius:5px;font-size:11px;font-weight:600;white-space:nowrap;' + (s.view === id ? 'background:#f0a62b;color:#1a1205;border:1px solid #f0a62b;' : 'background:transparent;color:#c9a96a;border:1px solid #4a4030;')
+      })),
+      projects: PROJECTS.map(p => ({
+        name: p.name, shots: p.shots, when: p.when, path: p.path,
+        still: STILL + p.bg + ';',
+        tag: p.other ? 'other folder' : '',
+        tagStyle: p.other ? 'flex-shrink:0;font-size:10px;color:#c8cad0;background:#33343a;border-radius:8px;padding:1px 6px;' : 'display:none;'
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

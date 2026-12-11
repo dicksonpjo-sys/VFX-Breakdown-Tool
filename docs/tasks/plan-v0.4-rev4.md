@@ -58,5 +58,40 @@ of meaning to Dickson first.
 Prototype approved; card updated and pushed on `spec-v0.4-rev4`; numbered "Readings for the Desk" at the end of the
 card; message the Desk (session `session_01SRrqnUhwGjK2S1JuBifcpk`).
 
-## Report (filled in by the Plan chat)
-(empty)
+## Report (filled in by the Plan chat), 11 Dec 2026 18:10 IST
+
+**Prototype** (same artifact, https://claude.ai/artifact/LQ3fvxiXjhVnEC3NLR8f89, now 3 boards; source copied to
+`docs/design/v0.4-rev4-prototype/`): 1 Welcome / Projects (new, opens first), 2 Main window (ant replaced, pictures
+letterboxed, "‹ Projects" button, dim rows gone from Fine-tune), 3 Sizes (resize and two-screen rules). Round 1 showed
+three product stand-ins (Bottle, Perfume, Sneaker) with a switcher; Dickson picked Bottle and approved the whole
+prototype (11 Dec 2026 17:53 IST); the switcher and the other two scenes were then removed. Checked how it looks in
+the viewer: Projects, Main (Style tab) and Main (Wipe tab) render with no errors.
+
+**Dickson's answers by pop-up, 11 Dec 2026 (17:44 to 18:08 IST):**
+1. Ask 2 reading confirmed: "Yes, built-in only" (no sample shot, no sample project).
+2. Stand-in: product shot; 2-3 versions drawn; picked **Bottle**.
+3. Welcome + dashboard = one screen, every start. Lists projects folder + projects opened elsewhere.
+4. Small preview grows with the window, keeps 16:9.
+5. Desktop shortcut on first start: yes. Python without the PATH tick: yes.
+6. Projects screen, resize rules, whole prototype: approved.
+7. Small screens (e.g. 1366x768 at 125 %): a Fine-tune choice, default "scroll the Shot settings".
+8. Missing remembered project: greyed card "Folder not found" + "Remove from list".
+9. Checkpoints 3 and 4: first "one after the other", then "run in multi lane"; the card follows the later answer
+   (Lanes C and D), reading 30 asks the Desk to confirm.
+
+**Card `docs/tasks/build-v0.4.md` changes:** header (rev4, four checkpoints); rules (no colour change; dimming removed);
+1 (items 6, 8, 9); 1.1 (pictures keep 16:9, preview grows, "‹ Projects"); 2.1 (two keys gone, `small_screen` added
+in 4.4); 4.1 Fine-tune note; 4.2 (plays at once; Bottle names); 4.3 rewritten (Bottle); new 4.4 (no stretch, sizes,
+per-monitor DPI, small screens) and 4.5 (Projects screen); new 5.12 (no colour change); checkpoint 3 rewritten with a
+check-target table and three no-files rows; lanes C/D; new checkpoint 4 with targets and three no-files rows; note on
+easier replacements for the six CP1/CP2 rows; rollback; section 7 (FFmpeg in ZIP, Python direct link, shortcut,
+click count); readings 20-30. Checkpoints 1 and 2 untouched.
+
+**Numbers:** clicks from "ZIP received" to "first breakdown": **14** (plus at most 2 Windows prompts), was about 30.
+Small preview 304x171 at 1366, 398x224 at 1920, at most 454x255.
+
+**Not decided here / for the Desk:** confirm reading 30 (two lanes); which set of CP1/CP2 rows to send Dickson; FFmpeg
+build source (reading 24) is a stop-and-ask in the build if it cannot be fetched.
+
+## Readings for the Desk
+The numbered readings are in `docs/tasks/build-v0.4.md` section 9, items 20 to 30.
