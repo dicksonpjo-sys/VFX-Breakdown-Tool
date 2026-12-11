@@ -1,12 +1,33 @@
 # Board — now
 
-Written by the Desk only, rewritten every session. Last written 11 Dec 2026 21:03 IST.
+Written by the Desk only, rewritten every session. Last written 12 Dec 2026 00:43 IST.
 
 ## Your next step
 
-**Unzip `VFX_Breakdown_Tool_v0.5_test3.zip` over your install, do the 3 rows (icon, About, drag), say "done" in the Desk chat; run `check_ffmpeg.bat` when you have 30 s and send `ffmpeg_check.txt`.** Keep using the chat named `VFX Breakdown Tool · Desk`.
+**Open the chat named `VFX Breakdown Tool · Desk`** (the 5th, started 12 Dec 2026 00:43 IST). Finish your test of v0.5 test ZIP 3
+(step 1 icon, step 2 the About tab, step 4 `check_ffmpeg.bat` -> `ffmpeg_check.txt`) and tell that chat what worked and
+what did not. The drag failure is already noted; it and the cut-off buttons are fixed together after your test.
 
 For the next Desk:
+- 12 Dec 2026 00:43 IST: **HANDOVER from the 4th Desk (244k tokens, over the 150k setting).** State:
+  1. **v0.5 ship** = `build-v0.5-ship` 44df4d2 (B), Desk-checked (see 00:5x note below), test ZIP 3 on Dickson's PC (window
+     shows v0.5). **Dickson's test so far:** row 3 **FAILED: "Unable to move the files in the assets"** (real mouse drag on
+     Windows; B's test used a synthetic drop event, so the drag start/mime path on Windows is unproven). Row "buttons cut
+     off" parked by him. He is testing rows 1, 2 and 4 now and wants **everything fixed together** afterwards.
+  2. Next: when he reports, write ONE fix round on `docs/tasks/build-v0.5-ship.md` for Build v0.5 B (session_01SRrqnU7KQtTsFm9BhbzQnz):
+     (a) drag works with a real mouse on Windows (QDrag from the row on mouseMove past the threshold; check the
+     row's mousePressEvent/mouseMoveEvent, the panel's dragEnterEvent/dragMoveEvent accept, and that the list widget does
+     not swallow the press; add a Windows-independent test that drives QTest mouse events, not a synthetic QDropEvent),
+     (b) the three Assets buttons fit at his window width, (c) anything else he reports. Then Desk re-run (kit as in the
+     00:5x note; section-0 diff must stay 0), test ZIP 4, his rows again, pop-up checklist, merge question for main.
+  3. Build v0.5 A (session_01SRrqnQq4YTDgWHfHRToVi5) is idle with v0.6 material (`build-v0.5-a` 0d751df, merged in
+     `build-v0.5-b` 1cac414). Do not archive A or B (unmerged work) without Dickson's yes.
+  4. **v0.6 (speed) starts only after his `ffmpeg_check.txt`** is read: it answers whether the Windows FFmpeg select read
+     is empty (known) and whether a piped encode is off by one frame (Lane A's hypothesis, card 3b). v0.4/v0.5 verify
+     also fails silently on his PC; the comp itself is copied untouched. ProRes default (aw vs ks -bits_per_mb) still open.
+  5. Shipping ZIP (complete, with FFmpeg) is rebuilt with `tools/build_handover_zip.py --ffmpeg-dir ... --ffmpeg-source ...`
+     (BtbN build; see the 21:02 note). Tool-only test ZIPs: the Desk builds them by hand (code, fonts, assets, bats; 1.5 MB).
+  6. Tell both build chats the new Desk's session id first thing.
 - 12 Dec 2026 00:42 IST: Dickson installed test ZIP 3 (window shows v0.5). Screenshot shows the Assets panel's three bottom buttons cut off at his window width (new "Reset to name order" button). Pop-up: fix **later** (merge v0.5 as is) -> parked for the next version. He asked where Settings is: the About is the last tab of the SHOT SETTINGS column.
 - 12 Dec 2026 00:34 IST: **v0.5 ship = `build-v0.5-ship` 44df4d2** (B; from main). Desk full re-run on a clean worktree: section-0 render files
   byte-identical to main (diff 0 lines; no parallel/accel/speed_test), pytest 165/2, window 89/89, cp3 149/149 at 1.0 and
@@ -164,9 +185,10 @@ For the next Desk:
 
 | Chat | State | Doing |
 |---|---|---|
-| `VFX Breakdown Tool · Desk` (the 4th) | open, THE Desk | Runs v0.5 to the test ZIP |
+| `VFX Breakdown Tool · Desk` (the 5th) | open, THE Desk | Takes over from the 4th |
+| `VFX Breakdown Tool · Desk (11-12 Dec, 4th, closed)` | closed | Ran v0.5 speed, then the cut-down v0.5 ship; archive it in the tidy pass |
 | `VFX Breakdown Tool · Build v0.5 A` | done, parked | CPU speed (`build-v0.5-a` 0d751df) = v0.6 material |
-| `VFX Breakdown Tool · Build v0.5 B` | done, waiting | v0.5 ship at `build-v0.5-ship` 44df4d2 (Desk-checked); `build-v0.5-b` 1cac414 = v0.6 base |
+| `VFX Breakdown Tool · Build v0.5 B` | waiting for the fix round | v0.5 ship at `build-v0.5-ship` 44df4d2; drag fails on Windows; `build-v0.5-b` 1cac414 = v0.6 base |
 
 Archived: everything else, incl. the 3rd Desk, Build v0.4 A-D, Plan v0.4 rev2-rev4, Plan v0.5. Do not start work in an archived chat; ask the Desk.
 
