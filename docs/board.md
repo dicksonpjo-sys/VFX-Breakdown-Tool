@@ -1,15 +1,20 @@
 # Board — now
 
-Written by the Desk only, rewritten every session. Last written 12 Dec 2026 02:38 IST.
+Written by the Desk only, rewritten every session. Last written 12 Dec 2026 03:06 IST.
 
 ## Your next step
 
-**Stay in this chat (`VFX Breakdown Tool · Desk`, the 5th).** Finish your test of v0.5 test ZIP 3
-(step 1 icon, step 2 the About tab, step 4 `check_ffmpeg.bat` -> `ffmpeg_check.txt`) and tell this chat what worked and
-what did not, with `ffmpeg_check.txt` attached.Your look choices are in (Plan v0.5 UI done); they go into
-the same fix round. The drag failure is already noted; it and the cut-off buttons are fixed together after your test.
+**Test v0.5 test ZIP 4** (sent in the Desk chat, 03:06 IST): unzip over your install, run `run_windows.bat`, do rows 1-6,
+tell the Desk what worked. Then (any time) `check_ffmpeg.bat` -> send `ffmpeg_check.txt`.
 
 For the next Desk:
+- 12 Dec 2026 03:06 IST: **Fix round 1 = `build-v0.5-ship` 9bbb372** (B). Desk re-run on a clean worktree: pytest 166/2,
+  window 89/89, cp3 149/149 at 1.0 and 1.25, check_ui_round1 48/48 at 1.0 and 1.25, check_projects 10/10, CLI A-G
+  identical, section-0 diff empty; screenshot of the window and the Settings menu looked at (match the picks) = B's report.
+  B's deviations: drag cause **not reproduced** (Windows message, likely OLE drag); B replaced the OS drag with plain
+  mouse reorder inside the panel; Dickson asked by B's pop-up: **asset order waits for Save** (Project.dirty).
+  Test ZIP 4 `dist/VFX_Breakdown_Tool_v0.5_test4.zip` (1.55 MB, 67 files; unzipped copy renders D identical) sent with
+  rows 1-6. Next: his rows -> pop-up checklist -> merge question (main) -> archive Plan v0.5 UI.
 - 12 Dec 2026 02:38 IST: Dickson: ZIP 3 **rows 1 (icon) and 2 (About) pass**; row 4 (`check_ffmpeg.bat`) tomorrow. Item (e)
   of the fix round = nothing to add. v0.6 still waits for his `ffmpeg_check.txt`.
 - 12 Dec 2026 02:37 IST: Dickson (pop-up): **start the fix round now**, his ZIP 3 rows 1, 2, 4 added later as item (e).
@@ -213,7 +218,7 @@ For the next Desk:
 | `VFX Breakdown Tool · Desk` (the 5th) | open, THE Desk | Waiting for Dickson's test ZIP 3 rows and `ffmpeg_check.txt` |
 | `VFX Breakdown Tool · Plan v0.5 UI` | done, idle | Spec U1-U5 + rows R1-R3 (`spec-v0.5-ui` 8559c91, joined) |
 | `VFX Breakdown Tool · Build v0.5 A` | done, parked | CPU speed (`build-v0.5-a` 0d751df) = v0.6 material |
-| `VFX Breakdown Tool · Build v0.5 B` | working on fix round 1 | v0.5 ship at `build-v0.5-ship` 44df4d2; drag fails on Windows; `build-v0.5-b` 1cac414 = v0.6 base |
+| `VFX Breakdown Tool · Build v0.5 B` | fix round 1 done, idle | v0.5 ship at `build-v0.5-ship` 9bbb372 (test ZIP 4); drag fails on Windows; `build-v0.5-b` 1cac414 = v0.6 base |
 
 Archived: everything else, incl. the 3rd and 4th Desks, Build v0.4 A-D, Plan v0.4 rev2-rev4, Plan v0.5. Do not start work in an archived chat; ask the Desk.
 
@@ -232,7 +237,7 @@ Archived: everything else, incl. the 3rd and 4th Desks, Build v0.4 A-D, Plan v0.
 |---|---|---|
 | `docs/tasks/build-v0.4.md` | Build v0.4 A-D (archived) | done, on main (432a19b) |
 | `docs/tasks/build-v0.5.md` | Build v0.5 A and B | A parked (v0.6 material) |
-| `docs/tasks/build-v0.5-ship.md` | Build v0.5 B | fix round 1 (section 5) working; ZIP 3 rows 1, 2 pass, row 4 tomorrow |
+| `docs/tasks/build-v0.5-ship.md` | Build v0.5 B | fix round 1 done (9bbb372); test ZIP 4 with Dickson |
 | `docs/tasks/plan-v0.5-ui.md` | Plan v0.5 UI | done; items go into the ship fix round |
 
 ## Coming after that
