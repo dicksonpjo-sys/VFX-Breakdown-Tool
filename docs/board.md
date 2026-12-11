@@ -1,14 +1,21 @@
 # Board — now
 
-Written by the Desk only, rewritten every session. Last written 12 Dec 2026 00:44 IST.
+Written by the Desk only, rewritten every session. Last written 12 Dec 2026 02:03 IST.
 
 ## Your next step
 
 **Stay in this chat (`VFX Breakdown Tool · Desk`, the 5th).** Finish your test of v0.5 test ZIP 3
 (step 1 icon, step 2 the About tab, step 4 `check_ffmpeg.bat` -> `ffmpeg_check.txt`) and tell this chat what worked and
-what did not, with `ffmpeg_check.txt` attached. The drag failure is already noted; it and the cut-off buttons are fixed together after your test.
+what did not, with `ffmpeg_check.txt` attached. Meanwhile the chat `VFX Breakdown Tool · Plan v0.5 UI` will ask you a few
+look choices by pop-up (button-like steps, the Settings menu, About folded); answer them there. The drag failure is already noted; it and the cut-off buttons are fixed together after your test.
 
 For the next Desk:
+- 12 Dec 2026 02:03 IST: Dickson asked: the Step 1 / Step 2 headings look like plain text (make them button-like), a
+  Settings menu next to File, About shows only the 3 latest updates (rest folded), plus UI/UX research and how he can
+  ask for small look changes. Pop-ups: **these go into the v0.5 fix round** (one test ZIP 4, so the fix round waits for
+  the plan); **Settings contents: the Plan chat proposes**. Card `docs/tasks/plan-v0.5-ui.md`, started
+  `VFX Breakdown Tool · Plan v0.5 UI` (session_01SRrqnTitY5TN24jHG72oTj, Opus medium, `spec-v0.5-ui` 659bc6c). When it
+  reports: copy its "UI items" into the ship card's fix round with the drag fix, cut-off buttons and his ZIP 3 rows.
 - 12 Dec 2026 00:44 IST: the 5th Desk (session_01SRrqnSwcVcnL6tjTPnettw) took over. Tidy pass: archived the 4th Desk (work
   pushed, f6c4802); told Build v0.5 A and B to report to this session from now on (A: stay parked; B: wait for the fix
   round). Branches unchanged since the handover (ship 44df4d2, b 1cac414, a 0d751df). Handover items 1-6 below still stand.
@@ -189,6 +196,7 @@ For the next Desk:
 | Chat | State | Doing |
 |---|---|---|
 | `VFX Breakdown Tool · Desk` (the 5th) | open, THE Desk | Waiting for Dickson's test ZIP 3 rows and `ffmpeg_check.txt` |
+| `VFX Breakdown Tool · Plan v0.5 UI` | working | Button-like steps, Settings menu, About folded; prototype + pop-ups (`spec-v0.5-ui`) |
 | `VFX Breakdown Tool · Build v0.5 A` | done, parked | CPU speed (`build-v0.5-a` 0d751df) = v0.6 material |
 | `VFX Breakdown Tool · Build v0.5 B` | waiting for the fix round | v0.5 ship at `build-v0.5-ship` 44df4d2; drag fails on Windows; `build-v0.5-b` 1cac414 = v0.6 base |
 
@@ -208,7 +216,9 @@ Archived: everything else, incl. the 3rd and 4th Desks, Build v0.4 A-D, Plan v0.
 | Card | Chat | State |
 |---|---|---|
 | `docs/tasks/build-v0.4.md` | Build v0.4 A-D (archived) | done, on main (432a19b) |
-| `docs/tasks/build-v0.5.md` | Build v0.5 A and B | working |
+| `docs/tasks/build-v0.5.md` | Build v0.5 A and B | A parked (v0.6 material) |
+| `docs/tasks/build-v0.5-ship.md` | Build v0.5 B | test ZIP 3 with Dickson; fix round waits for his rows + Plan v0.5 UI |
+| `docs/tasks/plan-v0.5-ui.md` | Plan v0.5 UI | working |
 
 ## Coming after that
 
