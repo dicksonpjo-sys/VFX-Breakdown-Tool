@@ -4,9 +4,14 @@ Written by the Desk only, rewritten every session. Last written 11 Dec 2026 21:0
 
 ## Your next step
 
-**Nothing needed from you.** The cut-down v0.5 (icon, About, drag; no speed code) is being built; the Desk sends the test ZIP with 3 rows. Keep using the chat named `VFX Breakdown Tool · Desk`.
+**Unzip `VFX_Breakdown_Tool_v0.5_test3.zip` over your install, do the 3 rows (icon, About, drag), say "done" in the Desk chat; run `check_ffmpeg.bat` when you have 30 s and send `ffmpeg_check.txt`.** Keep using the chat named `VFX Breakdown Tool · Desk`.
 
 For the next Desk:
+- 12 Dec 2026 00:34 IST: **v0.5 ship = `build-v0.5-ship` 44df4d2** (B; from main). Desk full re-run on a clean worktree: section-0 render files
+  byte-identical to main (diff 0 lines; no parallel/accel/speed_test), pytest 165/2, window 89/89, cp3 149/149 at 1.0 and
+  1.25, check_projects 17/17 x10, CLI A-G identical, check_ffmpeg.py 5/5 MATCHES + comp at position 24, About looked at.
+  = B's report. Test ZIP 3 `dist/VFX_Breakdown_Tool_v0.5_test3.zip` (1.5 MB, 67 files) sent with rows 1-4 of the ship card.
+  Next: Dickson's rows -> pop-up checklist -> merge question (main). Then v0.6 only after his ffmpeg_check.txt.
 - 12 Dec 2026 00:15 IST: **Test ZIP 2 failed too** (Old 26.1 s, New 39.7 s). render.log with DIAG: v0.4's `select` read returns 0 frames on
   Dickson's Windows BtbN FFmpeg; seek and all-frames read 72 but do not match the comp. So **v0.4 on his PC also fails the
   verify silently** (same single read); comp itself is copied untouched. **Dickson's decision (pop-up):** ship v0.5 = v0.4 +
@@ -160,7 +165,7 @@ For the next Desk:
 |---|---|---|
 | `VFX Breakdown Tool · Desk` (the 4th) | open, THE Desk | Runs v0.5 to the test ZIP |
 | `VFX Breakdown Tool · Build v0.5 A` | done, parked | CPU speed (`build-v0.5-a` 0d751df) = v0.6 material |
-| `VFX Breakdown Tool · Build v0.5 B` | working | v0.5 ship card (`build-v0.5-ship`); its `build-v0.5-b` 1cac414 = v0.6 base |
+| `VFX Breakdown Tool · Build v0.5 B` | done, waiting | v0.5 ship at `build-v0.5-ship` 44df4d2 (Desk-checked); `build-v0.5-b` 1cac414 = v0.6 base |
 
 Archived: everything else, incl. the 3rd Desk, Build v0.4 A-D, Plan v0.4 rev2-rev4, Plan v0.5. Do not start work in an archived chat; ask the Desk.
 
