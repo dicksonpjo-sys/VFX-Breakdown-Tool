@@ -1,12 +1,13 @@
 # Board — now
 
-Written by the Desk only, rewritten every session. Last written 11 Dec 2026 20:42 IST.
+Written by the Desk only, rewritten every session. Last written 11 Dec 2026 20:43 IST.
 
 ## Your next step
 
 Nothing needed now. v0.5 (speed) is being built in two lanes; the Desk sends a tool-only test ZIP when it is checked.
 
 For the next Desk:
+- 11 Dec 2026 20:43 IST: main = 432a19b (v0.4 merged). Archived Build v0.4 A-D, Plan v0.4 rev4, Plan v0.5 (Dickson's yes in the merge pop-up).
 - 11 Dec 2026 20:42 IST: Dickson tested v0.4 tool-only ZIP on Windows: rows 1-6 all ticked. Merge into main = yes. v0.4 merged to main.
 - 11 Dec 2026 20:02 IST: Dickson asked for a tool-only test ZIP (sent, 0.9 MB; rule in desk.md). Then "can u give v0.5" = yes to build
   (large). Desk reviewed `build-v0.5.md` (2c6585c), confirmed readings 1-13, joined `spec-v0.5`, started Build v0.5 A
@@ -111,17 +112,11 @@ For the next Desk:
 
 | Chat | State | Doing |
 |---|---|---|
-| `VFX Breakdown Tool · Desk` (the 3rd, started 11 Dec 14:35 IST) | open, THE Desk | Waiting on Dickson's test and the artist's form |
-| `VFX Breakdown Tool · Build v0.4 C` | working | CP3: moving Bottle pictures, no stretch, no dimming, FFmpeg in ZIP (`build-v0.4-c`) |
-| `VFX Breakdown Tool · Build v0.4 D` | working | CP4: Projects screen (`build-v0.4-d`) |
+| `VFX Breakdown Tool · Desk` (the 3rd) | open, THE Desk | v0.5 oversight |
 | `VFX Breakdown Tool · Build v0.5 A` | working | CPU speed (`build-v0.5-a`) |
-| `VFX Breakdown Tool · Build v0.5 B` | working | GPU, fast encoders, Fine-tune speed line (`build-v0.5-b`) |
-| `VFX Breakdown Tool · Plan v0.5` | idle, done | Spec joined |
-| `VFX Breakdown Tool · Plan v0.4 rev4` | idle, done | Spec joined; archive after v0.4 merges |
-| `VFX Breakdown Tool · Build v0.4 A` | idle, done, Desk-checked | CP1 + fix 17d27b7; archive after v0.4 merges |
-| `VFX Breakdown Tool · Build v0.4 B` | idle, done, Desk-checked | CP1+CP2 joined at 7348f3a; archive after v0.4 merges |
+| `VFX Breakdown Tool · Build v0.5 B` | working | GPU, fast switch, Fine-tune speed line (`build-v0.5-b`) |
 
-Archived: Build v0.3, both closed Desks, Plan v0.4, Plan research v1, Plan v0.4 rev2 and rev3, Windows install troubleshooting (all work pushed). Do not start work in an archived chat; ask the Desk.
+Archived: everything else, incl. Build v0.4 A-D, Plan v0.4 rev2-rev4, Plan v0.5 (all work in main). Do not start work in an archived chat; ask the Desk.
 
 ## Where to see it
 
