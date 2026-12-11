@@ -381,7 +381,7 @@ preview), `render.py` (now thin), `preview_file.py`, `cli.py` (`--preset`, `--se
 `project.py` (`Shot.name`), `tools/make_test_shot.py` (`--tiny`, `--small`), `tools/save_v04_frames.py`,
 `test_presets.bat`, `test_direction.bat`, and in `app.py` only the two `GenerateDialog` rows (replaced by the grey line).
 
-**Tests** (`pytest tests`, ffmpeg + OpenCV needed; `requirements-dev.txt`): see the final numbers in the message to the Desk.
+**Tests** (`pytest tests`, ffmpeg + OpenCV needed; `requirements-dev.txt`): full run 110 passed, 2 skipped (angled up / down is a straight line, checked as hard) in 312 s.
 1. Clean equals v0.3: 24 plans (seeds 1, 2, 42 x templates A-G + Random) compared segment by segment against v0.3's
    code from commit `5c7bbca`: identical. (Compared as plan data, not `summary()` text, because the wipe labels now
    name the movement in words, as 3 requires.)
