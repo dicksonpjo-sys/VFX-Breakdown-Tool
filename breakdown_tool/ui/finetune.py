@@ -163,6 +163,12 @@ class FineTuneDialog(QDialog):
         b.group("OUTPUT")
         b.full(self.check("verify_comp", "Verify final comp is identical after export"))
         R(b, "Upscale filter", self.combo("upscale_filter", ["lanczos", "cubic"]))
+        b.group("ON A SCREEN TOO SMALL FOR THE WINDOW")
+        self.small_combo = QComboBox()
+        self.small_combo.addItem("Scroll the Shot settings", "scroll")
+        self.small_combo.addItem("Shrink everything to fit", "shrink")
+        self.small_combo.setCurrentIndex(max(0, self.small_combo.findData(self.st.small_screen)))
+        b.full(self.small_combo)
         self._tab("Styles and output", [a], [b])
 
     def result_settings(self):
@@ -176,6 +182,7 @@ class FineTuneDialog(QDialog):
                 setattr(st, name, w.currentText())
             elif isinstance(w, ColorButton):
                 setattr(st, name, w.color or "#FFFFFF")
+        st.small_screen = self.small_combo.currentData()
         st.allowed_templates = [k for k, c in self.template_checks.items() if c.isChecked()] or ALL_TEMPLATES[:]
         if st.angle_max < st.angle_min:
             st.angle_min, st.angle_max = st.angle_max, st.angle_min

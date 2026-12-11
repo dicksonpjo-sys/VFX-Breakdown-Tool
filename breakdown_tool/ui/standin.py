@@ -1,22 +1,27 @@
-"""The stand-in shot: a drawn ant, four asset layers and a graded comp. No image files (card 4.3).
+"""The built-in stand-in shot: a green glass Bottle with four asset layers (card 4.3). Drawn with QPainter, no image
+files, and only ever in the window (tiles, small preview); never written into a video or a project.
 
-Shapes and colours follow the constants at the top of the approved prototype (ANT, cutG, dripG, legG, dustG,
-SKY_P, SKY_C). Everything is drawn at the size asked for and cached.
+Shapes and colours are the prototype's `SCENES.bottle` (Main.dc.html). Coordinates there are % of the width and height,
+so they are used here as fractions of the picture and port one to one.
 """
 from __future__ import annotations
 
 from functools import lru_cache
 
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QBrush, QColor, QImage, QLinearGradient, QPainter, QPen
+from PySide6.QtGui import QColor, QImage, QLinearGradient, QPainter, QRadialGradient
 
-BODY = "#15110d"
-ASSET_NAMES = ["cut_bigger", "blood_drip", "leg_cleanup", "dust_fix"]
-ASSET_FILES = ["cut_bigger_v002.png", "blood_drip_v001.mov", "leg_cleanup_v001.png", "dust_fix_v001.png"]
-ASSET_INFO = ["PNG still with alpha · 1920x1080 · 2.1 MB", "ProRes 4444 · 1920x1080 · 24 fps · 4.0 s",
-              "PNG still · 1280x720 · will be upscaled", "PNG still with alpha · 1920x1080 · 0.4 MB"]
-TINY = 3                                     # dust_fix: the one that changes only 0.3 %
-ORIGIN = [(0.62, 0.46), (0.63, 0.62), (0.66, 0.66), (0.80, 0.24)]   # where each asset sits, for "scale up"
+ASSET_NAMES = ["label", "shine", "splash", "dust_cleanup"]
+ASSET_FILES = ["label_v002.png", "shine_v001.png", "splash_v001.mov", "dust_cleanup_v001.png"]
+ASSET_INFO = ["PNG still with alpha · 1920x1080 · 2.1 MB", "PNG still · 1280x720 · will be upscaled",
+              "ProRes 4444 · 1920x1080 · 24 fps · 4.0 s", "PNG still with alpha · 1920x1080 · 0.4 MB"]
+TINY = 3                                      # dust_cleanup: the one that changes only 0.3 %
+PROJECT = "BOTTLE_AD"
+SPECK = (0.73, 0.24)
+# where each asset grows from for "scale up" (the prototype's `org`)
+ORIGIN = [(0.50, 0.54), (0.46, 0.50), (0.50, 0.78), (0.73, 0.24)]
+BACK_PLATE = ("#5d646e", "#2c3036", "#202328")
+BACK_COMP = ("#8a7458", "#3b3026", "#2b2219")
 
 
 def _new(w: int, h: int) -> tuple[QImage, QPainter]:
@@ -27,75 +32,86 @@ def _new(w: int, h: int) -> tuple[QImage, QPainter]:
     return img, p
 
 
-def _ellipse(p: QPainter, w, h, cx, cy, rx, ry, color, soft=False):
+def _c(color: str) -> QColor:
+    """'#rrggbb' or 'rgba(r,g,b,a)' (the prototype's two spellings)."""
+    if color.startswith("rgba"):
+        r, g, b, a = [float(x) for x in color[5:-1].split(",")]
+        return QColor(int(r), int(g), int(b), round(a * 255))
+    return QColor(color)
+
+
+def rect(p, w, h, l, t, ww, hh, c):
+    p.fillRect(QRectF(l / 100 * w, t / 100 * h, ww / 100 * w, hh / 100 * h), _c(c))
+
+
+def ell(p, w, h, x, y, rx, ry, c):
     p.setPen(Qt.PenStyle.NoPen)
-    p.setBrush(QColor(color))
-    p.drawEllipse(QPointF(cx * w, cy * h), rx * w, ry * h)
+    p.setBrush(_c(c))
+    p.drawEllipse(QPointF(x / 100 * w, y / 100 * h), rx / 100 * w, ry / 100 * h)
 
 
-def _leg(p: QPainter, w, h, x, y, ww, hh, rising: bool, color):
-    """A leg: a thick diagonal inside the box (x, y, ww, hh), all in fractions of the frame."""
-    pen = QPen(QColor(color), max(1.0, w * 0.006), Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap)
-    p.setPen(pen)
-    a, b = QPointF(x * w, (y + hh) * h), QPointF((x + ww) * w, y * h)
-    if not rising:
-        a, b = QPointF(x * w, y * h), QPointF((x + ww) * w, (y + hh) * h)
-    p.drawLine(a, b)
+def soft(p, w, h, x, y, rx, ry, c):
+    """A patch that fades from `c` in the middle to nothing at its edge."""
+    g = QRadialGradient(0, 0, 1)
+    col = _c(c)
+    g.setColorAt(0, col)
+    g.setColorAt(1, QColor(col.red(), col.green(), col.blue(), 0))
+    p.save()
+    p.translate(x / 100 * w, y / 100 * h)
+    p.scale(rx / 100 * w, ry / 100 * h)
+    p.setPen(Qt.PenStyle.NoPen)
+    p.setBrush(g)
+    p.drawEllipse(QPointF(0, 0), 1, 1)
+    p.restore()
 
 
-def _scene(p: QPainter, w, h, sky_top, sky_bot, ground):
-    g = QLinearGradient(0, 0, 0, h)
-    g.setColorAt(0, QColor(sky_top))
-    g.setColorAt(1, QColor(sky_bot))
-    p.fillRect(QRectF(0, 0, w, h), QBrush(g))
-    p.fillRect(QRectF(0, 0.74 * h, w, 0.26 * h), QColor(ground))
-    _ellipse(p, w, h, 0.28, 0.45, 0.065, 0.085, BODY)
-    _ellipse(p, w, h, 0.41, 0.50, 0.09, 0.06, BODY)
-    _ellipse(p, w, h, 0.62, 0.49, 0.15, 0.11, "#241b13")
-    for x, y, ww, hh, up in [(0.21, 0.30, 0.08, 0.26, False), (0.27, 0.30, 0.06, 0.26, False),
-                             (0.36, 0.70, 0.07, 0.24, True), (0.44, 0.70, 0.05, 0.24, False), (0.52, 0.70, 0.07, 0.24, False)]:
-        _leg(p, w, h, x, y, ww, hh, up, BODY)
+def back(p, w, h, a, b, floor):
+    g = QRadialGradient(0, 0, 1)
+    g.setColorAt(0, _c(a))
+    g.setColorAt(1, _c(b))
+    p.save()
+    p.fillRect(QRectF(0, 0, w, h), _c(b))
+    p.translate(0.5 * w, 0.35 * h)
+    p.scale(0.70 * w, 0.80 * h)
+    p.fillRect(QRectF(-2, -2, 4, 4), g)
+    p.restore()
+    rect(p, w, h, 0, 80, 100, 20, floor)
 
 
-def _cut(p: QPainter, w, h, big: bool, fill="#ff5a3c", ring="#b3261e"):
-    if big:
-        _ellipse(p, w, h, 0.62, 0.46, 0.09, 0.036 * 1.6, ring)
-        _ellipse(p, w, h, 0.62, 0.46, 0.09 * 0.5, 0.036 * 1.6 * 0.5, fill)
-    else:
-        _ellipse(p, w, h, 0.63, 0.45, 0.026, 0.02, "#b3261e")
+def _subject(p, w, h):                         # drawn bottom layer first
+    ell(p, w, h, 50, 80, 13, 2.6, "rgba(0,0,0,.5)")
+    rect(p, w, h, 43, 32, 14, 47, "#1f4a33")
+    ell(p, w, h, 50, 33, 7, 8, "#1f4a33")
+    rect(p, w, h, 47.8, 12, 4.4, 21, "#1f4a33")
+    rect(p, w, h, 47.3, 10, 5.4, 3, "#123323")
 
 
-def _asset(p: QPainter, w, h, i: int):
+def _asset(p, w, h, i: int, white: str | None = None):
+    k = white
     if i == 0:
-        _cut(p, w, h, True)
+        rect(p, w, h, 43, 45, 14, 19, k or "#eadfc4")
+        rect(p, w, h, 43, 50, 14, 3, k or "#b3261e")
     elif i == 1:
-        _ellipse(p, w, h, 0.628, 0.72, 0.017, 0.03, "#c22a20")
-        p.fillRect(QRectF(0.633 * w, 0.62 * h, 0.015 * w, 0.20 * h), QColor("#c22a20"))
+        rect(p, w, h, 44.6, 35, 1.6, 40, k or "rgba(255,255,255,.6)")
+        rect(p, w, h, 48.5, 14, 0.9, 15, k or "rgba(255,255,255,.75)")
     elif i == 2:
-        _leg(p, w, h, 0.66, 0.72, 0.08, 0.26, False, BODY)
+        ell(p, w, h, 60, 84, 5, 1.6, k or "#7fbfff")
+        ell(p, w, h, 40, 84, 5, 1.6, k or "#7fbfff")
+        ell(p, w, h, 67, 67, 1.3, 2.2, k or "#cfeaff")
+        ell(p, w, h, 33, 69, 1.2, 2, k or "#cfeaff")
+        ell(p, w, h, 63, 76, 2.6, 4.5, k or "#9fd3ff")
+        ell(p, w, h, 37, 77, 2.6, 4, k or "#9fd3ff")
     else:
-        _ellipse(p, w, h, 0.80, 0.24, 0.03 * 0.75, 0.03 * 1.3, "#ff5a3c")
-
-
-def _matte(p: QPainter, w, h, i: int):
-    """The same shape in plain white (used by matte flash, difference flash and skip pictures)."""
-    if i == 0:
-        _ellipse(p, w, h, 0.62, 0.46, 0.09, 0.058, "#ffffff")
-    elif i == 1:
-        _ellipse(p, w, h, 0.628, 0.72, 0.017, 0.03, "#ffffff")
-        p.fillRect(QRectF(0.633 * w, 0.62 * h, 0.015 * w, 0.20 * h), QColor("#ffffff"))
-    elif i == 2:
-        _leg(p, w, h, 0.66, 0.72, 0.08, 0.26, False, "#ffffff")
-    else:
-        _ellipse(p, w, h, 0.80, 0.24, 0.0225, 0.039, "#ffffff")
+        soft(p, w, h, 73, 24, 1.6, 2.8, k or "#4a5059")
 
 
 @lru_cache(maxsize=64)
 def frame(w: int, h: int, done: tuple = ()) -> QImage:
-    """The plate with the assets in `done` laid on it (the small red cut is part of the plate)."""
+    """The plate (with its dust speck) with the assets in `done` laid on it, later assets on top."""
     img, p = _new(w, h)
-    _scene(p, w, h, "#5f6b58", "#3b4335", "#2c2618")
-    _cut(p, w, h, False)
+    back(p, w, h, *BACK_PLATE)
+    _subject(p, w, h)
+    ell(p, w, h, SPECK[0] * 100, SPECK[1] * 100, 0.7, 1.2, "#d8d2c0")
     for i in done:
         _asset(p, w, h, i)
     p.end()
@@ -104,10 +120,11 @@ def frame(w: int, h: int, done: tuple = ()) -> QImage:
 
 @lru_cache(maxsize=16)
 def comp(w: int, h: int) -> QImage:
-    """The final comp: all four assets on a warmer grade."""
+    """The final comp: label, shine and splash on the bottle over a warmer backdrop, no speck."""
     img, p = _new(w, h)
-    _scene(p, w, h, "#7d6c45", "#4a3e27", "#3a2c18")
-    for i in range(4):
+    back(p, w, h, *BACK_COMP)
+    _subject(p, w, h)
+    for i in range(3):
         _asset(p, w, h, i)
     p.end()
     return img
@@ -124,8 +141,9 @@ def layer(w: int, h: int, i: int) -> QImage:
 
 @lru_cache(maxsize=64)
 def matte(w: int, h: int, i: int) -> QImage:
+    """The asset's shapes in white (matte flash, style F)."""
     img, p = _new(w, h)
-    _matte(p, w, h, i)
+    _asset(p, w, h, i, "#ffffff")
     p.end()
     return img
 

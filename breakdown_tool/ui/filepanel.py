@@ -86,6 +86,19 @@ class Row(QFrame):
         self.set_dim(dim)
         set_prop(self, "on", highlight)
 
+    def set_preview(self, on: bool):
+        """The asset being wiped in the small preview: amber outline and a note, unless the row has its own note."""
+        if on and not self.note.text():
+            self._pv = True
+            self.note.setText("In the preview now")
+            self.note.show()
+            set_prop(self, "on", True)
+        elif not on and getattr(self, "_pv", False):
+            self._pv = False
+            self.note.setText("")
+            self.note.hide()
+            set_prop(self, "on", False)
+
     def set_dim(self, dim: bool):
         from PySide6.QtWidgets import QGraphicsOpacityEffect
         if dim and self.graphicsEffect() is None:
@@ -261,7 +274,13 @@ class FilePanel(QFrame):
 
     def clear_notes(self):
         for r in self.rows.values():
+            r._pv = False
             r.set_note("")
+
+    def mark_preview(self, idx: int):
+        """Outline the asset row at position `idx` (the stand-in's assets match by position); -1 = none."""
+        for i, r in enumerate(self.rows.values()):
+            r.set_preview(i == idx)
 
     def _on_thumb(self, path: str, img, info: str):
         row = self.rows.get(path)

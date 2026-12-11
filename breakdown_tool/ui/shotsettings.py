@@ -76,7 +76,7 @@ class ShotSettings(QFrame):
     changed = Signal()
     fine_tune = Signal()
 
-    def __init__(self, st):
+    def __init__(self, st, animator=None):
         super().__init__()
         self.st = st
         self.setObjectName("panel")
@@ -154,6 +154,15 @@ class ShotSettings(QFrame):
         lay.addStretch(1)
         self.show_tab(self.st.settings_tab if self.st.settings_tab in self.pages else "look", save=False)
         self.refresh()
+        if animator is not None:
+            for t in self.all_tiles():
+                t.attach(animator)
+
+    def all_tiles(self):
+        yield from self.preset_tiles.values()
+        for tiles in self.tiles.values():
+            yield from tiles.values()
+        yield from self.addon_tiles.values()
 
     # ---- building
     def _group(self, v: QVBoxLayout, title, hint, key, rows, cols, specs, tile_kw=None):

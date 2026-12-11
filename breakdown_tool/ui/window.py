@@ -5,7 +5,7 @@ import html
 from pathlib import Path
 from typing import Optional
 
-from PySide6.QtCore import QSettings, Qt, QTimer
+from PySide6.QtCore import QEvent, QSettings, Qt, QTimer
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (QDialog, QFileDialog, QFrame, QHBoxLayout, QInputDialog, QLabel, QMainWindow, QMessageBox,
                                QVBoxLayout, QWidget)
@@ -19,23 +19,25 @@ from ..render import RenderResult, default_output_path
 from ..templates import TEMPLATES, remember_template
 from . import contract
 from .actionbar import ActionBar
+from .animator import Animator
 from .filepanel import FilePanel
 from .finetune import FineTuneDialog, restored
 from .previewpanel import PreviewPanel
 from .shotsettings import ShotSettings
 from .sidebar import Sidebar
+from .small_screen import MIN_H, MIN_W, SettingsScroll, ShrinkHost
 from .workers import PreviewWorker
-
-MIN_W, MIN_H = 1366, 696
 
 
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("VFX Breakdown Tool")
+        self.avail_override: tuple[int, int] | None = None     # tests: pretend the screen is this size
         self.setMinimumSize(MIN_W, MIN_H)
         self.resize(MIN_W, MIN_H)
         self.st = contract.load()
+        self.animator = Animator(self)
         self.qs = QSettings("VFXBreakdownTool", "app")
         self.project: Optional[Project] = None
         self.shot_folder: Optional[ShotFolder] = None
@@ -53,7 +55,8 @@ class MainWindow(QMainWindow):
 
         self._build_menu()
         central = QWidget()
-        self.setCentralWidget(central)
+        self.host = ShrinkHost(central)
+        self.setCentralWidget(self.host)
         root = QVBoxLayout(central)
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(0)
@@ -79,11 +82,13 @@ class MainWindow(QMainWindow):
         fw.setLayout(files)
         files.setContentsMargins(0, 0, 0, 0)
         main.addWidget(fw)
-        self.settings_panel = ShotSettings(self.st)
+        self.settings_panel = ShotSettings(self.st, self.animator)
         self.settings_panel.changed.connect(self._choices_changed)
         self.settings_panel.fine_tune.connect(self.open_fine_tune)
-        main.addWidget(self.settings_panel, 1)
-        self.preview = PreviewPanel(self.st)
+        self.settings_scroll = SettingsScroll(self.settings_panel)
+        main.addWidget(self.settings_scroll, 1)
+        self.preview = PreviewPanel(self.st, self.animator)
+        self.preview.asset_playing.connect(self.card_as.mark_preview)
         main.addWidget(self.preview)
         body.addLayout(main, 1)
         root.addLayout(body, 1)
@@ -111,6 +116,46 @@ class MainWindow(QMainWindow):
         last = self.qs.value("last_project", "")
         if last and Path(last, "project.json").exists():
             self.load_project(Project.open(Path(last)))
+
+    # -- size and motion (card 4.2, 4.4)
+    def resizeEvent(self, e):  # noqa: N802
+        super().resizeEvent(e)
+        self.preview.resize_for(self.width(), self.height())
+
+    def changeEvent(self, e):  # noqa: N802
+        if e.type() == QEvent.Type.WindowStateChange:
+            self.animator.set_paused(self.isMinimized())
+        super().changeEvent(e)
+
+    def showEvent(self, e):  # noqa: N802
+        super().showEvent(e)
+        self.animator.set_paused(False)
+        wh = self.windowHandle()
+        if wh is not None and not getattr(self, "_screen_hooked", False):
+            self._screen_hooked = True
+            wh.screenChanged.connect(lambda _s: self.fit_screen())
+        self.fit_screen()
+        self.preview.resize_for(self.width(), self.height())
+
+    def screen_size(self) -> tuple[int, int]:
+        if self.avail_override:
+            return self.avail_override
+        scr = self.screen()
+        g = scr.availableGeometry() if scr else None
+        return (g.width(), g.height()) if g else (MIN_W, MIN_H)
+
+    def fit_screen(self):
+        """A screen too small for 1366 x 696 logical pixels: scroll the Shot settings or shrink everything (card 4.4)."""
+        aw, ah = self.screen_size()
+        small = aw < MIN_W or ah < MIN_H
+        shrink = small and self.st.small_screen == "shrink"
+        self.host.set_shrink(shrink)
+        if shrink:
+            self.setMinimumSize(min(MIN_W, aw) // 2, min(MIN_H, ah) // 2)
+        else:
+            self.setMinimumSize(min(MIN_W, aw), min(MIN_H, ah))
+        if small:
+            self.resize(min(self.width(), aw), min(self.height(), ah))
 
     # -- chrome
     def _top_bar(self) -> QFrame:
@@ -296,6 +341,7 @@ class MainWindow(QMainWindow):
         self.preview_seed = None
         self.settings_panel.set_settings(self.st)
         self.preview.set_settings(self.st)
+        self.fit_screen()
 
     # -- status
     def refresh_status(self):

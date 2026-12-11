@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Optional
 
 from PySide6.QtCore import QPointF, QSize, Qt, QThread, QUrl, Signal
-from PySide6.QtGui import (QColor, QDesktopServices, QFont, QFontDatabase, QIcon, QImage,
+from PySide6.QtGui import (QColor, QGuiApplication, QDesktopServices, QFont, QFontDatabase, QIcon, QImage,
                            QPainter, QPainterPath, QPen, QPixmap)
 from PySide6.QtWidgets import (QApplication, QCheckBox, QColorDialog, QComboBox, QFrame, QGridLayout, QHBoxLayout,
                                QLabel, QLineEdit, QPushButton, QSizePolicy, QVBoxLayout, QWidget)
@@ -655,6 +655,8 @@ def dialog_bar(left: Optional[QPushButton], *right: QPushButton) -> QFrame:
 
 def main() -> int:
     from .ui.window import MainWindow          # imported here: the window modules import this file
+    # Per-monitor scaling (card 4.4): Windows 125 % / 150 % are used as they are, not rounded, so text and pictures re-fit.
+    QGuiApplication.setHighDpiScaleFactorRoundingPolicy(Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)
     app = QApplication(sys.argv)
     apply_style(app)
     w = MainWindow()

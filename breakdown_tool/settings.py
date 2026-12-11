@@ -82,6 +82,7 @@ class Settings:
     grading_softness: float = 0.6         # grading wipe feather
     grading_slowdown: float = 1.3         # grading wipe is this many times slower
     settings_tab: str = "look"            # last open tab: look | wipe | addons
+    small_screen: str = "scroll"          # on a screen too small for the window: scroll (Shot settings column) | shrink
 
     # ---- templates
     allowed_templates: list[str] = field(default_factory=lambda: ALL_TEMPLATES[:])
