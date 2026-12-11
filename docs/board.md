@@ -4,9 +4,10 @@ Written by the Desk only, rewritten every session. Last written 11 Dec 2026 21:0
 
 ## Your next step
 
-**Nothing needed from you.** v0.5 step 1 failed on your PC (the comp check reads nothing back on Windows); Lane A is fixing it, then you get a new test ZIP. Keep using the chat named `VFX Breakdown Tool · Desk`.
+**Unzip `VFX_Breakdown_Tool_v0.5_test2.zip` over your install and run `speed_test.bat`**; send the Desk a screenshot (and `render.log` if it is not clean). Keep using the chat named `VFX Breakdown Tool · Desk`.
 
 For the next Desk:
+- 11 Dec 2026 22:11 IST: B merged A's fix: 1cac414. Desk re-run: pytest 204/2, window 89/89, CLI A/D/G identical (= B). Test ZIP 2 `dist/VFX_Breakdown_Tool_v0.5_test2.zip` sent; Dickson to rerun speed_test (row 1.1), send render.log if not clean.
 - 11 Dec 2026 21:56 IST: A fix 0d751df: could NOT reproduce (BtbN linux64 master and apt 6.1.1 both give 72/72); tail read 3 ways, 0 frames = "could not verify" (no fallback), HASH/DIAG lines in render.log. Merge into B conflicts in render.py -> sent to B to merge + full check. Then Desk re-run, new test ZIP; Dickson runs speed_test and sends render.log if it still says could not verify.
 - 11 Dec 2026 21:48 IST: **Dickson row 1.1 FAILED on Windows**: Old 19.8 s, New 32.1 s, "Something did not check out". render.log: comp verify
   reads **0 output-tail hashes** on both plain and fast paths (BtbN ffmpeg, path with spaces); the fast path itself drew in
