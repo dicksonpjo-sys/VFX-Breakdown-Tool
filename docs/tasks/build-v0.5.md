@@ -111,7 +111,9 @@ argument), `ui/finetune.py` (+ a small helper file if it passes 250 lines), `ui/
    - Everything else, or `fast_encoding` off -> today's `encoder_args`.
    - GPU encoders run as one chunk stream per GPU (consumer NVIDIA cards allow few sessions): with a GPU encoder,
      drawing stays parallel but encoding goes through at most 2 GPU encoder processes.
-3. **Hardware decode** (`-hwaccel auto`) only for H.264 / H.265 / AV1 plates and assets, only if the probe passed, and
+3. **Hardware decode** (`-hwaccel auto`) only when `fast_encoding` is on (Dickson, 11 Dec 2026 20:12 IST: "One switch for everything
+fast": the one Fine-tune switch turns GPU encode, GPU decode and fast ProRes on or off together; off = no GPU at all),
+   only for H.264 / H.265 / AV1 plates and assets, only if the probe passed, and
    only if the 1-frame check of that file gives the same frame hash as software decode; else software. ProRes and
    image sequences always decode on the CPU (there is no Windows GPU ProRes decoder).
 4. **Fallback (rule 0).** Any GPU encode error, verify failure or frame-count mismatch -> redo the breakdown part on CPU
