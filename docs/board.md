@@ -1,6 +1,6 @@
 # Board — now
 
-Written by the Desk only, rewritten every session. Last written 11 Dec 2026 15:56 IST.
+Written by the Desk only, rewritten every session. Last written 11 Dec 2026 16:12 IST.
 
 ## Your next step
 
@@ -8,6 +8,9 @@ Written by the Desk only, rewritten every session. Last written 11 Dec 2026 15:5
 build without stopping. Come back here when either one says it is done.
 
 For the next Desk:
+- 11 Dec 2026 16:12 IST: Build v0.4 A reported CP1 final at 192fb11. Desk re-run on a clean worktree: 110 passed, 2 skipped (angled
+  up/down = straight line, reading 4), same as A's report; frames ltr/ttb/before-after looked at, correct. Desk told B to
+  merge A final, wire real preview + GENERATE + history.json (5.10, left by A), run full check. Waiting on B.
 - 11 Dec 2026 15:56 IST: on Dickson's ask, archived the 5 finished chats (Plan v0.4, research v1, rev2, rev3, Windows troubleshooting). Open: Desk, Build v0.4 A, Build v0.4 B.
 - 11 Dec 2026 15:54 IST: Build v0.4 B reported CP2 at 3dac16c (`build-v0.4-b`, merged A's ca1dab3): 81 window checks, 25 of A's tests,
   A-G identical, 9 screenshots (Desk looked at v04_main_look: matches the prototype). QUICK PREVIEW is a stub and
@@ -66,8 +69,8 @@ For the next Desk:
 | Chat | State | Doing |
 |---|---|---|
 | `VFX Breakdown Tool · Desk` (the 3rd, started 11 Dec 14:35 IST) | open, THE Desk | Waiting on Dickson's test and the artist's form |
-| `VFX Breakdown Tool · Build v0.4 A` | working | Checkpoint 1, the video (branch `build-v0.4-a`) |
-| `VFX Breakdown Tool · Build v0.4 B` | waiting on A | CP2 built (3dac16c); merges A's final, then full check |
+| `VFX Breakdown Tool · Build v0.4 A` | done, Desk-checked | CP1 at 192fb11; archive after the join |
+| `VFX Breakdown Tool · Build v0.4 B` | working | Merging A's final, real preview + GENERATE, full check |
 
 Archived: Build v0.3, both closed Desks, Plan v0.4, Plan research v1, Plan v0.4 rev2 and rev3, Windows install troubleshooting (all work pushed). Do not start work in an archived chat; ask the Desk.
 
