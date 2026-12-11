@@ -315,7 +315,7 @@ Video frames to save (960 px wide, look at each): `v04_before_after_rest`, `_swe
    sweeps across and back, then the whole final comp plays. Is what changed in the shot clear now?
 3. Drop the folder on `test_direction.bat` and play `_ltr`: every wipe travels left to right. `_ttb`: top to bottom.
 
-### Checkpoint 2: the new window (large) [x] built 11 Dec 2026 (Lane B); two tests wait for Lane A, see Report
+### Checkpoint 2: the new window (large) [x] built 11 Dec 2026 (Lane B), joined with Lane A and tested
 Sections 1.1, 1.2, 4.1, 4.3 (stills). Remove both test .bat files' mention from the README (keep the files).
 Tests: drive the window offscreen at 1366x696 and at 1920x1040: click every tile on every tab, every preset
 (the seven keys equal 2.2, the pill reads right, Style/Shape/Direction picked before are unchanged), change one Speed or
@@ -396,11 +396,21 @@ full). They match the prototype in layout, columns, tiles, pill, strip and bars.
 by my stand-in code, so they are close to, not pixel-equal with, the prototype's CSS pictures; at 1920 the pictures
 stretch with the tile.
 
-**Could not be tested yet (waiting for Lane A's final):** the real QUICK PREVIEW then GENERATE with the same seed and the
-Clean-equals-v0.3 test. Until then QUICK PREVIEW is a marked STUB (`ui/quickstub.py`, writes a 1 s test clip; status line says
-STUB) and GENERATE runs today's v0.3 renderer, which does not read the new shape / direction / movement keys, so Dickson's
-row 3 (wipes travel left to right in preview and export) cannot pass until A is merged. After A's final merge:
-replace `quickstub.py` by A's preview worker, let `RenderWorker` use A's seed/skipped result, rerun `check_window.py`.
+**Join with Lane A's final (11 Dec 2026, later):** merged `origin/build-v0.4-a` twice (final, then the skip-tiny fix `17d27b7`).
+Merge conflicts only in the two docs and in `app.py` (A's two `GenerateDialog` rows; I took my deletion). QUICK PREVIEW now runs
+A's `make_preview` (`ui/workers.py`, `quickstub.py` deleted); GENERATE runs A's renderer through `RenderWorker`; `history.json`
+gets the preset name (or "Custom"), the ten choices, the seed and the skipped assets (5.10). Numbers, final run:
+`tools/check_window.py` 89 checks, 0 failed; pytest (A's tests, incl. Clean equals v0.3) 111 passed, 2 skipped. The window
+test drove, through the real workers: Left -> Right + hard edge + skip tiny on, QUICK PREVIEW (half size, frames = plan +
+comp, no warnings, every wipe Left -> Right, one asset skipped and greyed with "Skipped: only N % change"), then GENERATE:
+same seed as the preview, export frames = preview frames, "Final comp untouched, verified (identical)", history entry written.
+Two things found on the way: (1) skip tiny + preview crashed in A's `templates.py` (fixed by A); (2) "Never the same style twice"
+reads a saved "last style used" that the preview moves, so a GENERATE with the preview's seed drew another style. Fixed on my
+side without touching A's files: the window restores that saved state before GENERATE (`remember_template`). Worth A knowing:
+a locked style and a Random style draw the random stream differently, so passing the previewed style explicitly would not give
+the same plan.
+**Still not covered here:** a real Windows run, and playing the preview in a system player (only that the file exists and
+probes right).
 
 **Choices where the card was open** (asked in the pop-up, 11 Dec): build against a temporary stand-in until A pushed (done, then
 removed); stub preview + old render; new window in `ui/`, old dialogs deleted; Inter downloaded from the official release.
