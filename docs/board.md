@@ -4,9 +4,16 @@ Written by the Desk only, rewritten every session. Last written 11 Dec 2026 21:0
 
 ## Your next step
 
-**Unzip `VFX_Breakdown_Tool_v0.5_test2.zip` over your install and run `speed_test.bat`**; send the Desk a screenshot (and `render.log` if it is not clean). Keep using the chat named `VFX Breakdown Tool · Desk`.
+**Nothing needed from you.** The cut-down v0.5 (icon, About, drag; no speed code) is being built; the Desk sends the test ZIP with 3 rows. Keep using the chat named `VFX Breakdown Tool · Desk`.
 
 For the next Desk:
+- 12 Dec 2026 00:15 IST: **Test ZIP 2 failed too** (Old 26.1 s, New 39.7 s). render.log with DIAG: v0.4's `select` read returns 0 frames on
+  Dickson's Windows BtbN FFmpeg; seek and all-frames read 72 but do not match the comp. So **v0.4 on his PC also fails the
+  verify silently** (same single read); comp itself is copied untouched. **Dickson's decision (pop-up):** ship v0.5 = v0.4 +
+  icon + About + drag-to-reorder, no speed/GPU code; speed parked as v0.6 (`build-v0.5-b` 1cac414 is its base); one-run
+  `check_ffmpeg.bat` included in the ZIP, Dickson sends `ffmpeg_check.txt` before any v0.6 work. Card
+  `docs/tasks/build-v0.5-ship.md` -> Build v0.5 B (same chat; it wrote 4.9-4.11), branch `build-v0.5-ship` from main.
+  He said "I don't want to keep troubleshooting like this" and "Make no mistakes": no v0.6 build without his diagnostic.
 - 11 Dec 2026 22:11 IST: B merged A's fix: 1cac414. Desk re-run: pytest 204/2, window 89/89, CLI A/D/G identical (= B). Test ZIP 2 `dist/VFX_Breakdown_Tool_v0.5_test2.zip` sent; Dickson to rerun speed_test (row 1.1), send render.log if not clean.
 - 11 Dec 2026 21:56 IST: A fix 0d751df: could NOT reproduce (BtbN linux64 master and apt 6.1.1 both give 72/72); tail read 3 ways, 0 frames = "could not verify" (no fallback), HASH/DIAG lines in render.log. Merge into B conflicts in render.py -> sent to B to merge + full check. Then Desk re-run, new test ZIP; Dickson runs speed_test and sends render.log if it still says could not verify.
 - 11 Dec 2026 21:48 IST: **Dickson row 1.1 FAILED on Windows**: Old 19.8 s, New 32.1 s, "Something did not check out". render.log: comp verify
@@ -152,8 +159,8 @@ For the next Desk:
 | Chat | State | Doing |
 |---|---|---|
 | `VFX Breakdown Tool · Desk` (the 4th) | open, THE Desk | Runs v0.5 to the test ZIP |
-| `VFX Breakdown Tool · Build v0.5 A` | working | CPU speed rework (`build-v0.5-a`) |
-| `VFX Breakdown Tool · Build v0.5 B` | waiting on A | GPU, fast switch, Speed line, app icon (`build-v0.5-b`) |
+| `VFX Breakdown Tool · Build v0.5 A` | done, parked | CPU speed (`build-v0.5-a` 0d751df) = v0.6 material |
+| `VFX Breakdown Tool · Build v0.5 B` | working | v0.5 ship card (`build-v0.5-ship`); its `build-v0.5-b` 1cac414 = v0.6 base |
 
 Archived: everything else, incl. the 3rd Desk, Build v0.4 A-D, Plan v0.4 rev2-rev4, Plan v0.5. Do not start work in an archived chat; ask the Desk.
 

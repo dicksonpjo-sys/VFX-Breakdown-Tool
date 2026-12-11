@@ -11,7 +11,9 @@ Started 11 Dec 2026. Once Dickson approves the release list, it changes only wit
 - [x] v0.1 — Phase 1, built 10 Dec 2026, on Dickson's PC
 - [x] v0.3 — interface redesign, options window before each render, offline wheels, handover ZIP; built and Desk-checked 10 Dec 2026; not merged
 - [x] v0.4 — one window for every choice: presets (Clear change default; Clean = v0.3), wipes named by movement, before/after ending, quick preview file, moving pictures; 3 checkpoints, CP1 and CP2 in two lanes
-- [ ] v0.5 — parked ideas from the research (dissolve, end hold and loop, asset order, motion-aware freeze, picture-in-picture, card stack)
+- [ ] v0.5 (ship) — app icon, About section in Settings, drag-to-reorder assets, check_ffmpeg.bat; no speed code (Dickson, 12 Dec 2026 00:3x IST). Card `docs/tasks/build-v0.5-ship.md`.
+- [ ] v0.6 — speed (CPU chunks, GPU encoders, Fine-tune Speed; built on `build-v0.5-b` 1cac414, parked: comp verify reads 0 frames on Dickson's Windows FFmpeg, v0.4 has the same latent fault; needs his `ffmpeg_check.txt` first). Card `docs/tasks/build-v0.5.md`.
+- [ ] v0.5 (old plan) — parked ideas from the research (dissolve, end hold and loop, asset order, motion-aware freeze, picture-in-picture, card stack)
 - [ ] Phase 3 — smart asset placement and frame selection, full-frame fallback
 
 ## How a release works
