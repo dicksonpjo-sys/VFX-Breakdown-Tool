@@ -204,3 +204,29 @@ Points decided by reading or measurement, not heard from Dickson. The Desk may c
 12. Tolerances in 5.2 (48 / 45 / 40-36 / 38 dB) are set from the measured 53 dB and common GPU-vs-x264 results; the
     GPU numbers are untested here (no GPU in the cloud).
 13. Sizes: checkpoint 1 large, checkpoint 2 medium.
+
+## 11. Report: Build v0.5 B (Lane B, checkpoint 2), 11 Dec 2026 20:15 IST
+
+**Status: part 1 done and checked. Part 2 (merge A, wire into the render, full check 5.1-5.6) is NOT done: `origin/build-v0.5-a` did not exist.**
+(Dickson chose "stop and report" for this case.)
+
+Done (branch `build-v0.5-b`):
+- `media.encoder_args(ref, fast=False, threads=None)`: pushed first. Defaults give v0.4's exact arguments (tested for ProRes, H.264, HEVC, DNxHD).
+- `accel.py`: probe (6 encoders in parallel, 5 s timeout each, cached, background start from the window; hw-decode probe only when a GPU is found);
+  `fast_encoder_args` (4.2: `prores_aw` for yuv422p10le / yuv444p10le / yuva444p10le, else `prores_ks`; GPU H.264 high/main 8-bit 4:2:0 and
+  H.265 main / main10 4:2:0 only, order NVIDIA, Intel, AMD, comp bit rate else constant quality 16; anything else unchanged); `preview_encoder_args`;
+  `hwaccel_args` (H.264/H.265/AV1 only, probe passed, 1-frame md5 equal to software); `with_cpu_fallback(make, check)` (4.4);
+  `MAX_GPU_ENCODERS = 2`; `speed_line`, `cores_used`; test seam `VFX_ACCEL=nvenc|qsv|amf`.
+- Settings: `cpu_share` 65, `fast_encoding` True, `low_priority` True (same names and defaults as section 2; identical lines expected from Lane A).
+- Fine-tune: Speed block at the top (`ui/finetune_speed.py`).
+- Tests: `tests/test_accel.py` 14 pass. Probe on this machine: "Speed: CPU only", under 3 s. Fake NVENC: arguments as 4.2; the real NVENC encoder fails here
+  (no card) and the fallback redoes it on the CPU (tested). `prores_aw` vs `prores_ks` on the test plate: **61.6 dB** (target 48), joins with the ProRes comp by `-c copy`,
+  comp tail hash identical. v0.4 check kit on this branch: window 89/89, cp3 149/149, CLI A-G seed 7 all "verified: identical", pytest (non-Qt files) 44 pass.
+  The Qt pytest files hang or crash here when run together; not investigated (outside this lane).
+
+Still to do after A's final exists:
+1. Merge `origin/build-v0.5-a`; resolve `settings.py` (same three lines) and `media.py`.
+2. Wire into the render: `FrameWriter(fast=, threads=)`, GPU encoder limit of 2 in A's chunk pool, `with_cpu_fallback` around the breakdown part in `render.py`, the speed and encoder lines in `render.log`, GPU preview encoder in `preview_file.py`, `hwaccel_args` in the reader.
+3. Full check 5.1-5.6.
+
+Numbers not measured: GPU speed and quality (no GPU here; Dickson's rows 2.1-2.3).

@@ -9,6 +9,7 @@ from ..app import ColorButton, GroupPanel, button, dialog_bar
 from ..settings import ALL_TEMPLATES
 from ..templates import TEMPLATES
 from . import contract
+from .finetune_speed import build_speed_block
 
 # main-window choices: Restore defaults leaves these alone
 KEEP = ["template_choice", "wipe_shape_choice", "wipe_move_choice", "movement_choice", "pacing_preset", "teaser_on",
@@ -31,11 +32,12 @@ class FineTuneDialog(QDialog):
         head.setWordWrap(True)
         head.setStyleSheet("color: #a0a3ab;")
         lay.addWidget(head)
+        self.widgets: dict[str, QWidget] = {}
+        self.rows: list[str] = []
+        lay.addWidget(build_speed_block(self))
         self.tabs = QTabWidget()
         self.tabs.tabBar().setDrawBase(False)
         lay.addWidget(self.tabs, 1)
-        self.widgets: dict[str, QWidget] = {}
-        self.rows: list[str] = []
         self._build()
         restore = button("Restore defaults", "ghost")
         restore.clicked.connect(lambda: self.done(2))

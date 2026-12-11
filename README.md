@@ -69,7 +69,10 @@ files are not in git). Optional: `build_exe.bat` writes a double-click `.exe` (F
    the shot's `BREAKDOWN` folder as `<comp name>_breakdown_v###.mov` (auto-versioned) and uses the preview's seed if
    nothing changed since. **Open video** plays it, **Show in folder** opens the folder with the file selected.
 6. **Fine-tune numbers** (button or File > Fine-tune numbers) holds the rare numbers: timing, edge line, feather,
-   allowed styles, the verification switch, and what to do on a screen too small for the window.
+   allowed styles, the verification switch, and what to do on a screen too small for the window. At the top is the
+   **Speed** block: a line like "Speed: NVIDIA GPU found, using 3 of 4 cores" (or "CPU only"), "Use this much of the PC"
+   (25 to 100 %, default 65), "Fast export encoding (GPU and fast ProRes)" and "Render at low priority". To go back to the
+   old way: untick the fast encoding and set the share to 25 %.
 7. No text is drawn into the video, unless you switch on the label bar (off by default). It names the shot and the
    stage in the breakdown part only; the final comp section has none.
 

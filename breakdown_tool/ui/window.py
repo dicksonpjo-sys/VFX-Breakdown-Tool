@@ -7,6 +7,7 @@ from typing import Optional
 from PySide6.QtCore import QEvent, QSettings, QTimer
 from PySide6.QtWidgets import (QDialog, QHBoxLayout, QMainWindow, QStackedWidget, QVBoxLayout, QWidget)
 
+from .. import accel
 from ..app import open_in_explorer
 from ..projects import Project, ShotFolder
 from ..render import RenderResult
@@ -33,6 +34,7 @@ class MainWindow(ChromeMixin, ProjectsMixin, ActionsMixin, QMainWindow):
         self.setMinimumSize(MIN_W, MIN_H)
         self.resize(MIN_W, MIN_H)
         self.st = contract.load()
+        accel.start_probe_in_background()      # v0.5: GPU probe off the main thread, cached for the session
         self.animator = Animator(self)
         self.qs = QSettings("VFXBreakdownTool", "app")
         self.project: Optional[Project] = None
