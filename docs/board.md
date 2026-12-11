@@ -1,13 +1,18 @@
 # Board — now
 
-Written by the Desk only, rewritten every session. Last written 11 Dec 2026 14:45 IST.
+Written by the Desk only, rewritten every session. Last written 11 Dec 2026 15:11 IST.
 
 ## Your next step
 
-**Open the chat `VFX Breakdown Tool · Plan v0.4 rev2`** and answer its first questions. It builds a click-through dummy
-of the new window for you to try before any code is written.
+**Open the chat `VFX Breakdown Tool · Plan v0.4 rev3`** and carry on there: it does your notes a-d on the prototype,
+then asks for your approval. Prototype: https://claude.ai/artifact/LQ3fvxiXjhVnEC3NLR8f89
 
 For the next Desk:
+- 11 Dec 2026 15:11 IST: Plan v0.4 rev2 handed over at a29fdd6 (`spec-v0.4-rev2`): prototype rounds 1-2, 9 decisions in the card's
+  Report, not yet approved, build card not rewritten. On Dickson's ask it started `Plan v0.4 rev3` (Fable, medium;
+  Dickson's own choice of model), same card and branch. Desk told rev3 to report to the Desk directly. Desk-confirm
+  readings 1-4 in the card when rev3 reports. Note: default preset is now "Clear change", so test 6.1 becomes
+  "Clean preset = v0.3's plan".
 - 11 Dec 2026 14:45 IST: Dickson tested v0.3 on a real shot (ant cut made bigger): wipes show, but what changed is not clear. Asks:
   before/after + full final at the end, a picture per setting, one-click presets, compact plate/comp boxes, a small
   preview, a compressed preview file, settings in one place; wipe direction wrong (naming: "horizontal" = horizontal
@@ -37,7 +42,7 @@ For the next Desk:
 
 ## Waiting on you
 
-1. The Plan v0.4 rev2 chat's questions and its click-through prototype.
+1. Plan v0.4 rev3: your notes a-d, then approving the prototype and the size/split question.
 2. Dickson's own test of the 11 Dec build on his real shot: are the wipes visible now? (He reported invisible
    wipes with full-frame PNG layers on 11 Dec morning; the fix is pushed, untested on his PC.)
 3. The artist's install test of the v0.3 ZIP (the other Desk made a form for the report; say "check the report"
@@ -50,7 +55,8 @@ For the next Desk:
 | Chat | State | Doing |
 |---|---|---|
 | `VFX Breakdown Tool · Desk` (the 3rd, started 11 Dec 14:35 IST) | open, THE Desk | Waiting on Dickson's test and the artist's form |
-| `VFX Breakdown Tool · Plan v0.4 rev2` | working | Prototype first, then rewrites `build-v0.4.md` |
+| `VFX Breakdown Tool · Plan v0.4 rev3` | working | Notes a-d on the prototype, approval, then rewrites `build-v0.4.md` |
+| `VFX Breakdown Tool · Plan v0.4 rev2` | idle, handed over | Archive once rev3 has reported |
 | `VFX Breakdown Tool · Plan v0.4` | idle, done | Spec pushed on the branch; archive after the merge |
 | `VFX Breakdown Tool · Plan research v1` | idle, done | Report pushed on the branch; archive after the merge |
 | `VFX Breakdown Tool: Windows install troubleshooting` | idle | Pre-Desk support chat; can be archived once v0.3 is on Dickson's PC |
@@ -61,6 +67,7 @@ Archived: `VFX Breakdown Tool_Build v0.3`, both closed Desks (11 Dec). Do not st
 
 - On Dickson's PC: `D:\01 VFX STUDIO CONSOLE\VFXBreakdownTool`, `run_windows.bat` (v0.1 code; v0.3 ZIP not yet installed there).
 - Handover ZIP: rebuild with `python tools/build_handover_zip.py` (143.6 MB, not committed).
+- v0.4 prototype: https://claude.ai/artifact/LQ3fvxiXjhVnEC3NLR8f89
 - Artist test form: https://claude.ai/artifact/HG3JnMMCCm4QEYjdGPckWa
 - Designs: v0.1 https://claude.ai/artifact/Ha9erc6qX9tVRASjssiuDD · v0.3 https://claude.ai/artifact/78FpVNAAFhRiGoSGAZLKuR · v0.4 https://claude.ai/artifact/WKSidgZbgLNSW8yTXWksMx
 - Code: https://github.com/dicksonpjo-sys/VFX-Breakdown-Tool/tree/claude/great-babbage-49sell
@@ -71,7 +78,7 @@ Archived: `VFX Breakdown Tool_Build v0.3`, both closed Desks (11 Dec). Do not st
 |---|---|---|
 | `docs/tasks/build-v0.3.md` | Build v0.3 (archived) | done, Desk-checked, awaiting Dickson's and the artist's test, then merge |
 | `docs/tasks/plan-v0.4.md` | Plan v0.4 | done |
-| `docs/tasks/plan-v0.4-rev2.md` | Plan v0.4 rev2 | working |
+| `docs/tasks/plan-v0.4-rev2.md` | Plan v0.4 rev3 (was rev2) | working |
 | `docs/tasks/build-v0.4.md` | (not started) | being rewritten by Plan v0.4 rev2 |
 
 ## Coming after that
