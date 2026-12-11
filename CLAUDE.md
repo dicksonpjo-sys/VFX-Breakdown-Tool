@@ -13,7 +13,8 @@ Read these before any work, in this order:
 3. `README.md` — install, use, templates, the files
 4. `docs/brief.md` — Dickson's original brief: the hard rules (offline, untouched final comp, 24 fps,
    match codec and resolution, upscale only, no text), the templates, the phases
-5. The interface design: https://claude.ai/artifact/Ha9erc6qX9tVRASjssiuDD (approved 10 Dec 2026)
+5. The interface design: https://claude.ai/artifact/LQ3fvxiXjhVnEC3NLR8f89 (v0.4 prototype, approved 11 Dec 2026;
+   the 10 Dec design https://claude.ai/artifact/Ha9erc6qX9tVRASjssiuDD is history)
 
 ## How to work with Dickson
 

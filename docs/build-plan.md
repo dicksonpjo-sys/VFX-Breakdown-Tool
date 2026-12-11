@@ -10,7 +10,7 @@ Started 11 Dec 2026. Once Dickson approves the release list, it changes only wit
 
 - [x] v0.1 — Phase 1, built 10 Dec 2026, on Dickson's PC
 - [x] v0.3 — interface redesign, options window before each render, offline wheels, handover ZIP; built and Desk-checked 10 Dec 2026; not merged
-- [ ] v0.4 — breakdown choices before each shot (teaser, finale, pacing presets, skip tiny, grading wipe, slide/scale, difference flash, label bar); planned, card ready
+- [ ] v0.4 — one window for every choice: presets (Clear change default; Clean = v0.3), wipes named by movement, before/after ending, quick preview file, moving pictures; 3 checkpoints, CP1 and CP2 in two lanes
 - [ ] v0.5 — parked ideas from the research (dissolve, end hold and loop, asset order, motion-aware freeze, picture-in-picture, card stack)
 - [ ] Phase 3 — smart asset placement and frame selection, full-frame fallback
 
@@ -42,7 +42,8 @@ Sizes are token cost for the Build chat: small, medium, large. No calendar dates
 - **Done when:** the artist installs from the ZIP on a fresh Windows PC and renders a shot; Dickson sees the new window and a verified breakdown.
 
 ### v0.4 — breakdown choices before each shot   · size: large
-- Card: `docs/tasks/build-v0.4.md`. Plan: `docs/plan-v0.4.md`. Design: https://claude.ai/artifact/WKSidgZbgLNSW8yTXWksMx
+- Card: `docs/tasks/build-v0.4.md` (rewritten 11 Dec by Plan v0.4 rev3). History: `docs/tasks/plan-v0.4-rev2.md`, `docs/plan-v0.4.md`.
+  Design (approved prototype, 11 Dec): https://claude.ai/artifact/LQ3fvxiXjhVnEC3NLR8f89
 - All new choices off by default; with defaults the plan is identical to v0.3.
 - **Done when:** the card's section 6 tests pass and Dickson's rows (to be written by the Desk from the card) pass on his computer.
 

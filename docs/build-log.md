@@ -9,3 +9,5 @@ One dated line per session, newest last: date — which chat (and card) — what
 - 11 Dec 2026 — Desk (original chat): the Desk method set up (board, handoff, chats, desk, task cards, build plan, open questions, recap).
 - 11 Dec 2026 — Desk (3rd): tidy pass (closed Desks archived, Plan chats renamed to the scheme), board rewritten.
 - 11 Dec 2026 — Desk (3rd): Dickson's v0.3 real-shot feedback routed to Plan v0.4 rev2 (prototype first); preview-file exception recorded; timeline parked.
+- 11 Dec 2026 — Plan v0.4 rev2: click-through prototype (2 rounds, 9 decisions by pop-up), source in docs/design/v0.4-rev2-prototype/; handed to Plan v0.4 rev3 (Fable) on Dickson's ask.
+- 11 Dec 2026 — Plan v0.4 rev3: prototype round 3 + tidy pass approved by Dickson (3 tabs, fits 1366x768, Inter); docs/tasks/build-v0.4.md rewritten as one v0.4 in three checkpoints.
