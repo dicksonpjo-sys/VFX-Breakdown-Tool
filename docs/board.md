@@ -1,13 +1,19 @@
 # Board — now
 
-Written by the Desk only, rewritten every session. Last written 11 Dec 2026 14:36 IST.
+Written by the Desk only, rewritten every session. Last written 11 Dec 2026 14:45 IST.
 
 ## Your next step
 
-**Test the 11 Dec build on your real shot** (pull branch `claude/great-babbage-49sell` on your PC, run
-`run_windows.bat`, render one template) and tell this Desk: are the wipes visible now?
+**Open the chat `VFX Breakdown Tool · Plan v0.4 rev2`** and answer its first questions. It builds a click-through dummy
+of the new window for you to try before any code is written.
 
 For the next Desk:
+- 11 Dec 2026 14:45 IST: Dickson tested v0.3 on a real shot (ant cut made bigger): wipes show, but what changed is not clear. Asks:
+  before/after + full final at the end, a picture per setting, one-click presets, compact plate/comp boxes, a small
+  preview, a compressed preview file, settings in one place; wipe direction wrong (naming: "horizontal" = horizontal
+  line moving top to bottom). Decisions: fresh Plan chat makes a prototype then rewrites v0.4 (card
+  `docs/tasks/plan-v0.4-rev2.md`, branch `spec-v0.4-rev2`); separate preview file allowed (CLAUDE.md, desk.md);
+  size/split of v0.4 decided in the Plan chat; direction fix folded into v0.4; timeline tab parked in "Later".
 - 11 Dec 2026 14:36 IST: the 3rd Desk (`VFX Breakdown Tool · Desk`) started. Tidy pass: archived both closed Desks; renamed the
   two Plan chats to the scheme (`VFX Breakdown Tool · Plan v0.4`, `· Plan research v1`), tagged Plan v0.4 `v0.4`.
   Artist form `reports`: still empty. main still holds only the initial commit; everything is on the branch.
@@ -31,18 +37,20 @@ For the next Desk:
 
 ## Waiting on you
 
-1. Dickson's own test of the 11 Dec build on his real shot: are the wipes visible now? (He reported invisible
+1. The Plan v0.4 rev2 chat's questions and its click-through prototype.
+2. Dickson's own test of the 11 Dec build on his real shot: are the wipes visible now? (He reported invisible
    wipes with full-frame PNG layers on 11 Dec morning; the fix is pushed, untested on his PC.)
-2. The artist's install test of the v0.3 ZIP (the other Desk made a form for the report; say "check the report"
+3. The artist's install test of the v0.3 ZIP (the other Desk made a form for the report; say "check the report"
    there once it is in).
-3. Yes or no to merging the branch `claude/great-babbage-49sell` (v0.3 + the 11 Dec fixes) into main.
-4. Whether assets can be exported from Nuke with alpha (`docs/open-questions.md`).
+4. Yes or no to merging the branch `claude/great-babbage-49sell` (v0.3 + the 11 Dec fixes) into main.
+5. Whether assets can be exported from Nuke with alpha (`docs/open-questions.md`).
 
 ## The chats
 
 | Chat | State | Doing |
 |---|---|---|
 | `VFX Breakdown Tool · Desk` (the 3rd, started 11 Dec 14:35 IST) | open, THE Desk | Waiting on Dickson's test and the artist's form |
+| `VFX Breakdown Tool · Plan v0.4 rev2` | working | Prototype first, then rewrites `build-v0.4.md` |
 | `VFX Breakdown Tool · Plan v0.4` | idle, done | Spec pushed on the branch; archive after the merge |
 | `VFX Breakdown Tool · Plan research v1` | idle, done | Report pushed on the branch; archive after the merge |
 | `VFX Breakdown Tool: Windows install troubleshooting` | idle | Pre-Desk support chat; can be archived once v0.3 is on Dickson's PC |
@@ -63,7 +71,8 @@ Archived: `VFX Breakdown Tool_Build v0.3`, both closed Desks (11 Dec). Do not st
 |---|---|---|
 | `docs/tasks/build-v0.3.md` | Build v0.3 (archived) | done, Desk-checked, awaiting Dickson's and the artist's test, then merge |
 | `docs/tasks/plan-v0.4.md` | Plan v0.4 | done |
-| `docs/tasks/build-v0.4.md` | (not started) | ready to hand out after v0.3 is merged |
+| `docs/tasks/plan-v0.4-rev2.md` | Plan v0.4 rev2 | working |
+| `docs/tasks/build-v0.4.md` | (not started) | being rewritten by Plan v0.4 rev2 |
 
 ## Coming after that
 
