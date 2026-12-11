@@ -1,6 +1,6 @@
 # Board — now
 
-Written by the Desk only, rewritten every session. Last written 12 Dec 2026 02:37 IST.
+Written by the Desk only, rewritten every session. Last written 12 Dec 2026 02:38 IST.
 
 ## Your next step
 
@@ -10,6 +10,8 @@ what did not, with `ffmpeg_check.txt` attached.Your look choices are in (Plan v0
 the same fix round. The drag failure is already noted; it and the cut-off buttons are fixed together after your test.
 
 For the next Desk:
+- 12 Dec 2026 02:38 IST: Dickson: ZIP 3 **rows 1 (icon) and 2 (About) pass**; row 4 (`check_ffmpeg.bat`) tomorrow. Item (e)
+  of the fix round = nothing to add. v0.6 still waits for his `ffmpeg_check.txt`.
 - 12 Dec 2026 02:37 IST: Dickson (pop-up): **start the fix round now**, his ZIP 3 rows 1, 2, 4 added later as item (e).
   Fix round 1 written on `docs/tasks/build-v0.5-ship.md` section 5 ((a) drag, (b) U1-U6, (c) release notes, (d) close
   pop-up) and sent to Build v0.5 B. Then: Desk re-run, test ZIP 4 with rows 1-3, R1-R4, row 5.
@@ -230,7 +232,7 @@ Archived: everything else, incl. the 3rd and 4th Desks, Build v0.4 A-D, Plan v0.
 |---|---|---|
 | `docs/tasks/build-v0.4.md` | Build v0.4 A-D (archived) | done, on main (432a19b) |
 | `docs/tasks/build-v0.5.md` | Build v0.5 A and B | A parked (v0.6 material) |
-| `docs/tasks/build-v0.5-ship.md` | Build v0.5 B | fix round 1 (section 5) working; Dickson's ZIP 3 rows 1, 2, 4 still to come |
+| `docs/tasks/build-v0.5-ship.md` | Build v0.5 B | fix round 1 (section 5) working; ZIP 3 rows 1, 2 pass, row 4 tomorrow |
 | `docs/tasks/plan-v0.5-ui.md` | Plan v0.5 UI | done; items go into the ship fix round |
 
 ## Coming after that

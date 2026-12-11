@@ -130,7 +130,7 @@ page https://claude.ai/artifact/UKQf86EiKZes6QpaVC5yH4 (source `docs/design/v0.5
     close without saving (a running render is cancelled as today); Cancel = stay open. Nothing unsaved and no render =
     close at once, no pop-up. On the Projects page with no project open: no pop-up. Checks offscreen: all three buttons
     and the no-pop-up case (patch QMessageBox), and that check_projects stays 10/10.
-(e) (reserved for Dickson's rows 1, 2 and 4 of test ZIP 3.)
+(e) Dickson, 02:38 IST: ZIP 3 rows 1 (icon) and 2 (About) work; nothing to add. Row 4 (check_ffmpeg) he runs tomorrow; it does not block this round.
 
 Checks: section 2 in full once at the end, plus the new tests. Dickson's rows for test ZIP 4: row 1, row 2 (About now
 opens from the Settings menu, own window), row 3 (drag with a real mouse; "A–Z order"), R1-R4 of plan-v0.5-ui.md, and
