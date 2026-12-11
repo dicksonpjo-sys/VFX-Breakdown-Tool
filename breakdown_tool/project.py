@@ -58,7 +58,8 @@ class ShotError(Exception):
 
 
 def load_shot(input_dir: Path, assets_dir: Path, output_dir: Path,
-              plate_file: Optional[Path] = None, comp_file: Optional[Path] = None) -> Shot:
+              plate_file: Optional[Path] = None, comp_file: Optional[Path] = None,
+              asset_order: Optional[list] = None) -> Shot:
     """Read the three folders and return a validated Shot, or raise ShotError.
 
     If INPUT or OUTPUT holds several versions, the newest version is used (see projects.newest_version)
@@ -69,6 +70,9 @@ def load_shot(input_dir: Path, assets_dir: Path, output_dir: Path,
     plates = list_media(input_dir)
     comps = list_media(output_dir)
     asset_files = list_media(assets_dir)
+    if asset_order:                       # the list order is the reveal order (card 4.11); else name order
+        from .projects import apply_order
+        asset_files = apply_order(asset_files, asset_order)
     warnings: list[str] = []
 
     if len(plates) == 0:

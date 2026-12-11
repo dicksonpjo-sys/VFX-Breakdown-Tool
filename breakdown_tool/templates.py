@@ -253,7 +253,7 @@ def build_plan(shot: Shot, seed: Optional[int] = None, template: Optional[str] =
     t = choose_template(rng, st, template)
 
     assets = shot.assets[:]
-    rng.shuffle(assets)                                      # random reveal order
+    rng.shuffle(assets[:])      # reveal order = list order (card 4.11); still draw from rng so every later seeded choice is unchanged
     layers = [Layer(a, W, H, st.upscale_filter, out_size=size) for a in assets]
     default_target = asset_frame_index(rng, usable, st)
 

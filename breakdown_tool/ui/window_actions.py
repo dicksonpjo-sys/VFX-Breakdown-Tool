@@ -24,7 +24,7 @@ class ActionsMixin:
     def current_shot(self) -> Shot:
         sf = self.shot_folder
         return load_shot(sf.folder("INPUT"), sf.folder("ASSETS"), sf.folder("OUTPUT"),
-                         plate_file=self.card_in.selected_file(), comp_file=self.card_out.selected_file())
+                         plate_file=self.card_in.selected_file(), comp_file=self.card_out.selected_file(), asset_order=sf.asset_names())
 
     def _busy(self) -> bool:
         return bool(self.worker and self.worker.isRunning())
