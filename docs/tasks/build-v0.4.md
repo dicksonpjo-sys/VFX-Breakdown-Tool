@@ -4,13 +4,21 @@ Rewritten by Plan v0.4 rev3, 11 Dec 2026 15:34 IST, on Dickson's approvals by po
 "Approved" and "One v0.4, 3 checkpoints", both between 15:28 and 15:31 IST). It replaces the v0.4 card of 10 Dec. What stays from that card is
 marked "(kept)". History of the decisions: `docs/tasks/plan-v0.4-rev2.md`, Report.
 
-Type: Build. Size: large, in **three checkpoints, each large**. One Build chat per checkpoint is fine.
+**Updated by Plan v0.4 rev4, 11 Dec 2026 17:53 IST**, on Dickson's pop-up answers and prototype approval the same day
+(17:44 to 17:53 IST; history in `docs/tasks/plan-v0.4-rev4.md`, Report): the drawn ant is replaced by the built-in
+**Bottle** stand-in; pictures never stretch and the window re-fits on any screen; the dim / desaturate "before" side is
+**removed**; FFmpeg ships **inside the ZIP**; Python is the only install, by a direct link; checkpoint 3 is rewritten
+and **checkpoint 4 (Projects screen)** is new. Checkpoints 1 and 2 stay as built.
+
+Type: Build. Size: large, in **four checkpoints** (1 to 3 large, 4 medium). One Build chat per checkpoint is fine.
 Branch: the one this session is given; the Desk merges. Nothing merges to main before all three checkpoints pass.
 Owner: Dickson, a film editor who does not code, on Windows. Plain words in every message and every label.
 
 Read first: README.md, this card, then **the approved prototype** (it is the drawing; match it closely):
-https://claude.ai/artifact/LQ3fvxiXjhVnEC3NLR8f89, source in `docs/design/v0.4-rev2-prototype/Main.dc.html`
-(layout in the markup; every label, sub-line, preset value, stage order and preview timing in the script at the end).
+https://claude.ai/artifact/LQ3fvxiXjhVnEC3NLR8f89 (rev4, approved 11 Dec 2026 17:53 IST), source in
+`docs/design/v0.4-rev4-prototype/`: `Welcome.dc.html` (Projects screen, checkpoint 4), `Main.dc.html` (main window;
+layout in the markup; every label, sub-line, preset value, stage order, preview timing and the Bottle stand-in's shapes
+in the script at the end), `Sizes.dc.html` (resize rules). The rev2 source in `docs/design/v0.4-rev2-prototype/` is history.
 Then breakdown_tool/settings.py, templates.py, compositor.py, render.py, cli.py, app.py (MainWindow, DropCard,
 FileRow, GenerateDialog, SettingsDialog, ColorButton, RenderWorker), tools/make_test_shot.py,
 tools/build_handover_zip.py. Colours = v0.3 tokens (docs/tasks/build-v0.3.md 1.1), unchanged; font changes (1.2).
@@ -22,8 +30,10 @@ tools/build_handover_zip.py. Colours = v0.3 tokens (docs/tasks/build-v0.3.md 1.1
   preview file (5.11) re-encodes everything, the comp included. It is never the export.**
 - 24 fps, export codec and resolution from the comp, upscale only, 2D wipes, offline (no network call anywhere).
 - No text in the video except the optional label bar (off by default, breakdown part only).
-- Keep the 11 Dec fixes: `render.log`, the frame-count checks after the join, the dimmed and desaturated "before"
-  side, the glow edge line, the step-by-step README install section.
+- Keep the 11 Dec fixes: `render.log`, the frame-count checks after the join, the glow edge line.
+- **No colour change anywhere in the video** (Dickson, 11 Dec 2026: "Remove it entirely. Don't change any color in
+  between"): the dimmed and desaturated "before" side of the 11 Dec fixes is removed (checkpoint 3, 5.12). The README
+  install section is rewritten for the shorter install (section 7).
 - Choices are remembered for all shots in `settings.json`, as today (not per shot).
 - New code goes in new small files (aim under about 250 lines each); do not grow `app.py` (1664 lines today).
   Suggested: `breakdown_tool/presets.py`, `preview_file.py`, and a `breakdown_tool/ui/` folder (`main_window.py`,
@@ -39,9 +49,14 @@ tools/build_handover_zip.py. Colours = v0.3 tokens (docs/tasks/build-v0.3.md 1.1
 4. **Clear ending**: before | after split that sweeps, then the full final comp. On by default.
 5. **Two buttons**: QUICK PREVIEW (small H.264 file) and GENERATE (the real export).
 6. **A picture on every choice** and a **small preview** that plays the whole video from the current choices, drawn
-   with a stand-in shot (a drawn ant), not the real files.
+   with the **built-in Bottle stand-in** (4.3), not the real files. They play the moment the tool opens: no files, no
+   extra step (Dickson, 11 Dec 2026 17:44 IST: "Yes, built-in only"; no sample shot, no sample project).
+   **Pictures never stretch**, on any window size or screen (4.4).
 7. From the 10 Dec card (kept): comp teaser, pacing presets, skip tiny assets, grading wipe, slide / scale movement,
    difference flash, label bar, the colour-button fix.
+8. **Projects screen** (checkpoint 4): the tool opens on a screen listing every project, with "New project" (4.5).
+9. **Easiest install**: FFmpeg inside the ZIP; Python is the only thing installed, from a direct link; a desktop
+   shortcut after the first start (section 7).
 
 Not in v0.4 (do NOT build): dissolve, end hold and loop, asset order by size, motion-aware freeze,
 picture-in-picture, card stack, timeline tab, a small preview made from the real shot's frames.
@@ -49,7 +64,9 @@ picture-in-picture, card stack, timeline tab, a small preview made from the real
 ### 1.1 The approved window (prototype, 1366 x 696)
 
 Minimum client size **1366 x 696** (fits a 1366x768 laptop with the taskbar). At that size **no scroll bar appears
-anywhere**, on any tab, in any state. Bigger windows: the settings column takes the extra width, the tiles stretch.
+anywhere**, on any tab, in any state. Bigger windows: the settings column takes most of the extra width and the tiles
+widen, but **their pictures keep 16:9** (4.4); the small preview column grows too (4.4). Top bar (checkpoint 4): a
+"‹ Projects" button after the version badge goes back to the Projects screen.
 Top to bottom: menu (24), top bar (36), main area, action bar (54), footer (20). Main area, left to right:
 
 | Column | Width | Holds |
@@ -102,6 +119,8 @@ PyInstaller data and to the handover ZIP. **Stop and ask if** the font files can
 | `settings_tab` | str | `"look"` | Last open tab: `look` / `wipe` / `addons` |
 
 Gone from the old card: `finale_*`, `more_options_open`. `template_choice` stays as it is.
+**Gone in checkpoint 3 (rev4):** `before_dim`, `before_saturation` (5.12). An old `settings.json` holding them still
+loads (unknown keys are ignored); v0.3 reading a file without them uses its own defaults, as today.
 `wipe_style_choice` and `direction` stay in the dataclass so old files load, but nothing reads them after load:
 **migration, once, when a loaded file has no `wipe_shape_choice`**: the two old keys are mapped
 (`vertical`, `horizontal` → `hard`; `angled` → `angled`; `soft_*` → `soft`; a fixed old direction on a vertical-line
@@ -170,7 +189,7 @@ pill follows; `settings_tab` is remembered. Tile pictures and the small preview 
   `movement_choice` is kept. With Angled + Top / Bottom, the Angled tile's grey line reads "Straight for up / down".
 - Skip tiny on: an asset the last render or preview skipped shows greyed in the Assets panel with the amber note
   "Skipped: only 0.3 % change" (the measured number).
-- **Fine-tune numbers** (`SettingsDialog`, renamed): remove Wipe type, Direction, Template, pacing preset and every
+- **Fine-tune numbers** (`SettingsDialog`, renamed; in checkpoint 3 also drop "Dim to" and "Desaturate to", 5.12, and add the choice "On a screen too small for the window", 4.4): remove Wipe type, Direction, Template, pacing preset and every
   on / off that is now a tile. Keep the numbers; add Comp teaser length, Before | after length, Difference flash
   length, Skip limit, Grading wipe feather, Grading wipe slowdown; "Custom wipe length" and "Custom hold after wipe"
   are the old wipe duration and hold. Its head line: "Rarely needed. Style, wipe shape, direction, movement, speed
@@ -190,21 +209,84 @@ pill follows; `settings_tab` is remembered. Tile pictures and the small preview 
   "Real video ≈ N s" is the real plan length for the stand-in (4 assets, 4.0 s plate and comp).
 - The four stand-in assets each add their own visible thing (4.3), so "one by one" reads; the asset being wiped in is
   outlined amber in the Assets panel with the note "In the preview now" (stand-in names match by position).
+- **It plays at once:** the small preview starts playing as soon as the main window shows, and the picked tiles of the
+  open tab move, with no file loaded and no button pressed. Opening the window stays instant (pictures are drawn lazily,
+  frame by frame, not all before the window shows).
 - Every choice must visibly show: each style A to G (B replays, C runs back, D stops, E shows plate left of a fixed
   divider, F a white matte, G quick cuts), each shape, direction and movement, the pace (real wipe lengths), teaser,
-  difference flash (asset on black), skip tiny (three wipes, dust_fix greyed), before | after, label bar
-  ("SH010 | cut_bigger", bottom left, never on the final comp part).
+  difference flash (asset on black), skip tiny (three wipes, dust_cleanup greyed), before | after, label bar
+  ("SH010 | label", bottom left, never on the final comp part).
 - Strip: up to four parts (PLATE · YOUR WORK, 1 BY 1 · BEFORE | AFTER · FINAL COMP), widths by play time with a
   minimum so every label is readable, a marker that moves, click a part to jump there. Corner tags (PLATE, WIPE 2/4,
   CHANGED PIXELS, GRADE, COMP…) show in the preview only.
 - One 30 fps timer for the window; pictures not on screen (other tabs) do not animate. Opening the window and
   switching tabs must stay instant.
 
-### 4.3 The stand-in shot (`ui/standin.py`)
-Drawn with QPainter at start, no image files: plate = dark ant on a green-grey ground with a small red cut; four
-asset layers: `cut_bigger` (bigger bright cut), `blood_drip` (drip under the cut), `leg_cleanup` (one more leg),
-`dust_fix` (a small speck, the "tiny" one, 0.3 %); comp = all four on a warmer grade. Shapes and colours: constants
-at the top of the prototype script (`ANT`, `cutG`, `dripG`, `legG`, `dustG`, `SKY_P`, `SKY_C`).
+### 4.3 The stand-in shot: Bottle (`ui/standin.py`) (rev4; Dickson, 11 Dec 2026 17:53 IST: "Bottle")
+Replaces the ant. Drawn with QPainter in code, no image files, at 16:9, from the prototype script's constants (`rect`,
+`ell`, `soft`, `back`, `SCENES.bottle`, `INFO`; coordinates are % of width and height, so they port one to one):
+- **Plate:** a cool grey studio backdrop (radial `#5d646e` to `#2c3036`, floor `#202328` below 80 %), a dark green
+  glass bottle in the middle (`#1f4a33`, lip `#123323`) with its shadow, and one small dust speck at 73 % / 24 %.
+- **Four assets, in this order** (names, files and info lines as the prototype's Assets panel):
+  `label` (cream label `#eadfc4` with a red band `#b3261e`; "PNG still with alpha"), `shine` (two white highlights on
+  glass and neck; "PNG still · 1280x720 · will be upscaled"), `splash` (blue droplets around the base; "ProRes 4444"),
+  `dust_cleanup` (a soft backdrop-coloured patch that removes the speck; the "tiny" one, 0.3 %).
+- **Comp:** label, shine and splash on the bottle over a warmer backdrop (`#8a7458` to `#3b3026`, floor `#2b2219`), no speck.
+- Mattes (style F) are each asset's shapes in white. The difference flash shows the asset's own pixels on black.
+- The stand-in is only ever drawn in the window (tiles, small preview), never written into a video or a project.
+
+### 4.4 Pictures keep their shape; any window, any screen (checkpoint 3; board `Sizes.dc.html`)
+- **Every picture is 16:9 and never stretches.** A tile's picture box keeps its height (presets 26, tiles 32,
+  add-ons 58 px) and full tile width; the 16:9 picture sits centred inside it at the largest size that fits, and the
+  spare room is dark bars (`#0d0e10`, radius 4). Diagrams that are not frames (Style, Speed) fill the box but keep
+  their little frames at 16:9. The same rule for the small preview, the file-row thumbnails and the Projects cards.
+- **The small preview grows with the window:** preview column width = 330 + 17 % of the window width above 1366,
+  at most 480; the player is the column width − 26 at 16:9, height rounded (304 x 171 at 1366, 398 x 224 at 1920). The
+  settings column takes the rest. Heights stay as today; the text rows below the player never get cut.
+- **Minimise, maximise, drag the edge:** the layout follows at once; at the smallest size (1366 x 696) still no scroll bar.
+- **Two screens (per-monitor DPI):** moving the window to a screen with another resolution or Windows scaling (100,
+  125, 150, 175 %) re-fits text, tiles and pictures at once, sharp, with no restart. Use Qt's per-monitor awareness
+  (PySide6 default) with `QGuiApplication.setHighDpiScaleFactorRoundingPolicy(PassThrough)` set before the app starts;
+  draw pictures into pixmaps at the screen's `devicePixelRatio` and redraw them when the window's screen changes.
+  Every size in this card is in logical pixels. The 1366 x 696 minimum is logical too: on a screen too small for it
+  (a 1366 x 768 laptop at 125 % scaling is about 1093 x 614) the window fits the screen and does what the new Fine-tune
+  choice says (Dickson, 11 Dec 2026, by pop-up): **"On a screen too small for the window"**: **Scroll the Shot settings**
+  (default: only that column scrolls, text stays its size) or **Shrink everything to fit** (the whole window is drawn
+  smaller, no scroll bar). Settings key `small_screen` = `"scroll"` (default) / `"shrink"`; on a screen big enough
+  it changes nothing.
+- Applies to the Projects screen and the Fine-tune window too.
+
+### 4.5 Projects screen (checkpoint 4; board `Welcome.dc.html`) (Dickson, 11 Dec 2026 17:44 IST: "One screen, every start")
+- **Every start opens on it.** One screen: welcome and project list in one. Same window as the main window (a stacked
+  page, so size, position and screen are kept). Top bar: "VFX BREAKDOWN TOOL", badge, "Projects", the offline note.
+- **Cards** in a grid, 5 per row at 1366 wide (more on wider windows), card 214 px high: first the **New project**
+  card (amber dashed border, "+", "Name it, then drop in the plate, assets and final comp"), then every project, **last
+  opened first**: a 16:9 still (the first frame of the first shot's newest plate; dark bars, 4.4), the name, "N shots ·
+  last opened <today, 17:40 | yesterday | 8 Dec 2026>", the folder path in grey, and an "other folder" tag for projects
+  outside the projects folder. Click a card: the main window opens on that project's first shot. Up to 9 projects show
+  without a scroll bar at 1366 x 696; with more, only the card grid scrolls.
+- **Which projects** (Dickson, 11 Dec 2026 17:46 IST: "Projects folder + opened ones"): every project in the tool's
+  projects folder (`projects.list_projects(default_projects_root())`), plus every project opened from another folder,
+  remembered in `known_projects.json` beside `settings.json` (`[{path, last_opened}]`). Opening any project writes its
+  `last_opened` there. A remembered folder that no longer has a `project.json` (deleted, drive unplugged) shows its
+  card **greyed** with "Folder not found", cannot be opened, and has a "Remove from list" button that only takes it
+  off this list (Dickson, 11 Dec 2026, by pop-up). When the folder is back, the card is normal again.
+  **Nothing on this screen deletes or moves a file.**
+- Header row: "Your projects", grey "N projects · last opened first · click one to open it", and on the right the button
+  "Open a project from another folder…" (folder picker; the folder must hold `project.json`, else the message "This
+  folder is not a VFX Breakdown Tool project."; it is then remembered and opened).
+- **New project** box: Project name (empty, focused), First shot (prefilled `SH010`), grey line "Saved in the projects
+  folder. You can add more shots later.", Cancel, Create (amber). Create makes `projects/<name>/project.json` and the
+  first shot folder with `projects.Project.create` + `add_shot`, then opens the main window on it. A name already used:
+  "A project with this name already exists." Characters Windows does not allow in folder names are refused with
+  "Use letters, numbers, - and _ only."
+- **First start (no projects):** centred "Welcome. Your projects will show here.", the grey line from the prototype, a
+  New project card, and "Open a project from another folder…".
+- Footer: "Projects folder: <full path>" and the version.
+- Main window: "‹ Projects" (top bar) saves the project and goes back. The sidebar's New / Open open the same New
+  project box and folder picker; Save stays.
+- Stills are made in the worker thread with ffprobe/ffmpeg (one frame, small) and cached in the app's own cache folder,
+  not in the project; until ready a card shows its dark picture box. The screen itself appears at once.
 
 ## 5. What each option does in the video (templates.py, compositor.py, render.py)
 
@@ -243,6 +325,10 @@ extension and `_v###`, `<asset> matte`, `<asset> difference`, `Final comp` (teas
 - **5.10 Also (kept):** `history.json` logs the preset name (or "Custom"), the ten choices, the seed and skipped
   assets; `cli.py` gets `--set key=value` (repeatable) and `--preset clean|clear|show|quick`;
   `tools/make_test_shot.py --tiny` adds an asset changing about 0.3 %.
+- **5.12 No colour change (checkpoint 3, rev4):** remove `before_dim`, `before_saturation` from `Settings`, `WipeSpec`
+  and `wipe_choice.py`, the `emphasize_before` calls in `segments.py` (both export and preview), the two Fine-tune rows
+  and `tests/plan_signature.py`. During a wipe the not-yet-revealed side is the previous frame's pixels exactly. The
+  glow edge line stays (it is a line, not a colour change of a side). The before | after ending was never dimmed.
 - **5.11 Quick preview file (new, `preview_file.py`):** one small file of the **whole** video, breakdown part plus
   the comp, next to the export: `<comp name>_breakdown_v###_preview.mp4`, where v### is the number the next GENERATE
   will use (the preview does not use a number up; a same-named preview is overwritten). Size = half the comp's width
@@ -332,34 +418,136 @@ Screenshots (`docs/screenshots/`, look at each, compare with the prototype): `v0
 3. Pick Wipe → Left → Right, press QUICK PREVIEW, play it, then GENERATE: no options pop-up, the wipes travel
    left to right in both, and it ends "Final comp untouched, verified".
 
-### Checkpoint 3: moving pictures, small preview, handover (large) [ ]
-Section 4.2, then section 7. Tests: with a fake clock, step the small preview through every style × two shapes ×
-all add-ons on and off: the stage list equals the prototype's for the same choices (port 6 fixed cases from the
-prototype script as expected lists), it stops at the end, restarts on a change, the strip parts and marker are right;
-tiles animate only when hovered or picked; CPU of the idle window stays low (no timer work with nothing animating).
+### Checkpoint 3: moving pictures, Bottle stand-in, no stretch, no colour change, easy install (large) [ ] (rewritten by rev4)
+Sections 4.2, 4.3 (Bottle), 4.4, 5.12, then section 7. Keep everything checkpoints 1 and 2 built. Worth doing first:
+split `window.py` (458 lines), `filepanel.py`, `shotsettings.py` below about 250 lines each (CP2 report).
+
+Check targets, worked out before any code:
+
+| Target | Value |
+|---|---|
+| Tile picture shape | 16:9 (± 1 px) inside its box at window widths 1366, 1600, 1920, 2560; bars only on the spare side |
+| Small preview player | 304 x 171 at 1366 wide; 398 x 224 at 1920 (column 424); 454 x 255 from 2249 wide on (column capped at 480) |
+| Screen scaling | at 100 %, 125 %, 150 % (`QT_SCALE_FACTOR` offscreen): 1366 x 696 logical, no scroll bar, nothing cut except file names. A screen of 1093 x 614 logical: "scroll" = only the Shot settings column scrolls; "shrink" = no scroll bar anywhere |
+| No colour change | a wipe frame's not-yet-revealed side equals the previous frame exactly (max pixel difference 0), every shape except grading's soft band and the edge line / glow pixels |
+| Settings | `before_dim` / `before_saturation` gone from `Settings`, Fine-tune and render.log; an old file holding them loads |
+| Clean equals v0.3 | still identical (the comparison leaves out only the two removed keys) |
+| ZIP | holds `VFXBreakdownTool/bin/ffmpeg.exe`, `ffprobe.exe`, `FFMPEG_LICENSE.txt`, `FFMPEG_SOURCE.txt`; size reported |
+| Python link | `https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe` is the only Python link in README.md, README.txt and run_windows.bat |
+| Clicks, ZIP received to first breakdown | 14 or fewer (count in section 7), plus at most 2 Windows safety prompts |
+
+Tests: with a fake clock, step the small preview through every style × two shapes × all add-ons on and off: the stage
+list equals the prototype's for the same choices (port 6 fixed cases from the prototype script as expected lists), it
+stops at the end, restarts on a change, the strip parts and marker are right; it starts playing when the window opens
+with no shot loaded; hovered and picked tiles animate, others rest on their middle frame; with the window minimised no
+timer runs. Resize the window offscreen to the four widths and three scales of the table and measure every picture.
+Render a wipe with the old 11 Dec settings file and check the no-colour-change target. Build the ZIP, unzip it into a
+temp folder, check the tree, the two exe files' sha256 against `FFMPEG_SOURCE.txt`, and that it imports.
 Full check kit, all tests of checkpoints 1 and 2 again, once.
 Screenshots: `v04_preview_wipe`, `v04_preview_split_E`, `v04_preview_before_after`, `v04_preview_label_bar`,
-`v04_preview_ended`, `v04_tiles_hover`.
-**Dickson's rows:**
-1. Move the mouse over the tiles: each picture plays what that choice does.
-2. The small preview plays your whole video once, then "Play again". Switch on Label bar and Skip tiny, pick Scale
-   up: each one shows in the preview straight away.
-3. The artist installs from `VFX_Breakdown_Tool_v0.4.zip` on a fresh PC, sees the same window and font, and renders a shot.
+`v04_preview_ended`, `v04_tiles_hover`, `v04_main_1920_letterbox`, `v04_main_scale150`, `v04_frame_no_dim`.
+**Dickson's rows** (no files to prepare):
+1. Unzip `VFX_Breakdown_Tool_v0.4.zip` to a new folder, double-click `run_windows.bat` (nothing to copy into `bin`).
+   It opens by itself; the desktop now has a "VFX Breakdown Tool" icon. Note how many clicks it took.
+2. Open your ANT_SPOT shot (or any project). Without pressing anything, the small preview plays a bottle shot and the
+   picked tiles move; hover any tile and it plays what it does. Switch on Label bar and Skip tiny, pick Scale up: each
+   shows in the preview at once.
+3. Maximise, restore and drag the window edge, then (if you have two screens) drag it to the other screen: no picture
+   ever looks squashed or stretched, nothing is cut, and the preview is bigger when the window is bigger.
+(Row for the artist, later: installs from the ZIP on a fresh PC with only the Python link, and renders a shot.)
+
+### Checkpoints 3 and 4 in two lanes (Dickson, 11 Dec 2026, by pop-up: "run in multi lane")
+- **Lane C** = checkpoint 3, branch `build-v0.4-c`. Owns everything checkpoint 3 names, including the 16:9 picture
+  helper (`ui/letterbox.py`, suggested), which it **pushes first**, at once, so Lane D can merge it.
+- **Lane D** = checkpoint 4, branch `build-v0.4-d`. Owns `ui/projects_screen.py`, `ui/project_card.py`,
+  `ui/new_project.py`, `known_projects.py`; in `window.py` only the stacked page and the "‹ Projects" button; in the
+  sidebar only New / Open wiring. Merges `origin/build-v0.4-c` (the helper first, then C's final); never edits C's files.
+- **Order of joining:** C joins first. D then merges C's final, runs the full check of checkpoints 1 to 4, and reports.
+  A contract question: stop and message the Desk. The Desk starts both lanes from the joined `build-v0.4-b` state.
+
+### Checkpoint 4: Projects screen (medium) [ ] (new in rev4)
+Section 4.5. It uses 4.4's picture rules through Lane C's helper. New files under `breakdown_tool/ui/` (suggested:
+`projects_screen.py`, `project_card.py`, `new_project.py`) and `breakdown_tool/known_projects.py`; the main window only
+gains the "‹ Projects" button and the page switch.
+
+Check targets:
+
+| Target | Value |
+|---|---|
+| List | N project folders + M remembered from elsewhere = N + M cards + the New project card, last opened first |
+| Fits | 9 projects at 1366 x 696: no scroll bar; 20 projects: only the card grid scrolls |
+| Create | "New project" with `TEST_A` / `SH010` makes `projects/TEST_A/project.json` and the shot folder, opens the main window; restart: TEST_A is the first card |
+| Safety | no file is deleted, moved or renamed by anything on this screen (test compares the folder trees before and after) |
+| Missing | a remembered folder that was deleted: greyed card "Folder not found"; "Remove from list" removes only the list entry; folder back = normal card |
+
+Tests: drive the screen offscreen with a temp projects folder (0, 3, 9, 20 projects; 2 remembered from another
+folder, one of them deleted): card count and order, "other folder" tags, the first-start view at 0, New project
+(good name, used name, bad characters), Open from another folder (good and not-a-project), "‹ Projects" back and
+forth keeps the window size, stills appear later without blocking. Checkpoints 1 to 3 tests again, once.
+Screenshots: `v04_projects`, `v04_projects_first_start`, `v04_projects_new`.
+**Dickson's rows** (no files to prepare):
+1. Start the tool: it opens on Projects, with your projects as cards, the last one you opened first.
+2. Click New project, type `TEST_A`, Create: the main window opens, already playing its preview. Press "‹ Projects":
+   TEST_A is now the first card.
+3. Close the tool and start it again from the desktop icon: Projects again, TEST_A first. (Delete the TEST_A folder
+   yourself afterwards if you like; the tool never deletes anything.)
+
+### Easier rows for the earlier checkpoints (rev4 note)
+The six rows of checkpoints 1 and 2 need the ant shot and the two .bat files. Once checkpoint 3 is in, they can be
+replaced by: CP1 row 3 (direction .bat) → hover the four Direction tiles and watch the small preview; CP1 row 1
+(presets .bat) → click each preset tile and watch the small preview; CP2 rows 1 and 2 stay (no files); CP1 row 2 and
+CP2 row 3 (a real QUICK PREVIEW and GENERATE) stay, on a shot he already has. The Desk decides which set to send.
 
 **Rollback:** every checkpoint is its own commits on the build branch; nothing is on main until the Desk merges after
-checkpoint 3. To go back: keep using the v0.3 ZIP (a v0.4 `settings.json` is safe for it), or revert that
-checkpoint's commits. No live service, no data change.
+checkpoint 4. To go back: keep using the v0.3 ZIP (a v0.4 `settings.json` is safe for it), or revert that
+checkpoint's commits. `known_projects.json` is a new file v0.3 ignores; projects made by v0.4 open in v0.3. No live
+service, no data change.
 
-## 7. Version, docs and ZIP (checkpoint 3)
+## 7. Version, docs and ZIP (checkpoint 3; install part rewritten by rev4)
 
 - `breakdown_tool/__init__.py` `__version__ = "0.4"` (badge and footer read it).
 - README.md: v0.4 status; "How to use" rewritten for the one window (preset first, tabs, QUICK PREVIEW, GENERATE);
   the label-bar wording (5.8); the quick preview file and that it is never the export; Files list.
-- README.txt (CRLF): version 0.4, "New in 0.4", the same How-to.
+- README.txt (CRLF): version 0.4, "New in 0.4", the same How-to, and the **short install** below.
 - CLAUDE.md "Commands": add `--preset`, `--set`, `--preview`.
 - `tools/build_handover_zip.py` writes `dist/VFX_Breakdown_Tool_v0.4.zip` (version from `__version__`), same tree
-  and CRLF rules as v0.3, plus `breakdown_tool/fonts/` and the new modules. Do not commit the ZIP. Unzip into a temp
-  folder, check the tree and that it imports.
+  and CRLF rules as v0.3, plus `breakdown_tool/fonts/`, the new modules, and **FFmpeg**: `bin/ffmpeg.exe`,
+  `bin/ffprobe.exe`, `bin/FFMPEG_LICENSE.txt` (the build's own licence file) and `bin/FFMPEG_SOURCE.txt` (where the
+  build came from, its version, the sha256 of both exe files, and where its source code is offered). Drop
+  `PUT_FFMPEG_HERE.txt`. The exe files are not committed to git (size): the build script reads them from a local
+  folder given with `--ffmpeg-dir` and refuses to build without them. Do not commit the ZIP.
+  **Which FFmpeg:** the Windows 64-bit "release essentials" build from gyan.dev (the build README.txt already named;
+  it has libx264, which 5.11 needs). **Stop and ask if** it cannot be fetched in the build session or has no libx264.
+- **Python, the only install** (Dickson, 11 Dec 2026): every Python link anywhere (README.md, README.txt,
+  run_windows.bat messages) is the direct installer, which downloads the moment it is opened:
+  `https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe`. No "Add python.exe to PATH" tick: the
+  installer's defaults install the `py` launcher, which run_windows.bat already tries first (Dickson, 17:46 IST:
+  "Yes, no tick needed"). Its "Python was not found" message gives the link and says "install it with the default
+  settings, then double-click run_windows.bat again".
+- **run_windows.bat:** the FFmpeg check now looks only in `bin` and, if missing, says "The bin folder is incomplete:
+  unzip the whole ZIP again." First start, after the libraries install: create a desktop shortcut "VFX Breakdown
+  Tool" to `run_windows.bat` (start in the program folder, the tool's icon if one exists), only if none exists; offline
+  (PowerShell `WScript.Shell`, no download). Dickson, 17:46 IST: "Yes, make a shortcut".
+- **Click count, "ZIP received" to "first breakdown"** (write the real count in the report, measured in a Windows run
+  if one is possible, else counted from the steps):
+
+  | Step | Clicks |
+  |---|---|
+  | Open the Python link (it downloads) | 1 |
+  | Open the downloaded installer | 1 |
+  | Install Now | 1 |
+  | Windows asks "allow changes?" → Yes (only if it asks) | (1) |
+  | Close | 1 |
+  | Right-click the ZIP → Extract All… → Extract (the folder opens by itself) | 3 |
+  | Double-click `run_windows.bat` (Windows may warn once about a downloaded file → Run) | 1 (+1) |
+  | First start sets up for 1 to 3 minutes, then opens on Projects. New project → type a name → Create | 2 |
+  | Drop the plate, the assets, the final comp on their panels | 3 |
+  | GENERATE | 1 |
+  | **Total** | **14**, plus at most 2 Windows prompts |
+
+  Before rev4 the same path also needed the FFmpeg download page, a second ZIP, finding two files, copying them into
+  `bin`, finding Python on a download page and ticking PATH: about 30 clicks.
+- Unzip the ZIP into a temp folder, check the tree and that it imports.
 
 ## 8. Report
 
@@ -520,3 +708,22 @@ From rev3:
     from 60 %; grading feather 0.6 and 1.3x slower; skip-tiny measure and 1 % limit, never skip all; difference flash
     0.3 s on black; label bar text, "|" separator, size; pacing presets also set the hold after each wipe; presets do
     not overwrite the Custom values; `--set` and `--tiny` are for testing.
+
+From rev4 (11 Dec 2026, Plan v0.4 rev4; Dickson answered by pop-up: Bottle, built-in only, one Projects screen every
+start, projects folder + opened ones, preview grows, desktop shortcut, no PATH tick, two lanes, small-screen choice,
+greyed missing projects, prototype approved):
+20. Bottle stand-in colours, shapes and asset names are read off the approved prototype script (`SCENES.bottle`); the
+    tiny asset is a clean-up patch that removes a dust speck (instead of adding one).
+21. Tile pictures letterbox inside the current box heights (26 / 32 / 58 px); the boxes keep their heights, so pictures
+    are smaller than the stretched ones of checkpoint 2.
+22. Preview column grows by 17 % of the extra width, capped at 480 (player 454 x 255 at most).
+23. Per-monitor scaling through Qt's own support (PassThrough rounding); all sizes logical.
+24. FFmpeg = gyan.dev "release essentials" 64-bit build, with its licence and a source note, kept out of git and fed
+    to the ZIP script by `--ffmpeg-dir`.
+25. Click count 14 (plus at most 2 Windows prompts), from the steps in section 7; the real count is measured on Windows.
+26. Remembered projects live in `known_projects.json` beside `settings.json`; stills are cached outside the project.
+27. New project asks a name and a first shot (`SH010`); names allow letters, numbers, - and _ only.
+28. The sidebar keeps New / Open / Save; New and Open open the same box and picker as the Projects screen.
+29. Checkpoint 1 and 2 rows can be replaced by easier in-window rows once checkpoint 3 is in (section 6 note).
+30. Dickson first chose "one after the other" for checkpoints 3 and 4, then, in his next answer, "run in multi lane";
+    the card follows the later answer (two lanes C and D). The Desk may confirm.
