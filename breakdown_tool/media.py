@@ -525,10 +525,38 @@ def _run_hashes(cmd: list, stop: Optional[threading.Event]) -> list[str]:
                 proc.communicate()
                 raise RuntimeError("Cancelled by user.")
     if proc.returncode != 0:
+        log("HASH failed: " + " ".join(cmd) + "\n" + err_text)
         raise RuntimeError("framemd5 failed:\n" + err_text)
     hashes = []
     for line in out_text.splitlines():
         if line.startswith("#") or not line.strip():
             continue
         hashes.append(line.split(",")[-1].strip())
+    if not hashes:      # rc 0 but no frames: keep FFmpeg's own words so the cause can be read in render.log
+        log("HASH returned 0 frames: " + " ".join(cmd) + f"\n  stdout: {out_text.strip()[:500]!r}\n  stderr: {err_text.strip()[:1000]!r}")
     return hashes
+
+
+def tail_hashes(path: str, start: int, count: int, fps: float, stop: Optional[threading.Event] = None,
+                expect: Optional[list] = None) -> tuple[list[str], str]:
+    """Frame hashes of frames start .. start+count-1, read three ways in turn until one gives `count` frames (and, when
+    `expect` is given, the right ones): a seek (fast), the select filter, then every frame of the file sliced.
+    The three behave the same in theory; FFmpeg builds differ in practice. Returns (hashes, which way worked or 'none')."""
+    ways = [("seek", lambda: frame_hashes(path, start, count, stop, seek_fps=fps)),
+            ("select", lambda: frame_hashes(path, start, count, stop)),
+            ("all frames", lambda: frame_hashes(path, stop=stop)[start:start + count])]
+    best: list[str] = []
+    for name, way in ways:
+        try:
+            got = way()
+        except RuntimeError as e:
+            if "Cancelled" in str(e):
+                raise
+            log(f"HASH way '{name}' failed: {e}")
+            continue
+        log(f"HASH way '{name}': {len(got)} of {count} frames")
+        if len(got) == count and (expect is None or got == expect):
+            return got, name
+        if len(got) > len(best):
+            best = got
+    return best, "none"

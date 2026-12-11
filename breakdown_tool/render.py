@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Callable, Optional
 
 from . import media
-from .media import concat_copy, frame_hashes, probe
+from .media import concat_copy, frame_hashes, probe, tail_hashes
 from .parallel import EncodeSpec, draw_parts
 from .settings import Settings
 from .project import Shot
@@ -152,12 +152,17 @@ def _render_once(shot, plan, output_path, progress, verify, cancel, st, plain, t
             t1 = time.time()
             try:
                 orig = orig_future.result()
-                outp = frame_hashes(output_path, start=breakdown_frames, count=len(orig), seek_fps=shot.comp.fps_float)
-                if outp != orig:    # a seek that lands a frame off must not decide: check again the slow, exact way
-                    outp = frame_hashes(output_path, start=breakdown_frames, count=len(orig))
-                verified = (orig == outp) and len(orig) > 0 and len(outp) == len(orig)
-                media.log(f"VERIFY: comp {len(orig)} hashes, output tail {len(outp)} hashes, identical={verified}")
-                if not verified:
+                outp, how = tail_hashes(output_path, breakdown_frames, len(orig), shot.comp.fps_float, stop_hash, expect=orig)
+                if len(outp) != len(orig) or not orig:
+                    # FFmpeg did not hand over the frames: that is "could not check", never "the comp differs"
+                    media.log(f"VERIFY: could not read the comp section back: {len(outp)} of {len(orig)} frames (see HASH lines above)")
+                    warnings.append(f"Could not verify the final comp section: FFmpeg gave {len(outp)} of {len(orig)} frames "
+                                    f"when reading it back. See {media.LOG_PATH} (HASH lines).")
+                    verified = None
+                else:
+                    verified = orig == outp
+                    media.log(f"VERIFY: comp {len(orig)} hashes, output tail {len(outp)} hashes (read by: {how}), identical={verified}")
+                if verified is False:
                     warnings.append("Verification FAILED: the final comp section does not hash-match the original. "
                                     "Please report this; do not deliver the file.")
             except Exception as e:  # noqa: BLE001
