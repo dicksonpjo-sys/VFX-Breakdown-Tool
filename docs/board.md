@@ -1,14 +1,17 @@
 # Board — now
 
-Written by the Desk only, rewritten every session. Last written 12 Dec 2026 00:43 IST.
+Written by the Desk only, rewritten every session. Last written 12 Dec 2026 00:47 IST.
 
 ## Your next step
 
-**Open the chat named `VFX Breakdown Tool · Desk`** (the 5th, started 12 Dec 2026 00:43 IST). Finish your test of v0.5 test ZIP 3
-(step 1 icon, step 2 the About tab, step 4 `check_ffmpeg.bat` -> `ffmpeg_check.txt`) and tell that chat what worked and
-what did not. The drag failure is already noted; it and the cut-off buttons are fixed together after your test.
+**Stay in this chat (`VFX Breakdown Tool · Desk`, the 5th).** Finish your test of v0.5 test ZIP 3
+(step 1 icon, step 2 the About tab, step 4 `check_ffmpeg.bat` -> `ffmpeg_check.txt`) and tell this chat what worked and
+what did not, with `ffmpeg_check.txt` attached. The drag failure is already noted; it and the cut-off buttons are fixed together after your test.
 
 For the next Desk:
+- 12 Dec 2026 00:47 IST: the 5th Desk (session_01SRrqnSwcVcnL6tjTPnettw) took over. Tidy pass: archived the 4th Desk (work
+  pushed, f6c4802); told Build v0.5 A and B to report to this session from now on (A: stay parked; B: wait for the fix
+  round). Branches unchanged since the handover (ship 44df4d2, b 1cac414, a 0d751df). Handover items 1-6 below still stand.
 - 12 Dec 2026 00:43 IST: **HANDOVER from the 4th Desk (244k tokens, over the 150k setting).** State:
   1. **v0.5 ship** = `build-v0.5-ship` 44df4d2 (B), Desk-checked (see 00:5x note below), test ZIP 3 on Dickson's PC (window
      shows v0.5). **Dickson's test so far:** row 3 **FAILED: "Unable to move the files in the assets"** (real mouse drag on
@@ -185,12 +188,11 @@ For the next Desk:
 
 | Chat | State | Doing |
 |---|---|---|
-| `VFX Breakdown Tool · Desk` (the 5th) | open, THE Desk | Takes over from the 4th |
-| `VFX Breakdown Tool · Desk (11-12 Dec, 4th, closed)` | closed | Ran v0.5 speed, then the cut-down v0.5 ship; archive it in the tidy pass |
+| `VFX Breakdown Tool · Desk` (the 5th) | open, THE Desk | Waiting for Dickson's test ZIP 3 rows and `ffmpeg_check.txt` |
 | `VFX Breakdown Tool · Build v0.5 A` | done, parked | CPU speed (`build-v0.5-a` 0d751df) = v0.6 material |
 | `VFX Breakdown Tool · Build v0.5 B` | waiting for the fix round | v0.5 ship at `build-v0.5-ship` 44df4d2; drag fails on Windows; `build-v0.5-b` 1cac414 = v0.6 base |
 
-Archived: everything else, incl. the 3rd Desk, Build v0.4 A-D, Plan v0.4 rev2-rev4, Plan v0.5. Do not start work in an archived chat; ask the Desk.
+Archived: everything else, incl. the 3rd and 4th Desks, Build v0.4 A-D, Plan v0.4 rev2-rev4, Plan v0.5. Do not start work in an archived chat; ask the Desk.
 
 ## Where to see it
 
