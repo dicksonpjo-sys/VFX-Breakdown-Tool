@@ -19,6 +19,11 @@ def test_check_ffmpeg_writes_report_and_all_ways_match(tmp_path):
     ways = re.findall(r"^way (\d) .*\[list\] MATCHES comp: (yes|no)$", text, re.M)
     assert [w for w, _ in ways] == ["1", "2", "3", "4", "5"] and all(v == "yes" for _, v in ways), ways
     assert "ONE STRING" in text
+    for want in ("part.mov decoded alone: 24 frames (expected 24)", "joined.mov: 48 frames in total",
+                 "joined.mov: first comp hash is at position 24 (expected 24)", "part_piped.mov: 24 frames decoded (expected 24)",
+                 "joined_piped.mov: first comp hash is at position 24 (expected 24)"):
+        assert want in text, want
+    assert text.count("match the comp in order: yes") == 2
 
 
 def test_bat_runs_the_tool():

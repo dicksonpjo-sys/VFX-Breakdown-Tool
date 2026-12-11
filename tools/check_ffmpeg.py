@@ -4,7 +4,7 @@
 
 It makes a 24-frame ProRes part and comp in a temp folder, joins them like media.concat_copy, then reads the comp's
 frame hashes back out of the joined file five ways (as a Popen list, like the tool does, and again as one string) and
-says for each whether it MATCHES the comp. Offline. Imports only media.ffmpeg() / ffprobe() / _POPEN_FLAGS."""
+says for each whether it MATCHES the comp. Offline. Imports only media.ffmpeg() / ffprobe() / _POPEN_FLAGS (and numpy, to draw frames)."""
 from __future__ import annotations
 
 import os
@@ -16,6 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+import numpy as np  # noqa: E402
 from breakdown_tool import media  # noqa: E402
 
 N = 24
@@ -60,6 +61,48 @@ def report_hashes(name: str, out: str, original: list[str], take_last: int | Non
     for x in h:
         put("  " + x)
     put(f"{name} MATCHES comp: {'yes' if h == original and len(h) == N else 'no'}")
+
+
+def where_comp_starts(label: str, ff: str, path: str, original: list[str]):
+    """(g) Hash every frame of `path`; say how many there are and where the comp's frames start inside the list."""
+    _, out, _ = run(f"framemd5 of {label}, all frames", [ff, "-v", "error", "-nostdin", "-i", path, "-an", "-f", "framemd5", "-"], quiet_out=True)
+    h = hashes_of(out or "")
+    put(f"{label}: {len(h)} frames in total")
+    pos = h.index(original[0]) if original and original[0] in h else None
+    put(f"{label}: first comp hash is at position {pos if pos is not None else 'not found'} (expected {N})")
+    if pos is not None:
+        put(f"{label}: the {N} frames from there match the comp in order: {'yes' if h[pos:pos + N] == original else 'no'}; "
+            f"frames after them: {len(h) - pos - N}")
+
+
+def piped_part(ff: str, fp: str, path: str):
+    """(g) Encode a part the way the tool really does (FrameWriter): rgb24 frames piped on stdin, -r 24/1 before and after -i -."""
+    W, H = 1920, 1080
+    cmd = [ff, "-v", "error", "-nostdin", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", "24/1", "-i", "-",
+           "-an", "-r", "24/1", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+           "-c:v", "prores_ks", "-profile:v", "3", "-pix_fmt", "yuv422p10le", "-vendor", "apl0", "-video_track_timescale", "12288", path]
+    put("--- encode part_piped.mov the way the tool does (rawvideo rgb24 on stdin, 24 numpy-drawn frames)")
+    put("command (list): " + subprocess.list2cmdline(cmd))
+    x = np.linspace(0, 255, W, dtype=np.uint8)[None, :]
+    try:
+        p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, **media._POPEN_FLAGS)
+        for i in range(N):
+            fr = np.zeros((H, W, 3), np.uint8)
+            fr[:, :, 0] = x
+            fr[:, :, 1] = (i * 10) % 256
+            fr[:, :, 2] = np.linspace(0, 255, H, dtype=np.uint8)[:, None]
+            p.stdin.write(fr.tobytes())
+        p.stdin.close()
+        _, err = p.communicate()
+        put(f"frames written: {N}   return code: {p.returncode}\nstderr:\n{err.decode(errors='replace').rstrip()}")
+    except Exception as e:  # noqa: BLE001
+        put(f"could not run: {type(e).__name__}: {e}")
+        return
+    run("ffprobe -count_frames part_piped.mov", [fp, "-v", "error", "-select_streams", "v:0", "-count_frames", "-show_entries",
+                                                  "stream=nb_read_frames", "-of", "default=nw=1", path])
+    _, out, _ = run("framemd5 of part_piped.mov, all frames", [ff, "-v", "error", "-nostdin", "-i", path, "-an", "-f", "framemd5", "-"], quiet_out=True)
+    n = len(hashes_of(out or ""))
+    put(f"part_piped.mov: {n} frames decoded (expected {N}){'' if n == N else '   <-- OFF BY ' + str(n - N)}")
 
 
 def main(argv=None) -> int:
@@ -116,6 +159,23 @@ def main(argv=None) -> int:
                 report_hashes(f"way {name}" + (" [string]" if as_string else " [list]"), out or "", original, last)
         put("")
         run("ffmpeg -v info -i joined.mov -f null -", [ff, "-v", "info", "-nostdin", "-i", joined, "-f", "null", "-"])
+        put("")
+        put("===== (g) where does the comp start?")
+        _, out, _ = run("framemd5 of part.mov alone", [*base, "-i", part, "-an", *tail], quiet_out=True)
+        put(f"part.mov decoded alone: {len(hashes_of(out or ''))} frames (expected {N})")
+        where_comp_starts("joined.mov", ff, joined, original)
+        piped = os.path.join(d, "part_piped.mov")
+        piped_part(ff, fp, piped)
+        if os.path.exists(piped):
+            lst2 = os.path.join(d, "joined_piped.mov") + ".concat.txt"
+            with open(lst2, "w", encoding="utf-8") as f:
+                for p in (piped, comp):
+                    f.write("file '" + str(Path(p).resolve()).replace("\\", "/").replace("'", "'\\''") + "'\n")
+            jp = os.path.join(d, "joined_piped.mov")
+            run("join part_piped + comp, -c copy", [ff, "-v", "error", "-nostdin", "-y", "-f", "concat", "-safe", "0", "-i", lst2, "-c", "copy",
+                                                      "-map", "0:v:0", "-an", "-movflags", "+faststart", jp])
+            if os.path.exists(jp):
+                where_comp_starts("joined_piped.mov", ff, jp, original)
     out_path.write_text("\n".join(LINES) + "\n", encoding="utf-8")
     print(f"Done: send {out_path.name} to the Desk")
     return 0
