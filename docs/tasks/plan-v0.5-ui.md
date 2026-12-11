@@ -44,7 +44,7 @@ Write app code; change the render, the video or the final comp path; start v0.6 
 
 Design page (today beside proposed, Dickson's picks marked): https://claude.ai/artifact/UKQf86EiKZes6QpaVC5yH4
 (source `docs/design/v0.5-ui/`). Dickson's picks, 12 Dec 2026: steps **Option A** (clicked on the page, 02:13 IST),
-Settings menu **Fine-tune + small screen + About**, About fold **one "Older updates (n)" row**, Assets buttons **two rows**.
+Settings menu **Fine-tune + small screen + About**, About fold **one "Older updates (n)" row**, Assets buttons **two rows**, changed by Dickson at 02:30 IST to **option B: one row, shorter words**.
 Nothing here touches the render, the video or the final comp path. Colours are the tokens in `breakdown_tool/app.py`
 (ACCENT #f0a62b, ON_ACCENT #1a1205, INPUT_BG #1e1f22, BORDER #36373c, TEXT #e4e5e8, TEXT_2 #a0a3ab, tile-on #2e2a22).
 
@@ -96,11 +96,16 @@ Nothing here touches the render, the video or the final comp path. Colours are t
    Check: with the real releases.json: 3 release labels, no fold row. With a test list of 5 releases: 3 labels visible,
    row text "▸ Older updates (2)", after a click 5 visible and "▾", after a second click 3 visible.
 
-### U4. Assets buttons in two rows — `ui/filepanel.py` (the Assets panel only)
-1. Row 1: "Add files…", "Open folder", stretch. Row 2: "Reset to name order", stretch. 6 px between the rows.
-   Same ghost kind, height 26, same actions as today.
-   Check (1366 x 696, scale 1.0 and 1.25): every visible button in the Assets panel has width >= its sizeHint width;
-   no scroll bar outside the asset list.
+### U4. Assets buttons in one row, shorter words (Option B) — `ui/filepanel.py` (the Assets panel only)
+Changed by Dickson, 12 Dec 2026 02:30 IST: option B (one row, short text), not two rows.
+1. One row, same order and actions as today: **"Add…"** (was "Add files…"), **"A–Z order"** (was "Reset to name order";
+   the dash is an en dash U+2013), **"Open folder"**; then a stretch. Spacing 6 px (was 8). Ghost kind, height 26,
+   side padding `0 10px` on these three only (was 14 px from the style sheet).
+   Tooltips (hover text, not drawn in any video): "Add files…" on Add…, "Put the assets back in name order" on A–Z order.
+2. Measured with the app's style sheet at scale 1.0: 56 + 78 + 89 + 2 x 6 = 235 px, room about 266 px. (With today's
+   14 px padding it would be 263 px: too tight, hence the 10 px.)
+   Check (1366 x 696, scale 1.0 and 1.25): every visible button in the Assets panel has width >= its sizeHint width,
+   all three on one row (same y); no scroll bar outside the asset list.
 
 ### U5. Release notes (suggestion; the Desk decides)
 Add to the v0.5 entry of `releases.json`: "Changed: The two steps in Shot settings look like buttons." and
@@ -111,7 +116,8 @@ Add to the v0.5 entry of `releases.json`: "Changed: The two steps in Shot settin
   the mouse lights up; clicking each opens it.
 - R2. Menu bar File | Settings | Help: Settings holds Fine-tune numbers, the small-screen choice and About; About opens in
   its own window and shows the newest updates.
-- R3. Assets panel: "Add files…", "Open folder" and "Reset to name order" are fully readable at your window size.
+- R3. Assets panel: "Add…", "A–Z order" and "Open folder" sit on one row, fully readable at your window size; A–Z order
+  puts the assets back in name order.
 
 ## How to ask for small look changes (note for Dickson; the Desk places it in `docs/about-dickson.md`)
 
@@ -132,7 +138,8 @@ Add to the v0.5 entry of `releases.json`: "Changed: The two steps in Shot settin
 - Design page https://claude.ai/artifact/UKQf86EiKZes6QpaVC5yH4 (source `docs/design/v0.5-ui/`; links the v0.4 prototype;
   page has a small database only for the step pick: `picks/steps` = option A).
 - Dickson's picks: steps Option A (on the page), Settings menu = Fine-tune + small screen + About (About leaves the tabs),
-  About fold = one "Older updates (n)" row, Assets buttons = two rows. Spec items U1-U4 (+ U5 suggestion) and rows R1-R3 above.
+  About fold = one "Older updates (n)" row, Assets buttons = option B, one row "Add…" / "A–Z order" / "Open folder"
+  (Dickson changed it from two rows at 02:30 IST; measured 235 of ~266 px with 10 px padding). Spec items U1-U4 (+ U5 suggestion) and rows R1-R3 above.
 - Readings (offscreen on `build-v0.5-ship` 44df4d2, 1366 x 696): Step 2 label cut; Assets buttons 83 px each vs 91/145/97 needed.
 - Not done: no app code (as the card says). Not measured: Option A's real fit in Qt (estimated ~430 of 510 px from text
   widths); the Build check in U1 proves it. The drag-to-reorder fix is not in this card (Desk's fix round item a).
