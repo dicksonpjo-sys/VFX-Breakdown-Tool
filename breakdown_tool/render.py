@@ -155,6 +155,7 @@ def _render_once(shot, plan, output_path, progress, verify, cancel, st, plain, t
                 outp, how = tail_hashes(output_path, breakdown_frames, len(orig), shot.comp.fps_float, stop_hash, expect=orig)
                 if len(outp) != len(orig) or not orig:
                     # FFmpeg did not hand over the frames: that is "could not check", never "the comp differs"
+                    media.diagnose_file(output_path)
                     media.log(f"VERIFY: could not read the comp section back: {len(outp)} of {len(orig)} frames (see HASH lines above)")
                     warnings.append(f"Could not verify the final comp section: FFmpeg gave {len(outp)} of {len(orig)} frames "
                                     f"when reading it back. See {media.LOG_PATH} (HASH lines).")

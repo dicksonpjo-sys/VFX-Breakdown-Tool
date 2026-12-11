@@ -290,3 +290,20 @@ My next step for Dickson is the Desk.
    Also measured: `prores_ks -bits_per_mb 1500` (still ks): 1080p noisy 2.74 s, 41.3 dB vs ks, 34.2 vs source, files 35 MB.
    Desk decides: keep aw (default), or turn `fast_encoding` off for ProRes, or add `-bits_per_mb` to ks.
 3. Previews: accepted as faster than v0.4 (3.2 vs 4.0 s, 9.9 vs 15.1 s here). Deviations accepted as ruled.
+
+### Report: fix round, empty tail hash on Windows (Build v0.5 A, 11 Dec 2026, evening IST)
+
+Dickson's Windows run (BtbN master `ffmpeg.exe`, 16 cores, path with spaces): the 72 hashes of the original comp came back, but
+the output tail came back with 0 hashes (rc 0) by both the seek and the select way, on the plain and the fast path, so every
+render was re-made once for nothing. **Not reproduced here.** With the BtbN `ffmpeg-master-latest-linux64-gpl` build
+(`N-129876-gaf226e2171-20261211`) on the 1080p ProRes speed-test export: select tail = 72 hashes, seek tail = 72, apt FFmpeg 6.1.1
+select = 72. So the build alone is not the cause; the cause is something only seen on the Windows run (suspects left: the
+Windows pipe / `communicate` loop, quoting, or the joined file itself being unreadable past the join there).
+Changes (commit in the Desk message): `media.tail_hashes` reads the tail three ways in turn (seek, select, every frame sliced)
+and takes the first that gives all frames; 0 frames (or a wrong count) is now "could not verify" (comp_verified = None, a warning
+that says so), never "FAILED" and never a plain-path re-render; `render.log` gets `HASH ... returned 0 frames` with the command,
+stdout and stderr, and `DIAG` lines (what FFmpeg decodes from the joined file, ffprobe counts, FFmpeg version).
+`tests/test_verify_tail.py`: exact tail on FFmpeg from PATH (path with spaces), the same again with a second build when
+`VFX_TEST_FFMPEG_ALT=<path to ffmpeg>` is set, and the zero-frames case. Ran: 2 passed with PATH FFmpeg; the ALT run was
+done by hand (three commands above) because only that was allowed here. test_renders + test_verify_tail: 59 passed.
+Next: Dickson runs `speed_test.bat` once on this commit and sends `render.log` (the `HASH` and `DIAG` lines).

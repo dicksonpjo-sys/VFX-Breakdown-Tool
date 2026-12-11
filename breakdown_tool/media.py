@@ -537,6 +537,23 @@ def _run_hashes(cmd: list, stop: Optional[threading.Event]) -> list[str]:
     return hashes
 
 
+def diagnose_file(path: str):
+    """Write to render.log what FFmpeg really decodes from `path` (used when the tail check comes back empty):
+    the frames it can decode, the streams, and any warning it prints. Never raises."""
+    try:
+        r = subprocess.run([ffmpeg(), "-v", "warning", "-nostdin", "-i", path, "-an", "-f", "null", "-"],
+                           capture_output=True, text=True, timeout=300, **popen_flags())
+        log(f"DIAG decode of {path}: rc={r.returncode} stderr: {r.stderr.strip()[-1500:]!r}")
+        r = subprocess.run([ffprobe(), "-v", "error", "-count_frames", "-select_streams", "v:0", "-show_entries",
+                            "stream=codec_name,nb_frames,nb_read_frames,avg_frame_rate,r_frame_rate,time_base,duration",
+                            "-of", "default=nw=1", path], capture_output=True, text=True, timeout=300, **popen_flags())
+        log("DIAG probe: " + r.stdout.strip().replace("\n", " ") + f" stderr: {r.stderr.strip()[-500:]!r}")
+        r = subprocess.run([ffmpeg(), "-version"], capture_output=True, text=True, timeout=30, **popen_flags())
+        log("DIAG ffmpeg: " + r.stdout.splitlines()[0] if r.stdout else "DIAG ffmpeg: ?")
+    except Exception as e:  # noqa: BLE001
+        log(f"DIAG failed: {e}")
+
+
 def tail_hashes(path: str, start: int, count: int, fps: float, stop: Optional[threading.Event] = None,
                 expect: Optional[list] = None) -> tuple[list[str], str]:
     """Frame hashes of frames start .. start+count-1, read three ways in turn until one gives `count` frames (and, when
