@@ -377,7 +377,7 @@ Lane A was edited.
 (three matching panels), `shotsettings.py` (presets + three tabs), `tiles.py`, `pics.py` + `reveal.py` + `standin.py`
 (still pictures drawn from the stand-in ant), `previewpanel.py` (resting small preview, strip, "Now:", 7 summary rows),
 `stages.py` (port of the prototype's `stages()`, text only for now), `actionbar.py`, `finetune.py`, `contract.py` (only
-forwards to A's settings/presets), `quickstub.py` (STUB). Inter (4 static TTFs + OFL) in `breakdown_tool/fonts/`, loaded at
+forwards to A's settings/presets), `workers.py` (quick preview worker). Inter (4 static TTFs + OFL) in `breakdown_tool/fonts/`, loaded at
 start, Segoe UI fallback; added to the PyInstaller spec. `app.py` shrank from 1664 to ~640 lines: `GenerateDialog`,
 `DropCard`, old `MainWindow` and `SettingsDialog` are deleted; `ColorButton` and `GroupPanel` fixed so "#FF8800" shows in full.
 
