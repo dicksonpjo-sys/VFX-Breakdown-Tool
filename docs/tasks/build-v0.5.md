@@ -204,3 +204,48 @@ Points decided by reading or measurement, not heard from Dickson. The Desk may c
 12. Tolerances in 5.2 (48 / 45 / 40-36 / 38 dB) are set from the measured 53 dB and common GPU-vs-x264 results; the
     GPU numbers are untested here (no GPU in the cloud).
 13. Sizes: checkpoint 1 large, checkpoint 2 medium.
+
+## 11. Report
+
+### Report: checkpoint 1 (Lane A, Build v0.5 A, 11 Dec 2026), branch `build-v0.5-a`
+
+Built: strip-only drawing (`compositor.blend`, `effects.before_after`; bit-identical, whole-frame v0.4 maths kept in
+`legacy_draw.py` for `--plain`), frame-range drawing in `segments.py`, `parallel.py` (chunks + worker processes, cancel,
+error stop), writer thread + read-ahead reader in `media.py`, comp hashed during drawing, tail hash by seek (falls back to
+the exact slow way if it disagrees), preview decoded small by FFmpeg, low priority, `prores_aw` behind `fast_encoding`
+(inside `media.encoder_args`; Lane B's `accel` hook still runs after it), settings `cpu_share` / `fast_encoding` /
+`low_priority`, CLI `--cpu-share --plain --timings`, `--size` and `--h264` in `make_test_shot.py`, `speed_test.bat` +
+`tools/speed_test.py`, automatic plain retry when a fast path fails (tested with a forced failure).
+Pop-up answers used: B's `encoder_args` merged from origin first; prores_aw in checkpoint 1; `--plain` keeps the old maths;
+`.bat` written but only its Python was run here.
+Deviations: workers get the pickled `Plan` instead of rebuilding it (same plan, no repeated "skip tiny" frame reads).
+`app.py` RenderWorker and `ui/workers.py` PreviewWorker each got `settings=self.st` (one line each) so the window obeys the cap.
+
+Checks (this cloud machine, 4 cores, default C = 3, CPU only; it is noisy, ±10 %):
+- Same picture (5.1): 21 template x preset runs at 720p vs saved v0.4 frames: 0 differences (plain, strip, chunked);
+  `tests/test_same_picture.py` 22 passed. Cap (5.4): cpu_share 50 -> 2 cores, 1 chunk, FFmpeg threads 2. Cancel (5.5) at 50 %,
+  chunked and single: no FFmpeg or worker left, only render.log left. Comp untouched (5.3): A-G with `--cpu-share 100`
+  (4 chunks, 2 workers) all "identical". v0.4 kit (5.6): pytest 150 passed / 2 skipped, window 89/89, cp3 149/149 at 1.0 and 1.25.
+
+| Run | v0.4 measured | Plain today | Target | Now |
+|---|---|---|---|---|
+| 1080p ProRes export | 25.3 s | 35.4 s | 12 s | **9.8 s** |
+| 1080p H.264 export | 15.0 s | 19.0 s | 12 s | **16.2 s (missed, +35 %)** |
+| 4K ProRes export | 82.7 s | (not run) | 40 s | **37.0 s** |
+| 4K H.264 export | 67.6 s | (not run) | 55 s | **58.1 s (+6 %)** |
+| 1080p preview | 4.2 s | 4.0 s | 2.5 s | **3.2 s (missed, +28 %)** |
+| 4K preview | 16.2 s | (not run) | 8 s | **9.7 s (missed, +21 %)** |
+
+What holds the misses: H.264 is the encoder (x264 slow at 3 threads is about 22 fps; with C = 3 there is one worker, so no
+parallel encoders; `workers = C` instead of `C // 2` gave 14.5 s in a test, 16.2 s -> 14.5 s). Previews: waiting on FFmpeg to
+decode ProRes plate and comp (about half of it) plus worker start-up that costs more than it saves on a 320-frame preview.
+I did not change the worker rule or loosen a target. Tail verify went 2.9 -> 1.2 s (1080p) and 9.7 -> 4.8 s (4K).
+
+Tolerances (5.2), not met on this synthetic shot: `prores_aw` vs plain ProRes, breakdown part: 43.0 dB average in RGB
+(47.4 dB in YUV), clean frames 55-56 dB, but the wipe frames that show the noisy fire clip 37-47 dB (target 48). Preview
+vs today's preview: 37.8 dB average, min 30.5 (target 38). Both are driven by the random noise in the test fire asset;
+Desk to confirm whether the targets stand for real footage.
+
+Not done / for the Desk: `speed_test.bat` itself was not run (Windows). Its `Speed:` line falls back to "CPU only" until
+Lane B adds `accel.speed_line(cores)`. Real GPU numbers are checkpoint 2. Dickson's rows 1.1-1.3 are still to be run.
+My next step for Dickson is the Desk.
