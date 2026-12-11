@@ -10,7 +10,7 @@ from PySide6.QtCore import QThread, Signal
 from ..matching import find_asset_frames
 from ..preview_file import make_preview, preview_size
 from ..project import Shot
-from ..templates import build_plan
+from ..templates import build_plan, last_template_used
 
 
 class PreviewWorker(QThread):
@@ -22,6 +22,7 @@ class PreviewWorker(QThread):
         super().__init__()
         self.shot, self.template, self.out_path, self.st = shot, template, out_path, st
         self.seed = seed or random.randrange(1, 2**31)
+        self.last_before = last_template_used()    # so a GENERATE right after can start from the same state
         self._cancel = False
 
     def cancel(self):

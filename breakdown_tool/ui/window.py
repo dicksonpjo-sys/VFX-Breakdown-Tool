@@ -16,7 +16,7 @@ from ..project import Shot, ShotError, load_shot
 from ..projects import Project, ShotFolder, default_projects_root
 from ..preview_file import default_preview_path, preview_size
 from ..render import RenderResult, default_output_path
-from ..templates import TEMPLATES
+from ..templates import TEMPLATES, remember_template
 from . import contract
 from .actionbar import ActionBar
 from .filepanel import FilePanel
@@ -44,7 +44,7 @@ class MainWindow(QMainWindow):
         self.preview_path: Optional[Path] = None
         self.skipped: dict[str, float] = {}
         self.last_preview = None
-        self.preview_template: Optional[str] = None   # the style the preview drew; GENERATE after it keeps it
+        self.preview_last: Optional[str] = None       # the "last style used" the preview started from
         self.preview_seed: Optional[int] = None      # GENERATE right after a preview reuses its seed
         self._status_timer = QTimer(self)
         self._status_timer.setSingleShot(True)
@@ -273,12 +273,10 @@ class MainWindow(QMainWindow):
     # -- choices
     def _files_changed(self):
         self.preview_seed = None
-        self.preview_template = None
         self.refresh_status()
 
     def _choices_changed(self):
         self.preview_seed = None
-        self.preview_template = None
         self.preview.set_settings(self.st)
         if self.bar_state in ("previewReady", "done"):
             self.refresh_status()
@@ -296,7 +294,6 @@ class MainWindow(QMainWindow):
             return
         contract.save(self.st)
         self.preview_seed = None
-        self.preview_template = None
         self.settings_panel.set_settings(self.st)
         self.preview.set_settings(self.st)
 
@@ -360,6 +357,7 @@ class MainWindow(QMainWindow):
         template = None if self.st.template_choice == "random" else self.st.template_choice
         w = PreviewWorker(shot, None, template, path, self.st)
         self.preview_seed = w.seed
+        self.preview_last = w.last_before
         w.finished_ok.connect(self._preview_done)
         pw, ph = preview_size(shot.width, shot.height)
         self._start(w, "Making the quick preview…", f"Half size ({pw}x{ph}), H.264, fast settings. The real export is not touched.")
@@ -367,7 +365,6 @@ class MainWindow(QMainWindow):
     def _preview_done(self, res):
         self.preview_path = Path(res.output_path)
         self.last_preview = res
-        self.preview_template = res.plan.template
         self.bar_state = "previewReady"
         mb = self.preview_path.stat().st_size / 1e6
         fps = self.shot.plate.fps_float
@@ -385,9 +382,10 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Not ready", str(e))
             return
         template = None if self.st.template_choice == "random" else self.st.template_choice
-        if self.preview_seed is not None and self.preview_template:
-            # "Never the same style twice" would pick another style for a repeat run of the same seed; keep the previewed one.
-            template = self.preview_template
+        if self.preview_seed is not None:
+            # "Never the same style twice" reads the last style used, which the preview just changed. Put it back so the
+            # same seed gives the same video as the preview.
+            remember_template(self.preview_last)
         out = default_output_path(shot, self.shot_folder.folder("BREAKDOWN"))
         w = RenderWorker(shot, self.preview_seed, template, out, self.st)
         w.finished_ok.connect(self.on_done)
