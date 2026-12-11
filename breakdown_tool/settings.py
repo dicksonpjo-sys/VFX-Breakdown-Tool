@@ -92,6 +92,11 @@ class Settings:
     asset_frame_zone: str = "middle"      # middle | start | end | random (used when no frame match is found)
     auto_match_asset_frame: bool = True   # still assets are wiped in on the plate frame they were made from
 
+    # ---- speed (v0.5)
+    cpu_share: int = 65                   # 25-100, step 5: percent of the PC's logical cores a render may use
+    fast_encoding: bool = True            # GPU encoders and prores_aw for the breakdown part (off = v0.4 encoders)
+    low_priority: bool = True             # render runs below normal priority so other programs come first
+
     # ---- output
     verify_comp: bool = True              # hash-check the final comp section after export
     upscale_filter: str = "lanczos"       # lanczos | cubic
@@ -122,6 +127,13 @@ class Settings:
             if self.allow_angled or not styles:
                 styles.append("soft_angled")
         return styles or ["vertical"]
+
+    def cores_used(self, logical: int | None = None) -> int:
+        """C = max(1, round(logical cores x cpu_share / 100)): 4 cores -> 3, 8 -> 5, 16 -> 10, 24 -> 16."""
+        import os
+        n = logical or os.cpu_count() or 1
+        share = max(25, min(100, int(self.cpu_share)))
+        return max(1, int(share * n / 100 + 0.5))
 
     def templates(self) -> list[str]:
         t = [x for x in self.allowed_templates if x in ALL_TEMPLATES]

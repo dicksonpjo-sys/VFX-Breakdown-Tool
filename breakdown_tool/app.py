@@ -447,7 +447,7 @@ class RenderWorker(QThread):
                 find_asset_frames(self.shot, self.progress.emit, cancel=lambda: self._cancel)
             plan = build_plan(self.shot, seed=self.seed, template=self.template, settings=self.st)
             res = render(self.shot, plan, self.out_path, progress=self.progress.emit,
-                         verify=self.st.verify_comp, cancel=lambda: self._cancel)
+                         verify=self.st.verify_comp, cancel=lambda: self._cancel, settings=self.st)
             self.finished_ok.emit(res)
         except Exception as e:  # noqa: BLE001
             self.failed.emit(f"{e}\n\n{traceback.format_exc()}")

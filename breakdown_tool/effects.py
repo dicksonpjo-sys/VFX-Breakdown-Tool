@@ -128,8 +128,15 @@ def before_after(plate: np.ndarray, comp: np.ndarray, pos: float, line_width_px:
     if glow_px > 0:
         line = np.maximum(line, np.clip(1.0 - dist / (glow_px * k), 0.0, 1.0) ** 2 * 0.5)
     l = (line * float(line_brightness))[None, :, None]
+    # same maths as legacy_draw.before_after, only on the columns where the line is not zero
+    cols = np.flatnonzero(l[0, :, 0] > 0.0)
+    if cols.size == 0:
+        return out
+    c0, c1 = cols[0], cols[-1] + 1
     color = np.array(line_color, np.float32).reshape(1, 1, 3)
-    return np.clip(out.astype(np.float32) * (1.0 - l) + color * l, 0, 255).astype(np.uint8)
+    ls = l[:, c0:c1]
+    out[:, c0:c1] = np.clip(out[:, c0:c1].astype(np.float32) * (1.0 - ls) + color * ls, 0, 255).astype(np.uint8)
+    return out
 
 
 # ---------------------------------------------------------------------------- movement

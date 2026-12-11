@@ -233,13 +233,75 @@ class WipeMaskBuilder:
 
 def blend(a: np.ndarray, b: np.ndarray, mask: np.ndarray, line: Optional[np.ndarray] = None,
           line_color=(255, 255, 255), line_brightness: float = 0.85) -> np.ndarray:
-    """out = a where mask is 0, b where mask is 1; optional coloured edge line on top."""
-    out = a.astype(np.float32) * (1.0 - mask) + b.astype(np.float32) * mask
+    """out = a where mask is 0, b where mask is 1; optional coloured edge line on top.
+
+    Exactly the same pixels as legacy_draw.blend, but the float maths is done only where the mask is between
+    0 and 1 or the line is drawn; everywhere else whole rows / columns / pixels are copied."""
+    m2 = mask[:, :, 0]
+    full = m2 >= 1.0
+    part = (m2 > 0.0) & ~full
     if line is not None:
-        l = line[:, :, None] * float(line_brightness)
-        color = np.array(line_color, dtype=np.float32).reshape(1, 1, 3)
-        out = out * (1.0 - l) + color * l
-    return np.clip(out, 0, 255).astype(np.uint8)
+        part |= line > 0.0
+    out = _copy_sides(a, b, full)
+    rows = np.flatnonzero(part.any(axis=1))
+    if rows.size == 0:
+        return out
+    cols = np.flatnonzero(part.any(axis=0))
+    r0, r1, c0, c1 = rows[0], rows[-1] + 1, cols[0], cols[-1] + 1
+    H, W = m2.shape
+    if (r1 - r0) * (c1 - c0) <= 0.4 * H * W:
+        blocks = [(r0, r1, c0, c1)]
+    else:   # a diagonal band: row blocks, each with its own column span
+        blocks = []
+        for r in range(r0, r1, 16):
+            re = min(r + 16, r1)
+            nz = np.flatnonzero(part[r:re].any(axis=0))
+            if nz.size:
+                blocks.append((r, re, nz[0], nz[-1] + 1))
+    color = np.array(line_color, dtype=np.float32).reshape(1, 1, 3)
+    for (ra, rb, ca, cb) in blocks:
+        mk = mask[ra:rb, ca:cb]
+        o = a[ra:rb, ca:cb].astype(np.float32) * (1.0 - mk) + b[ra:rb, ca:cb].astype(np.float32) * mk
+        if line is not None:
+            l = line[ra:rb, ca:cb, None] * float(line_brightness)
+            o = o * (1.0 - l) + color * l
+        out[ra:rb, ca:cb] = np.clip(o, 0, 255).astype(np.uint8)
+    return out
+
+
+def _copy_sides(a: np.ndarray, b: np.ndarray, full: np.ndarray) -> np.ndarray:
+    """a where `full` is False, b where it is True, copying whole column / row runs when the pattern allows."""
+    out = a.copy()
+    if not full.any():
+        return out
+    if (full == full[:1]).all():          # same in every row (vertical edge): column runs
+        for s, e in _runs(full[0]):
+            out[:, s:e] = b[:, s:e]
+    elif (full == full[:, :1]).all():     # same in every column (horizontal edge): row runs
+        for s, e in _runs(full[:, 0]):
+            out[s:e] = b[s:e]
+    else:
+        n = full.sum(axis=1)
+        W = full.shape[1]
+        idx = np.arange(W)
+        pre = full[:, 0]
+        if (full == np.where(pre[:, None], idx[None, :] < n[:, None], idx[None, :] >= (W - n)[:, None])).all():
+            for i in np.flatnonzero(n):          # an angled edge: each row is one run, at its left or right end
+                k = int(n[i])
+                if pre[i]:
+                    out[i, :k] = b[i, :k]
+                else:
+                    out[i, W - k:] = b[i, W - k:]
+        else:
+            np.copyto(out, b, where=full[:, :, None])
+    return out
+
+
+def _runs(flags: np.ndarray):
+    edges = np.flatnonzero(np.diff(flags.astype(np.int8)))
+    starts = [0] + [int(e) + 1 for e in edges]
+    ends = [int(e) + 1 for e in edges] + [len(flags)]
+    return [(s, e) for s, e in zip(starts, ends) if flags[s]]
 
 
 def matte_of(pic_rgba_or_rgb: np.ndarray) -> np.ndarray:
