@@ -434,6 +434,7 @@ Check targets, worked out before any code:
 | Clean equals v0.3 | still identical (the comparison leaves out only the two removed keys) |
 | ZIP | holds `VFXBreakdownTool/bin/ffmpeg.exe`, `ffprobe.exe`, `FFMPEG_LICENSE.txt`, `FFMPEG_SOURCE.txt`; size reported |
 | Python link | `https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe` is the only Python link in README.md, README.txt and run_windows.bat |
+| Version shown | badge, footer, window title and ZIP name all read `v0.4` (from `__version__`; until checkpoint 3 they still say 0.3, Dickson saw this 11 Dec) |
 | Clicks, ZIP received to first breakdown | 14 or fewer (count in section 7), plus at most 2 Windows safety prompts |
 
 Tests: with a fake clock, step the small preview through every style × two shapes × all add-ons on and off: the stage
