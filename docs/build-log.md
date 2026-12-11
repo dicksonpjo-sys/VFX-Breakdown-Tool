@@ -8,3 +8,4 @@ One dated line per session, newest last: date — which chat (and card) — what
 - 10 Dec 2026 (late, UTC) — second Desk + Plan research v1 + Build v0.3 + Plan v0.4: research report, v0.3 window redesign, options dialog, matching.py (still assets wiped on their matching plate frame), offline wheels, handover ZIP, Desk check, v0.4 plan and build card.
 - 11 Dec 2026 — Desk (original chat): the Desk method set up (board, handoff, chats, desk, task cards, build plan, open questions, recap).
 - 11 Dec 2026 — Desk (3rd): tidy pass (closed Desks archived, Plan chats renamed to the scheme), board rewritten.
+- 11 Dec 2026 — Plan v0.4 rev2: click-through prototype (2 rounds, 9 decisions by pop-up), source in docs/design/v0.4-rev2-prototype/; handed to Plan v0.4 rev3 (Fable) on Dickson's ask.
