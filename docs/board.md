@@ -1,6 +1,6 @@
 # Board — now
 
-Written by the Desk only, rewritten every session. Last written 11 Dec 2026 16:34 IST.
+Written by the Desk only, rewritten every session. Last written 11 Dec 2026 17:14 IST.
 
 ## Your next step
 
@@ -9,6 +9,12 @@ Written by the Desk only, rewritten every session. Last written 11 Dec 2026 16:3
 Desk when done; the Desk then asks the checklist by pop-up.
 
 For the next Desk:
+- 11 Dec 2026 17:14 IST: Dickson's asks for **checkpoint 3** (add to `build-v0.4.md` CP3 when its Build chat starts; card lives on
+  `build-v0.4-b`): (1) **remove the dim/desaturate "before" side entirely** ("Remove it entirely. Don't change any color
+  in between"): drop `before_dim`/`before_saturation` from the video and the Fine-tune rows; no colour change anywhere;
+  this reverses an 11 Dec fix, by his word. (2) **pack ffmpeg.exe + ffprobe.exe (with licence) inside the v0.4 ZIP**
+  so nothing is copied by hand (pop-up "Yes, pack FFmpeg inside"). He has NOT yet done the CP1/CP2 rows (unsure how);
+  CP3 waits until he has tested the window (pop-up "Wait until I test the window").
 - 11 Dec 2026 16:34 IST: lanes joined. A fix 17d27b7 (skip tiny measured at full size; Desk reproduced the crash and verified the
   fix). B final 7348f3a (merged A final): Desk full re-run on a clean worktree = pytest 111 passed / 2 skipped,
   check_window 89/89 (needs apt libegl1 etc.), same as B's report. B fixed: GENERATE after a preview restores the
@@ -63,7 +69,7 @@ For the next Desk:
 
 ## Waiting on you
 
-1. The first pop-ups of Build v0.4 A and Build v0.4 B.
+1. Dickson's 6 rows for v0.4 CP1 + CP2 on his PC (Desk guiding him step by step).
 2. Dickson's own test of the 11 Dec build on his real shot: are the wipes visible now? (He reported invisible
    wipes with full-frame PNG layers on 11 Dec morning; the fix is pushed, untested on his PC.)
 3. The artist's install test of the v0.3 ZIP (the other Desk made a form for the report; say "check the report"
