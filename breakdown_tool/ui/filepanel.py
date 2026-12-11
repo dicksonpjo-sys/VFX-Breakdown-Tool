@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Optional
 
-from PySide6.QtCore import QPoint, Qt, Signal
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QDragEnterEvent, QDropEvent
 from PySide6.QtWidgets import (QFileDialog, QFrame, QHBoxLayout, QLabel, QMenu, QPushButton, QScrollArea, QVBoxLayout,
                                QWidget)
@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QFileDialog, QFrame, QHBoxLayout, QLabel, QMenu, 
 from ..app import THUMB_CACHE, ThumbWorker, cache_key, open_in_explorer, set_prop
 from ..projects import ShotFolder, newest_version, version_of
 from ..projects import move_name
-from .file_rows import ASSET_MIME, Row
+from .file_rows import Row
 
 KINDS = {"INPUT": (1, "Plate", "Drop the plate here"), "ASSETS": (2, "Assets", "Drop the assets here"),
          "OUTPUT": (3, "Final comp", "Drop the final comp here")}
@@ -30,6 +30,9 @@ class FilePanel(QFrame):
         self.shot_folder: Optional[ShotFolder] = None
         self.rows: dict[str, Row] = {}
         self.chosen: Optional[Path] = None
+        self._marker: Optional[QFrame] = None
+        self.asset_buttons: list[QPushButton] = []
+        self._drag_idx: Optional[int] = None
         self._workers: list[ThumbWorker] = []
         self.setObjectName("panel")
         self.setAcceptDrops(True)
@@ -86,12 +89,18 @@ class FilePanel(QFrame):
             lay.addWidget(self.empty, 1)
             lay.addWidget(sc, 1)
             btns = QHBoxLayout()
-            btns.setSpacing(8)
-            for text, fn in (("Add files…", self.pick_files), ("Reset to name order", self.reset_order), ("Open folder", lambda: self.shot_folder and open_in_explorer(self.shot_folder.folder(self.kind)))):
+            btns.setSpacing(6)
+            for text, tip, fn in (("Add…", "Add files…", self.pick_files),
+                                  ("A\u2013Z order", "Put the assets back in name order", self.reset_order),
+                                  ("Open folder", "", lambda: self.shot_folder and open_in_explorer(self.shot_folder.folder(self.kind)))):
                 b = QPushButton(text)
                 b.setProperty("kind", "ghost")
                 b.setFixedHeight(26)
+                b.setStyleSheet("padding: 0 10px;")
+                if tip:
+                    b.setToolTip(tip)
                 b.clicked.connect(fn)
+                self.asset_buttons.append(b)
                 btns.addWidget(b)
             btns.addStretch()
             lay.addLayout(btns)
@@ -144,6 +153,9 @@ class FilePanel(QFrame):
         for f in shown:
             row = Row(f)
             row.draggable = not self.single and n > 1       # drag to reorder: the list order is the reveal order
+            if row.draggable:
+                row.drag_moved.connect(lambda g, r=row: self._drag_moved(r, g))
+                row.drag_done.connect(lambda r=row: self._drag_done(r))
             row.setToolTip("Drag to change the reveal order" if row.draggable else "")
             self.rows[str(f)] = row
             self.list_lay.addWidget(row)
@@ -218,19 +230,47 @@ class FilePanel(QFrame):
             self.shot_folder.reset_asset_order()
             self.refresh()
 
-    def insert_index(self, y_in_panel: float) -> int:
-        """Where a dragged row would land: the number of rows whose middle is above the cursor."""
-        y = self.list_box.mapFrom(self, QPoint(0, int(y_in_panel))).y()
-        return sum(1 for r in self.rows.values() if r.geometry().center().y() < y)
+    # ---- drag to reorder (the rows report the mouse; see file_rows.Row)
+    def insert_index(self, y_in_list: float) -> int:
+        """Where a dragged row would land: the number of rows whose middle is above `y_in_list` (list_box coordinates)."""
+        return sum(1 for r in self.rows.values() if r.geometry().center().y() < y_in_list)
 
-    def dragMoveEvent(self, e):  # noqa: N802
-        if e.mimeData().hasFormat(ASSET_MIME) or e.mimeData().hasUrls():
-            e.acceptProposedAction()
+    def _drag_moved(self, row: Row, g):
+        y = self.list_box.mapFromGlobal(g).y()
+        vp = self.scroll.viewport()
+        top = vp.mapFromGlobal(g).y()
+        bar = self.scroll.verticalScrollBar()
+        if top < 20:                                   # near an edge: scroll the list
+            bar.setValue(bar.value() - 14)
+        elif top > vp.height() - 20:
+            bar.setValue(bar.value() + 14)
+        idx = self._drag_idx = self.insert_index(y)
+        rows = list(self.rows.values())
+        mark_y = (rows[idx].geometry().top() - 2) if idx < len(rows) else (rows[-1].geometry().bottom() + 1)
+        if self._marker is None:
+            self._marker = QFrame(self.list_box)
+            self._marker.setFixedHeight(3)
+            self._marker.setStyleSheet("background: #f0a62b; border-radius: 1px;")
+        self._marker.setFixedWidth(self.list_box.width())
+        self._marker.move(0, max(0, mark_y))
+        self._marker.show()
+        self._marker.raise_()
+        row.set_dim(True)
+
+    def _drag_done(self, row: Row):
+        if self._marker is not None:
+            self._marker.hide()
+        row.set_dim(False)
+        if not self.shot_folder or self._drag_idx is None:
+            return
+        names = [f.name for f in self.files()]
+        new = move_name(names, row.path.name, self._drag_idx)
+        self._drag_idx = None
+        if new != names:
+            self.shot_folder.set_asset_order(new)
+            self.refresh()
 
     def dragEnterEvent(self, e: QDragEnterEvent):  # noqa: N802
-        if e.mimeData().hasFormat(ASSET_MIME) and not self.single and self.shot_folder:
-            e.acceptProposedAction()
-            return
         if e.mimeData().hasUrls() and self.shot_folder:
             e.acceptProposedAction()
             set_prop(self, "hover", True)
@@ -239,14 +279,6 @@ class FilePanel(QFrame):
         set_prop(self, "hover", False)
 
     def dropEvent(self, e: QDropEvent):  # noqa: N802
-        if e.mimeData().hasFormat(ASSET_MIME) and self.shot_folder:
-            name = bytes(e.mimeData().data(ASSET_MIME)).decode("utf-8")
-            names = [f.name for f in self.files()]
-            if name in names:
-                self.shot_folder.set_asset_order(move_name(names, name, self.insert_index(e.position().y())))
-                self.refresh()
-            e.acceptProposedAction()
-            return
         self.dragLeaveEvent(e)
         self.add_paths([Path(u.toLocalFile()) for u in e.mimeData().urls() if u.isLocalFile()])
 

@@ -5,8 +5,8 @@ from __future__ import annotations
 from typing import Optional
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QAction
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMessageBox, QPushButton
+from PySide6.QtGui import QAction, QActionGroup
+from PySide6.QtWidgets import QDialog, QFrame, QHBoxLayout, QLabel, QMessageBox, QPushButton, QVBoxLayout
 
 from .. import __version__
 
@@ -72,8 +72,7 @@ class ChromeMixin:
         self.save_action: Optional[QAction] = None
         for text, fn, key in (("New project", self.new_project, "Ctrl+N"), ("Open project", self.open_project, "Ctrl+O"),
                               ("Save project", self.save_project, "Ctrl+S"), ("Add shot", self.add_shot, "Ctrl+Shift+N"),
-                              (None, None, None), ("Fine-tune numbers", self.open_fine_tune, "Ctrl+,"), (None, None, None),
-                              ("Quit", self.close, "Ctrl+Q")):
+                              (None, None, None), ("Quit", self.close, "Ctrl+Q")):
             if text is None:
                 m.addSeparator()
                 continue
@@ -84,6 +83,7 @@ class ChromeMixin:
             if text == "Save project":
                 self.save_action = a
                 a.setEnabled(False)
+        self._build_settings_menu()
         h = self.menuBar().addMenu("Help")
         a = QAction("How it works", self)
         a.triggered.connect(lambda: QMessageBox.information(self, "How it works",
@@ -94,3 +94,62 @@ class ChromeMixin:
             "Everything runs on this machine. No internet is used."))
         h.addAction(a)
 
+    # -- Settings menu (fix round 1, U2): Fine-tune, the small-screen choice, About
+    def _build_settings_menu(self):
+        m = self.menuBar().addMenu("Settings")
+        ft = QAction("Fine-tune numbers…", self)
+        ft.setShortcut("Ctrl+,")
+        ft.triggered.connect(self.open_fine_tune)
+        m.addAction(ft)
+        m.addSeparator()
+        head = QAction("When the screen is too small", self)
+        head.setEnabled(False)
+        m.addAction(head)
+        group = QActionGroup(self)
+        group.setExclusive(True)
+        self.small_actions: dict[str, QAction] = {}
+        for value, text in (("scroll", "Scroll the Shot settings column"), ("shrink", "Shrink the whole window")):
+            a = QAction(text, self)
+            a.setCheckable(True)
+            a.setActionGroup(group)
+            a.triggered.connect(lambda _=False, v=value: self._set_small_screen(v))
+            m.addAction(a)
+            self.small_actions[value] = a
+        m.aboutToShow.connect(self._tick_small_screen)
+        self._tick_small_screen()
+        m.addSeparator()
+        ab = QAction("About VFX Breakdown Tool…", self)
+        ab.triggered.connect(self.show_about)
+        m.addAction(ab)
+        self.settings_menu = m
+
+    def _tick_small_screen(self):
+        cur = self.st.small_screen if self.st.small_screen in self.small_actions else "scroll"
+        self.small_actions[cur].setChecked(True)
+
+    def _set_small_screen(self, value: str):
+        from . import contract
+        self.st.small_screen = value
+        contract.save(self.st)
+        self.fit_screen()
+
+    def show_about(self):
+        """About, in its own window (not a tab): the icon, version, newest updates, developer card, and a Close button."""
+        from .about import build_about_page
+        dlg = QDialog(self)
+        dlg.setWindowTitle("About VFX Breakdown Tool")
+        dlg.resize(560, 600)
+        lay = QVBoxLayout(dlg)
+        lay.setContentsMargins(16, 16, 16, 12)
+        lay.setSpacing(10)
+        dlg.page = build_about_page()
+        lay.addWidget(dlg.page, 1)
+        row = QHBoxLayout()
+        row.addStretch()
+        close = QPushButton("Close")
+        close.setProperty("kind", "ghost")
+        close.clicked.connect(dlg.accept)
+        row.addWidget(close)
+        lay.addLayout(row)
+        self.about_dialog = dlg
+        dlg.exec()

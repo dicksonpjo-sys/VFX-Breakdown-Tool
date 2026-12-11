@@ -1,7 +1,9 @@
 """The left column: project, New / Open / Save, shot list, + Add shot, Open shot folder (as v0.3, narrower)."""
 from __future__ import annotations
 
-from PySide6.QtCore import Qt, Signal
+from pathlib import Path
+
+from PySide6.QtCore import QDir, Qt, Signal
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QListWidget, QPushButton, QVBoxLayout
 
 from ..app import ElidedLabel, hline
@@ -11,6 +13,29 @@ def _caption(text: str) -> QLabel:
     lb = QLabel(text)
     lb.setStyleSheet("font-size: 11px; color: #a0a3ab; letter-spacing: 1px;")
     return lb
+
+
+class SavedInLabel(ElidedLabel):
+    """'Saved in <folder>' on one line: the words grey, the folder name lighter; only the folder name is shortened (with …)."""
+
+    def __init__(self, text: str):
+        self._folder = ""
+        super().__init__(text)
+        self.setTextFormat(Qt.TextFormat.RichText)
+
+    def set_folder(self, folder: str):
+        self._folder = folder
+        self._full = f"Saved in {folder}"
+        self.setToolTip("")                       # the whole project box carries the full-path tooltip
+        self._apply()
+
+    def _apply(self):
+        if not self._folder:
+            QLabel.setText(self, self._full)
+            return
+        room = max(8, self.width() - self.fontMetrics().horizontalAdvance("Saved in "))
+        name = self.fontMetrics().elidedText(self._folder, Qt.TextElideMode.ElideRight, room)
+        QLabel.setText(self, f'<span style="color:#74777f">Saved in</span> <span style="color:#a0a3ab">{name}</span>')
 
 
 class Sidebar(QFrame):
@@ -32,15 +57,17 @@ class Sidebar(QFrame):
         box = QFrame()
         box.setObjectName("projectbox")
         bl = QVBoxLayout(box)
-        bl.setContentsMargins(8, 6, 8, 6)
-        bl.setSpacing(0)
+        bl.setContentsMargins(10, 8, 10, 8)
+        bl.setSpacing(4)
+        self.box = box
         self.name = ElidedLabel("No project")
-        self.name.setStyleSheet("font-weight: 700;")
-        self.path = ElidedLabel("Create or open one below", mode=Qt.TextElideMode.ElideMiddle)
+        self.name.setStyleSheet("font-weight: 700; font-size: 13px;")
+        self.path = SavedInLabel("Create or open one below")
         self.path.setStyleSheet("font-size: 11px; color: #a0a3ab;")
         bl.addWidget(self.name)
         bl.addWidget(self.path)
         lay.addWidget(box)
+        lay.addSpacing(4)                      # 12 px in all between the box and the New / Open / Save row
         row = QHBoxLayout()
         row.setSpacing(5)
         self.save_btn = None
@@ -76,7 +103,9 @@ class Sidebar(QFrame):
 
     def set_project(self, proj):
         self.name.setText(proj.name)
-        self.path.setText(str(proj.path))
+        parent = Path(proj.path).parent
+        self.path.set_folder(parent.name or str(parent.anchor or parent))      # a drive root has no name: show "D:\\"
+        self.box.setToolTip(QDir.toNativeSeparators(str(proj.path)))           # hover: the full path, never drawn in a video
         self.save_btn.setEnabled(True)
         self.count.setText(str(len(proj.shots)))
         self.shots.blockSignals(True)

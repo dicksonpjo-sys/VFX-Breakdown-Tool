@@ -42,11 +42,13 @@ def test_list_order_is_reveal_order_saved_and_reset(tmp_path, shot4_dir):
     p = templates.build_plan(shot_of(sf), seed=7, template="A", settings=Settings())
     assert p.asset_order[0] == Path(names[-1]).stem and p.asset_order[1:] == [Path(n).stem for n in names[:-1]]
     assert "Asset order: " + ", ".join(p.asset_order) in p.summary()
+    assert proj.dirty and Project.open(proj.path).shot("S1").asset_names() == []      # waits for Save project (fix round 1, d)
+    proj.save()
     again = Project.open(proj.path).shot("S1")                              # close and reopen the shot
     assert again.asset_names()[0] == names[-1] and [f.name for f in again.files("ASSETS")][0] == names[-1]
     assert json.loads((proj.path / "project.json").read_text())["asset_order"]["S1"][0] == names[-1]
     again.reset_asset_order()
-    assert [f.name for f in again.files("ASSETS")] == names
+    assert again.project.dirty and [f.name for f in again.files("ASSETS")] == names
 
 
 def test_new_and_missing_files(tmp_path, shot4_dir):
@@ -69,29 +71,65 @@ def test_other_seeded_choices_unchanged_by_order(tmp_path, shot4_dir):
     assert a.asset_order == b.asset_order[::-1]
 
 
-def test_drag_and_drop_in_the_panel(tmp_path, shot4_dir):
+def _panel(tmp_path, shot4_dir):
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-    from PySide6.QtCore import QMimeData, QPointF, Qt
-    from PySide6.QtGui import QDropEvent
     from PySide6.QtWidgets import QApplication
-    from breakdown_tool.ui.file_rows import ASSET_MIME
     from breakdown_tool.ui.filepanel import FilePanel
     app = QApplication.instance() or QApplication([])
     proj, sf = make_project(tmp_path, shot4_dir)
-    names = [f.name for f in sf.files("ASSETS")]
     panel = FilePanel("ASSETS")
     panel.resize(360, 500)
     panel.show()
     panel.set_shot(sf)
     app.processEvents()
-    assert all(r.draggable for r in panel.rows.values())
-    mime = QMimeData()
-    mime.setData(ASSET_MIME, names[-1].encode())
-    top = panel.list_box.mapTo(panel, panel.list_box.rect().topLeft()).y()
-    ev = QDropEvent(QPointF(40, top + 1), Qt.DropAction.MoveAction, mime, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
-    panel.dropEvent(ev)                                                     # dropped at the very top
+    return app, proj, sf, panel
+
+
+def _real_drag(panel, row, to_y_in_list, steps=6):
+    """A real mouse drag: press on the row, move in steps, release, all sent to the top-level window like a mouse would."""
+    from PySide6.QtCore import QPoint, Qt
+    from PySide6.QtTest import QTest
+    win = panel.windowHandle()
+    start = row.mapTo(panel, QPoint(row.width() // 2, row.height() // 2))
+    end = panel.list_box.mapTo(panel, QPoint(row.width() // 2, to_y_in_list))
+    QTest.mousePress(win, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, start)
+    for k in range(1, steps + 1):
+        QTest.mouseMove(win, QPoint(start.x(), start.y() + (end.y() - start.y()) * k // steps))
+    QTest.mouseRelease(win, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, end)
+
+
+def test_real_mouse_drag_in_the_panel(tmp_path, shot4_dir):
+    """Fix round 1 (a): press, move and release as a real mouse sends them; the order changes, is not yet saved to disk,
+    the reveal order follows, and 'A-Z order' puts it back. (The old drag used the OS drag and dropped on Windows.)"""
+    app, proj, sf, panel = _panel(tmp_path, shot4_dir)
+    names = [f.name for f in sf.files("ASSETS")]
+    assert all(r.draggable for r in panel.rows.values()) and len(names) >= 3
+    rows = list(panel.rows.values())
+    _real_drag(panel, rows[-1], 1)                                          # last asset dragged to the very top
+    app.processEvents()
     assert [f.name for f in sf.files("ASSETS")][0] == names[-1]
+    assert [r.path.name for r in panel.rows.values()][0] == names[-1]       # the panel shows the new order
+    assert proj.dirty and json.loads((proj.path / "project.json").read_text()).get("asset_order") == {}   # not written yet
+    p = templates.build_plan(shot_of(sf), seed=7, template="A", settings=Settings())
+    assert p.asset_order[0] == Path(names[-1]).stem                          # reveal order follows
+    proj.save()
+    assert not proj.dirty and Project.open(proj.path).shot("S1").asset_names()[0] == names[-1]
     panel.reset_order()
     assert [f.name for f in sf.files("ASSETS")] == names
+    panel.stop_workers()
+    panel.close()
+
+
+def test_small_move_is_a_click_not_a_drag(tmp_path, shot4_dir):
+    app, proj, sf, panel = _panel(tmp_path, shot4_dir)
+    names = [f.name for f in sf.files("ASSETS")]
+    from PySide6.QtCore import QPoint, Qt
+    from PySide6.QtTest import QTest
+    row = list(panel.rows.values())[0]
+    c = row.mapTo(panel, QPoint(10, 10))
+    QTest.mousePress(panel.windowHandle(), Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, c)
+    QTest.mouseMove(panel.windowHandle(), QPoint(c.x() + 1, c.y() + 1))
+    QTest.mouseRelease(panel.windowHandle(), Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, QPoint(c.x() + 1, c.y() + 1))
+    assert [f.name for f in sf.files("ASSETS")] == names and not proj.dirty
     panel.stop_workers()
     panel.close()

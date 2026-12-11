@@ -1,7 +1,7 @@
 """The middle-right column: Step 1 presets, Step 2 three tabs of picture tiles. Every click saves at once."""
 from __future__ import annotations
 
-from PySide6.QtCore import Signal
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton, QSizePolicy, QVBoxLayout,
                                QWidget)
 
@@ -9,6 +9,15 @@ from . import contract
 from .settings_parts import (ADDONS, DIR_LETTER, MOVES, PRESET_PICS, SHAPES, SPEEDS, TAB_LABELS, TEMPLATES, WAYS,
                              TabButton, _title)
 from .tiles import PickTile
+
+def _badge(text: str) -> QLabel:
+    """The amber number box of a step (same look as the 1 2 3 chips on the file panels)."""
+    b = QLabel(text)
+    b.setProperty("role", "badge_s")
+    b.setFixedSize(20, 20)
+    b.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    return b
+
 
 class ShotSettings(QFrame):
     changed = Signal()
@@ -41,11 +50,13 @@ class ShotSettings(QFrame):
 
         row = QHBoxLayout()
         row.setSpacing(8)
-        r1 = QLabel("Step 1 · Pick a preset")
+        n1 = _badge("1")
+        r1 = QLabel("Pick a preset")
         r1.setStyleSheet("font-weight: 700;")
         r2 = QLabel("one click sets everything below")
         r2.setStyleSheet("font-size: 11px; color: #a0a3ab;")
         self.pill = QLabel()
+        row.addWidget(n1)
         row.addWidget(r1)
         row.addWidget(r2)
         row.addStretch()
@@ -65,23 +76,32 @@ class ShotSettings(QFrame):
         lay.addLayout(pg)
 
         tabrow = QHBoxLayout()
-        tabrow.setSpacing(4)
+        tabrow.setSpacing(6)
         tabrow.setContentsMargins(0, 0, 0, 0)
-        s2 = QLabel("Step 2 · Or change any choice")
-        s2.setStyleSheet("font-weight: 700; margin-right: 8px;")
+        tabrow.addWidget(_badge("2"))
+        s2 = QLabel("Or change any choice")
+        s2.setStyleSheet("font-weight: 700; margin-right: 6px;")
+        self.step2_label = s2
         tabrow.addWidget(s2)
+        bar = QFrame()                     # the switch bar: the three tab buttons sit in one rounded box
+        bar.setObjectName("segbar")
+        bar.setStyleSheet("QFrame#segbar { background: #1e1f22; border: 1px solid #36373c; border-radius: 7px; }")
+        bl = QHBoxLayout(bar)
+        bl.setContentsMargins(2, 2, 2, 2)
+        bl.setSpacing(2)
         self.tab_buttons: dict[str, TabButton] = {}
         for key, text in TAB_LABELS:
             b = TabButton(text)
             b.clicked.connect(lambda _=False, k=key: self.show_tab(k))
             self.tab_buttons[key] = b
-            tabrow.addWidget(b)
+            bl.addWidget(b)
+        self.segbar = bar
+        tabrow.addWidget(bar)
         tabrow.addStretch()
-        tabwrap = QFrame()
-        tabwrap.setFixedHeight(30)
-        tabwrap.setObjectName("tabwrap")
-        tabwrap.setStyleSheet("QFrame#tabwrap { border: none; border-bottom: 1px solid #36373c; }")
+        tabwrap = QWidget()
+        tabwrap.setFixedHeight(34)
         tabwrap.setLayout(tabrow)
+        self.tabwrap = tabwrap
         lay.addWidget(tabwrap)
 
         self.pages: dict[str, QWidget] = {}
@@ -154,8 +174,7 @@ class ShotSettings(QFrame):
         note.setStyleSheet("font-size: 11px; color: #a0a3ab;")
         v.addWidget(note)
         v.addStretch(1)
-        from .about import build_about_page
-        for key, w in (("look", look), ("wipe", wipe), ("addons", add), ("about", build_about_page())):
+        for key, w in (("look", look), ("wipe", wipe), ("addons", add)):
             self.pages[key] = w
             lay.addWidget(w)
 

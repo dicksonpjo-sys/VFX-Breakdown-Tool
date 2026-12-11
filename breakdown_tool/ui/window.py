@@ -190,6 +190,9 @@ class MainWindow(ChromeMixin, ProjectsMixin, ActionsMixin, QMainWindow):
         self.fit_screen()
 
     def closeEvent(self, e):  # noqa: N802
+        if not self.confirm_close():
+            e.ignore()
+            return
         if self.worker and self.worker.isRunning():
             self.worker.cancel()
             self.worker.wait(15000)

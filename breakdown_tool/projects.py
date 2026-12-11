@@ -89,12 +89,13 @@ class ShotFolder:
         return list(self.project.asset_order.get(self.name, []))
 
     def set_asset_order(self, names: list[str]):
+        """Kept in the open project and marked 'not saved'; project.json gets it from Save project (fix round 1, d)."""
         self.project.asset_order[self.name] = list(names)
-        self.project.save()
+        self.project.dirty = True
 
     def reset_asset_order(self):
         if self.project.asset_order.pop(self.name, None) is not None:
-            self.project.save()
+            self.project.dirty = True
 
     def add_file(self, kind: str, src: Path) -> Path:
         """Copy a dropped file into INPUT / ASSETS / OUTPUT. Existing names get a _v### bump, never overwritten."""
@@ -130,6 +131,7 @@ class Project:
     created: str = ""
     notes: str = ""
     asset_order: dict = field(default_factory=dict)      # shot name -> asset file names, the reveal order (card 4.11)
+    dirty: bool = field(default=False, compare=False, repr=False)   # a change (asset order) not yet written by save()
 
     @property
     def file(self) -> Path:
@@ -165,6 +167,7 @@ class Project:
         return p
 
     def save(self):
+        self.dirty = False
         self.file.write_text(json.dumps({"name": self.name, "created": self.created, "shots": self.shots,
                                          "notes": self.notes, "asset_order": self.asset_order}, indent=2), encoding="utf-8")
 

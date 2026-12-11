@@ -150,6 +150,8 @@ Expect "Final comp section verified: identical to the original" and a file in `t
 ## v0.5 additions
 
 - **App icon.** The amber split-frame icon is used for the window, the taskbar and the desktop shortcut. `run_windows.bat` makes the shortcut on first start and gives an existing shortcut the icon again on every start. Offline.
-- **About.** Settings -> About shows the icon, the version, what is new in each release and the developer card. Links open in your browser and mail app; the app itself fetches nothing.
-- **Drag to reorder assets.** Drag an asset row in the assets panel to change the order they are revealed in (the list order is the video order). Remembered for each shot. "Reset to name order" puts it back.
+- **About.** Settings menu -> About VFX Breakdown Tool opens its own window and shows the icon, the version, what is new in each release and the developer card. Links open in your browser and mail app; the app itself fetches nothing.
+- **Drag to reorder assets.** Drag an asset row in the assets panel to change the order they are revealed in (the list order is the video order). Remembered for each shot. "A–Z order" puts it back. The new order is kept in the open project and written by Save project (or when you go back to the Projects page).
 - **`check_ffmpeg.bat`.** Double-click it (about 30 seconds, no files needed). It writes `ffmpeg_check.txt` next to it; send that file to the Desk.
+- **Settings menu.** Next to File: Fine-tune numbers, the small-screen choice, and About.
+- **Closing.** If something is not saved (an asset order change) or a render is running, closing asks Save / Don't save / Cancel.

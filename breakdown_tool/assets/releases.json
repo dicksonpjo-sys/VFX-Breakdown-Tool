@@ -4,9 +4,13 @@
     "date": "11 Dec 2026",
     "notes": [
       "New: The app has its own icon, in the window, the taskbar and the desktop shortcut.",
-      "New: This About section.",
+      "New: A Settings menu next to File, with Fine-tune, the small-screen choice and About.",
+      "New: About shows what is new in each update, and your developer card.",
       "New: Drag the assets in the assets panel to put them in the order you want them revealed. Remembered for each shot.",
-      "Changed: Assets are now revealed in the order of the list, not in a random order."
+      "New: Closing asks to save when something is not saved.",
+      "Changed: Assets are now revealed in the order of the list, not in a random order.",
+      "Changed: The two steps in Shot settings look like buttons.",
+      "Changed: Shorter Assets buttons; the project box shows the folder name."
     ]
   },
   {

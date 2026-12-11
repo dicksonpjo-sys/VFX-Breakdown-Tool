@@ -7,7 +7,7 @@ from html import escape
 
 from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import QDesktopServices, QPixmap
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
 from .. import __version__, appicon
 
@@ -46,7 +46,27 @@ def _label(text: str, style: str = "", wrap: bool = True) -> QLabel:
     return lab
 
 
-def build_about_page() -> QWidget:
+def _fold_row(older: list, n: int) -> QPushButton:
+    """One full-width ghost button, 30 px high, text left: '▸ Older updates (n)'. Starts closed; click opens / closes."""
+    b = QPushButton(f"▸ Older updates ({n})")
+    b.setProperty("kind", "ghost")
+    b.setFixedHeight(30)
+    b.setStyleSheet("text-align: left; padding: 0 10px;")
+    b.setCursor(Qt.CursorShape.PointingHandCursor)
+
+    state = {"open": False}
+
+    def toggle():
+        show = state["open"] = not state["open"]
+        for lab in older:
+            lab.setVisible(show)
+        b.setText(f"{'▾' if show else '▸'} Older updates ({n})")
+    b.clicked.connect(toggle)
+    return b
+
+
+def build_about_page(rels: list | None = None) -> QWidget:
+    """`rels` is for tests (a made-up release list); the app reads assets/releases.json."""
     page = QWidget()
     v = QVBoxLayout(page)
     v.setContentsMargins(0, 0, 0, 0)
@@ -78,11 +98,20 @@ def build_about_page() -> QWidget:
     col.addWidget(QLabel("WHAT'S NEW"))
     col.itemAt(col.count() - 1).widget().setStyleSheet("font-size: 11px; font-weight: 700; letter-spacing: 1px;")
     page.release_labels = []
-    for rel in releases():
+    rels = page.release_data = releases() if rels is None else rels
+    NEWEST = 3                                            # the newest updates stay open; older ones fold into one row
+    older: list[QLabel] = []
+    for i, rel in enumerate(rels):
         lines = "".join(f"<li>{escape(n)}</li>" for n in rel.get("notes", []))
         lab = _label(f"<b>v{escape(str(rel.get('version', '')))}</b> <span style='color:#a0a3ab'>{escape(rel.get('date', ''))}</span>"
                      f"<ul style='margin-top:2px; margin-left:-24px'>{lines}</ul>")
         page.release_labels.append(lab)
+        if i == NEWEST:                                   # the fold row goes right before the first older entry
+            page.fold_button = _fold_row(older, len(rels) - NEWEST)
+            col.addWidget(page.fold_button)
+        if i >= NEWEST:
+            lab.setVisible(False)
+            older.append(lab)
         col.addWidget(lab)
 
     dev = developer()
