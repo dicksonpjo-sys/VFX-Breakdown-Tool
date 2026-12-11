@@ -1,6 +1,6 @@
 # Board — now
 
-Written by the Desk only, rewritten every session. Last written 12 Dec 2026 02:35 IST.
+Written by the Desk only, rewritten every session. Last written 12 Dec 2026 02:37 IST.
 
 ## Your next step
 
@@ -10,6 +10,9 @@ what did not, with `ffmpeg_check.txt` attached.Your look choices are in (Plan v0
 the same fix round. The drag failure is already noted; it and the cut-off buttons are fixed together after your test.
 
 For the next Desk:
+- 12 Dec 2026 02:37 IST: Dickson (pop-up): **start the fix round now**, his ZIP 3 rows 1, 2, 4 added later as item (e).
+  Fix round 1 written on `docs/tasks/build-v0.5-ship.md` section 5 ((a) drag, (b) U1-U6, (c) release notes, (d) close
+  pop-up) and sent to Build v0.5 B. Then: Desk re-run, test ZIP 4 with rows 1-3, R1-R4, row 5.
 - 12 Dec 2026 02:35 IST: Dickson asked for a save-or-discard pop-up when the tool closes. Pop-up: **ask only if unsaved**
   (clicks keep saving at once as today; on close, if the project has changes not yet saved by Save project, or a render
   is running, ask Save / Don't save / Cancel; nothing unsaved = close at once). Goes into the v0.5 fix round as item
@@ -208,7 +211,7 @@ For the next Desk:
 | `VFX Breakdown Tool · Desk` (the 5th) | open, THE Desk | Waiting for Dickson's test ZIP 3 rows and `ffmpeg_check.txt` |
 | `VFX Breakdown Tool · Plan v0.5 UI` | done, idle | Spec U1-U5 + rows R1-R3 (`spec-v0.5-ui` 8559c91, joined) |
 | `VFX Breakdown Tool · Build v0.5 A` | done, parked | CPU speed (`build-v0.5-a` 0d751df) = v0.6 material |
-| `VFX Breakdown Tool · Build v0.5 B` | waiting for the fix round | v0.5 ship at `build-v0.5-ship` 44df4d2; drag fails on Windows; `build-v0.5-b` 1cac414 = v0.6 base |
+| `VFX Breakdown Tool · Build v0.5 B` | working on fix round 1 | v0.5 ship at `build-v0.5-ship` 44df4d2; drag fails on Windows; `build-v0.5-b` 1cac414 = v0.6 base |
 
 Archived: everything else, incl. the 3rd and 4th Desks, Build v0.4 A-D, Plan v0.4 rev2-rev4, Plan v0.5. Do not start work in an archived chat; ask the Desk.
 
@@ -227,7 +230,7 @@ Archived: everything else, incl. the 3rd and 4th Desks, Build v0.4 A-D, Plan v0.
 |---|---|---|
 | `docs/tasks/build-v0.4.md` | Build v0.4 A-D (archived) | done, on main (432a19b) |
 | `docs/tasks/build-v0.5.md` | Build v0.5 A and B | A parked (v0.6 material) |
-| `docs/tasks/build-v0.5-ship.md` | Build v0.5 B | test ZIP 3 with Dickson; fix round waits for his rows + Plan v0.5 UI |
+| `docs/tasks/build-v0.5-ship.md` | Build v0.5 B | fix round 1 (section 5) working; Dickson's ZIP 3 rows 1, 2, 4 still to come |
 | `docs/tasks/plan-v0.5-ui.md` | Plan v0.5 UI | done; items go into the ship fix round |
 
 ## Coming after that
