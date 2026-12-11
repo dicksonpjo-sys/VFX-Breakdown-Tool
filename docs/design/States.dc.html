@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Buttons and status states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#f0a62b}a:hover{color:#f7b94f}
+</style>
+</helmet>
+<div style="width: 1280px; height: 460px; box-sizing: border-box; background: #1b1c1f; color: #e4e5e8; font-family: Inter, 'Segoe UI', system-ui, sans-serif; font-size: 12px; display: flex; flex-direction: column; gap: 18px; padding: 22px 24px; border-radius: 8px; border: 1px solid #36373c">
+
+  <!-- buttons -->
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <div style="font-size: 10px; font-weight: 700; color: #a0a3ab">BUTTONS  ·  normal / hover / pressed / disabled</div>
+    <div style="display: grid; grid-template-columns: 110px repeat(4, minmax(0, 1fr)); gap: 10px 14px; align-items: center">
+      <span style="color: #74777f">Primary</span>
+      <button style="height: 34px; background: #f0a62b; border: 1px solid #f0a62b; border-radius: 6px; color: #1a1205; font: inherit; font-weight: 700">GENERATE</button>
+      <button style="height: 34px; background: #f7b94f; border: 1px solid #f7b94f; border-radius: 6px; color: #1a1205; font: inherit; font-weight: 700">GENERATE</button>
+      <button style="height: 34px; background: #c98a1f; border: 1px solid #c98a1f; border-radius: 6px; color: #1a1205; font: inherit; font-weight: 700">GENERATE</button>
+      <button disabled style="height: 34px; background: #3a3324; border: 1px solid #3a3324; border-radius: 6px; color: #7a6a45; font: inherit; font-weight: 700">GENERATE</button>
+      <span style="color: #74777f">Secondary</span>
+      <button style="height: 32px; background: #33343a; border: 1px solid #44454c; border-radius: 6px; color: #e4e5e8; font: inherit; font-weight: 500">Settings</button>
+      <button style="height: 32px; background: #3c3d44; border: 1px solid #55565e; border-radius: 6px; color: #ffffff; font: inherit; font-weight: 500">Settings</button>
+      <button style="height: 32px; background: #2a2b30; border: 1px solid #44454c; border-radius: 6px; color: #e4e5e8; font: inherit; font-weight: 500">Settings</button>
+      <button disabled style="height: 32px; background: #27282c; border: 1px solid #30313600; border-radius: 6px; color: #5e616a; font: inherit; font-weight: 500">Settings</button>
+      <span style="color: #74777f">Ghost</span>
+      <button style="height: 30px; background: transparent; border: 1px solid #3c3d43; border-radius: 6px; color: #a0a3ab; font: inherit">Add files…</button>
+      <button style="height: 30px; background: #2c2d32; border: 1px solid #4a4b52; border-radius: 6px; color: #e4e5e8; font: inherit">Add files…</button>
+      <button style="height: 30px; background: #222326; border: 1px solid #3c3d43; border-radius: 6px; color: #a0a3ab; font: inherit">Add files…</button>
+      <button disabled style="height: 30px; background: transparent; border: 1px solid #2d2e33; border-radius: 6px; color: #4e5159; font: inherit">Add files…</button>
+    </div>
+  </div>
+
+  <!-- status states -->
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <div style="font-size: 10px; font-weight: 700; color: #a0a3ab">STATUS BAR  ·  ready / generating / done</div>
+
+    <div style="background: #242528; border: 1px solid #36373c; border-radius: 8px; padding: 12px 16px; display: flex; align-items: center; gap: 14px">
+      <span style="width: 10px; height: 10px; border-radius: 50%; background: #4fc27a; flex: none"></span>
+      <div style="flex: 1; min-width: 0">
+        <div style="font-size: 13px; font-weight: 600">Ready. Three folders filled.</div>
+        <div style="color: #a0a3ab; margin-top: 2px">Export will match the comp: ProRes HQ, 3840×2160, 24 fps, 7.2 s. Press GENERATE to choose the style.</div>
+      </div>
+      <button style="height: 34px; padding: 0 16px; background: #33343a; border: 1px solid #44454c; border-radius: 6px; color: #e4e5e8; font: inherit; font-weight: 500">Settings</button>
+      <button style="height: 42px; padding: 0 34px; background: #f0a62b; border: 1px solid #f0a62b; border-radius: 8px; color: #1a1205; font: inherit; font-size: 14px; font-weight: 700">GENERATE</button>
+    </div>
+
+    <div style="background: #242528; border: 1px solid #36373c; border-radius: 8px; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: center; gap: 14px">
+        <span style="width: 10px; height: 10px; border-radius: 50%; background: #f0a62b; flex: none"></span>
+        <div style="flex: 1; min-width: 0">
+          <div style="font-size: 13px; font-weight: 600">Generating…</div>
+          <div style="color: #a0a3ab; margin-top: 2px">Rendering wipe 2 of 4: paintover_sky.png</div>
+        </div>
+        <span style="font-size: 13px; font-weight: 600; color: #f0a62b; font-variant-numeric: tabular-nums">62%</span>
+        <button style="height: 34px; padding: 0 16px; background: #33343a; border: 1px solid #44454c; border-radius: 6px; color: #e4e5e8; font: inherit; font-weight: 500">Cancel</button>
+        <button disabled style="height: 42px; padding: 0 34px; background: #3a3324; border: 1px solid #3a3324; border-radius: 8px; color: #7a6a45; font: inherit; font-size: 14px; font-weight: 700">GENERATE</button>
+      </div>
+      <div style="height: 6px; background: #1e1f22; border-radius: 3px; overflow: hidden"><div style="width: 62%; height: 100%; background: #f0a62b; border-radius: 3px"></div></div>
+    </div>
+
+    <div style="background: #242528; border: 1px solid #36373c; border-radius: 8px; padding: 12px 16px; display: flex; align-items: center; gap: 14px">
+      <span style="width: 10px; height: 10px; border-radius: 50%; background: #4fc27a; flex: none"></span>
+      <div style="flex: 1; min-width: 0">
+        <div style="font-size: 13px; font-weight: 600">Done in 48 s. Final comp untouched, verified.</div>
+        <div style="color: #a0a3ab; margin-top: 2px">Style D (Play, stop, wipe) · 4 assets · 14.6 s · saved as SH010_comp_v014_breakdown_v003.mov</div>
+      </div>
+      <button style="height: 34px; padding: 0 16px; background: #33343a; border: 1px solid #44454c; border-radius: 6px; color: #e4e5e8; font: inherit; font-weight: 500">Settings</button>
+      <button style="height: 34px; padding: 0 16px; background: #33343a; border: 1px solid #44454c; border-radius: 6px; color: #e4e5e8; font: inherit; font-weight: 500">Open video</button>
+      <button style="height: 42px; padding: 0 34px; background: #f0a62b; border: 1px solid #f0a62b; border-radius: 8px; color: #1a1205; font: inherit; font-size: 14px; font-weight: 700">GENERATE AGAIN</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":460}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

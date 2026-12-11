@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pictures keep their shape</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#111214}
+</style>
+</helmet>
+<div style="width: 1366px; height: 470px; box-sizing: border-box; padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; background: #1b1c1f; color: #e4e5e8; font-family: Inter, 'Segoe UI', system-ui, sans-serif; font-size: 12px; line-height: 1.35">
+<div style="display: flex; align-items: baseline; gap: 10px"><strong style="font-size: 13px">Pictures keep their shape, on any window size and any screen</strong><span style="color: #a0a3ab; font-size: 11px">every picture is 16:9; spare room shows dark bars, never a stretched picture</span></div>
+<div style="display: flex; gap: 16px">
+
+<div style="width: 520px; flex-shrink: 0; box-sizing: border-box; padding: 14px; background: #242528; border: 1px solid #36373c; border-radius: 8px; display: flex; flex-direction: column; gap: 10px">
+<strong style="font-size: 12px">A choice tile, at three window widths</strong>
+<div style="display: flex; align-items: flex-end; gap: 12px">
+<sc-for list="{{ tiles }}" as="t" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="{{ t.tile }}">
+<div style="container-type: size; width: 100%; height: 32px; display: flex; align-items: center; justify-content: center; background: #0d0e10; border-radius: 4px; overflow: hidden"><div style="{{ still }}"></div></div>
+<strong style="font-size: 12px; font-weight: 600; margin-top: 4px">Hard edge</strong><span style="color: #a0a3ab; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Sharp, glowing</span>
+</div>
+<span style="color: #a0a3ab; font-size: 11px">{{ t.cap }}</span>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; margin-top: 4px">
+<div style="position: relative; width: 210px; height: 32px; border-radius: 4px; overflow: hidden; background: {{ stillBg }}"><div style="position: absolute; inset: 0; background: linear-gradient(to top right, transparent calc(50% - 1.5px), #e5484d calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px))"></div></div>
+<span style="color: #e5484d; font-size: 11px">Never this: the same picture stretched to the tile (what checkpoint 2 does today at 1920 wide).</span>
+</div>
+</div>
+
+<div style="flex-grow: 1; min-width: 0; box-sizing: border-box; padding: 14px; background: #242528; border: 1px solid #36373c; border-radius: 8px; display: flex; flex-direction: column; gap: 10px">
+<strong style="font-size: 12px">The small preview grows with the window, always 16:9</strong>
+<div style="display: flex; align-items: flex-end; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px"><div style="width: 304px; height: 171px; border-radius: 4px; background: {{ stillBg }}"></div><span style="color: #a0a3ab; font-size: 11px">1366 x 768 laptop: 304 x 171 (as today)</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><div style="width: 400px; height: 225px; border-radius: 4px; background: {{ stillBg }}"></div><span style="color: #a0a3ab; font-size: 11px">1920 x 1080 screen, maximised: about 400 x 225</span></div>
+</div>
+</div>
+</div>
+
+<div style="box-sizing: border-box; padding: 12px 14px; background: #242528; border: 1px solid #36373c; border-radius: 8px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 3px"><strong>Minimise, maximise, drag the edge</strong><span style="color: #a0a3ab; font-size: 11px; line-height: 1.4">Pictures and the preview keep 16:9. Smallest window 1366 x 696 still has no scroll bar.</span></div>
+<div style="display: flex; flex-direction: column; gap: 3px"><strong>Bigger window</strong><span style="color: #a0a3ab; font-size: 11px; line-height: 1.4">The settings column takes the extra width; the preview column grows too, so the preview gets bigger.</span></div>
+<div style="display: flex; flex-direction: column; gap: 3px"><strong>Two screens</strong><span style="color: #a0a3ab; font-size: 11px; line-height: 1.4">Drag the window to a screen with another resolution or Windows scaling (100 %, 125 %, 150 %): text, tiles and pictures re-fit at once.</span></div>
+<div style="display: flex; flex-direction: column; gap: 3px"><strong>Same everywhere</strong><span style="color: #a0a3ab; font-size: 11px; line-height: 1.4">Welcome screen, main window, Fine-tune: the same rules.</span></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":470}}'>
+const rect = (l, t, w, h, c) => 'linear-gradient(' + c + ',' + c + ') ' + (l / (100 - w) * 100) + '% ' + (t / (100 - h) * 100) + '%/' + w + '% ' + h + '% no-repeat';
+const ell = (x, y, rx, ry, c) => 'radial-gradient(ellipse ' + rx + '% ' + ry + '% at ' + x + '% ' + y + '%,' + c + ' 0 97%,transparent 100%)';
+const BOTTLE = [rect(43, 50, 14, 3, '#b3261e'), rect(43, 45, 14, 19, '#eadfc4'), rect(47.3, 10, 5.4, 3, '#123323'), rect(47.8, 12, 4.4, 21, '#1f4a33'), ell(50, 33, 7, 8, '#1f4a33'), rect(43, 32, 14, 47, '#1f4a33'), ell(50, 80, 13, 2.6, 'rgba(0,0,0,.5)'),
+  'linear-gradient(transparent 80%,#2b2219 80%)', 'radial-gradient(ellipse 70% 80% at 50% 35%,#8a7458,#3b3026)'].join(',');
+class Component extends DCLogic {
+  renderVals() {
+    const tile = (w) => 'width:' + w + 'px;box-sizing:border-box;display:flex;flex-direction:column;gap:1px;padding:5px 5px 6px;border-radius:6px;background:#2e2a22;border:1px solid #f0a62b;';
+    return {
+      still: 'width:min(100cqw,calc(100cqh * 16 / 9));height:min(100cqh,calc(100cqw * 9 / 16));background:' + BOTTLE + ';',
+      stillBg: BOTTLE,
+      tiles: [[110, 'Smallest window'], [160, 'Wider'], [220, 'Maximised']].map(([w, cap]) => ({ tile: tile(w), cap }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+# Board — now
+
+Written by the Desk only, rewritten every session. Last written 11 Dec 2026 20:42 IST.
+
+## Your next step
+
+Nothing needed now. v0.5 (speed) is being built in two lanes; the Desk sends a tool-only test ZIP when it is checked.
+
+For the next Desk:
+- 11 Dec 2026 20:42 IST: Dickson tested v0.4 tool-only ZIP on Windows: rows 1-6 all ticked. Merge into main = yes. v0.4 merged to main.
+- 11 Dec 2026 20:02 IST: Dickson asked for a tool-only test ZIP (sent, 0.9 MB; rule in desk.md). Then "can u give v0.5" = yes to build
+  (large). Desk reviewed `build-v0.5.md` (2c6585c), confirmed readings 1-13, joined `spec-v0.5`, started Build v0.5 A
+  (CPU speed, `build-v0.5-a`) and B (GPU + window, `build-v0.5-b`), Sonnet, base = working branch. Risk noted to Dickson:
+  v0.4 not yet tested by him on Windows; v0.5 builds on it.
+- 11 Dec 2026 19:11 IST: D fix 729f0ff (StillWorker kept alive until done; Desk 10/10 clean). Desk final re-run on 729f0ff: pytest
+  150/2, window 89/89, cp3 149/149 at 1.0 and 1.5, CLI A-G identical. ZIP rebuilt at 729f0ff (280.2 MB, BtbN FFmpeg)
+  in `dist/` (not committed), sent to Dickson with 6 rows. build-v0.4-d joined into the working branch. Plan v0.5
+  done (2c6585c on `spec-v0.5`; 13 readings in build-v0.5.md section 10, not yet Desk-reviewed).
+- 11 Dec 2026 18:59 IST: D final 9ac9e86 -> +`--ffmpeg-source` 50fec65 -> exe deflated 6a44da5. Desk full re-run on 9ac9e86: pytest
+  148/2, window 89/89, cp3 149/149 at 1.0 and 1.5, CLI A-G all verified identical; **check_projects flaky: 2 of 6 runs
+  abort (QThread destroyed while running; projects_screen.py ~147 replaces StillWorker without wait)** -> sent to D,
+  must be 10/10 before shipping. ZIP built at 6a44da5 with BtbN FFmpeg: 280.2 MB, 68 files, unpacks, ffmpeg.exe sha256
+  40b300db…, CLI export verified + preview from the unzipped folder (Linux ffmpeg). Rebuild the ZIP after D's fix.
+- 11 Dec 2026 18:48 IST: C reported CP3 final fa7ea8c; Desk re-run 136/2, window 89/89, cp3 149/149 (match). D joined C at 476d0b5:
+  148/2, window 89, projects 17, cp3 145/4 (4 = test expects shot page, CP4 opens on Projects; Desk let D fix
+  tools/check_cp3.py, and add `--ffmpeg-source` to build_handover_zip.py). gyan.dev refuses this cloud (503): FFmpeg
+  for the ZIP = BtbN ffmpeg-master-latest-win64-gpl (exes ~173 MB each, ZIP ~300 MB), downloaded to the Desk scratchpad.
+  Dickson asked for GPU speed: v0.5 "speed" added to build-plan; Plan v0.5 started in parallel (`docs/tasks/plan-v0.5.md`,
+  branch `spec-v0.5`).
+- 11 Dec 2026 18:12 IST: Dickson watched the 3 CP1 videos: "All good I checked good to go". CP1 seen by him; real-shot test with the final v0.4 ZIP.
+- 11 Dec 2026 18:11 IST: rev4 reported (2a2e1f1): prototype rev4 approved 17:53 IST, Bottle stand-in, CP3 rewritten, CP4 added,
+  lanes C/D. Desk checked the card, joined `spec-v0.4-rev4` into the working branch. Dickson by pop-up: two lanes =
+  yes (reading 30), start CP3 + CP4 now = yes. Started Build v0.4 C (`build-v0.4-c`) and D (`build-v0.4-d`), Sonnet.
+  He asked for a link to the 3 CP1 videos.
+- 11 Dec 2026 17:38 IST: Dickson cannot prepare a shot to test (no real shot folder; "ANT" was only the prototype). Desk rendered
+  the CP1 rows on the synthetic test shot and sent 3 preview videos (clear, ltr, ttb; export verified identical).
+  New asks -> `docs/tasks/plan-v0.4-rev4.md`, chat `Plan v0.4 rev4` (branch `spec-v0.4-rev4`): new stand-in concept
+  (ant rejected), built-in moving previews for every choice, no stretch + multi-monitor, dim removed, FFmpeg in ZIP,
+  Python = direct link https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe (he chose link, not bundle),
+  fewest clicks to install, welcome screen + project dashboard = **CP4 in v0.4**. Lanes A+B (7348f3a) merged into the
+  working branch (not main). CP1/CP2 rows to be redone in easier form by rev4's card.
+- 11 Dec 2026 17:14 IST: Dickson's asks for **checkpoint 3** (add to `build-v0.4.md` CP3 when its Build chat starts; card lives on
+  `build-v0.4-b`): (1) **remove the dim/desaturate "before" side entirely** ("Remove it entirely. Don't change any color
+  in between"): drop `before_dim`/`before_saturation` from the video and the Fine-tune rows; no colour change anywhere;
+  this reverses an 11 Dec fix, by his word. (2) **pack ffmpeg.exe + ffprobe.exe (with licence) inside the v0.4 ZIP**
+  so nothing is copied by hand (pop-up "Yes, pack FFmpeg inside"). He has NOT yet done the CP1/CP2 rows (unsure how);
+  CP3 waits until he has tested the window (pop-up "Wait until I test the window").
+- 11 Dec 2026 16:34 IST: lanes joined. A fix 17d27b7 (skip tiny measured at full size; Desk reproduced the crash and verified the
+  fix). B final 7348f3a (merged A final): Desk full re-run on a clean worktree = pytest 111 passed / 2 skipped,
+  check_window 89/89 (needs apt libegl1 etc.), same as B's report. B fixed: GENERATE after a preview restores the
+  last-style state so the seed gives the same plan. Review step 1 sent to Dickson (link + 6 rows, CP1 + CP2). Next:
+  he says done -> pop-up checklist of the 6 rows -> then start CP3 (fresh Build chat) on his yes. No merge to main
+  before CP3 (card).
+- 11 Dec 2026 16:12 IST: Build v0.4 A reported CP1 final at 192fb11. Desk re-run on a clean worktree: 110 passed, 2 skipped (angled
+  up/down = straight line, reading 4), same as A's report; frames ltr/ttb/before-after looked at, correct. Desk told B to
+  merge A final, wire real preview + GENERATE + history.json (5.10, left by A), run full check. Waiting on B.
+- 11 Dec 2026 15:56 IST: on Dickson's ask, archived the 5 finished chats (Plan v0.4, research v1, rev2, rev3, Windows troubleshooting). Open: Desk, Build v0.4 A, Build v0.4 B.
+- 11 Dec 2026 15:54 IST: Build v0.4 B reported CP2 at 3dac16c (`build-v0.4-b`, merged A's ca1dab3): 81 window checks, 25 of A's tests,
+  A-G identical, 9 screenshots (Desk looked at v04_main_look: matches the prototype). QUICK PREVIEW is a stub and
+  GENERATE is still v0.3's renderer until A's final is merged into B. When A reports: message B to merge
+  `origin/build-v0.4-a` and run its full check, then the Desk re-run, then Dickson's 6 rows.
+- 11 Dec 2026 15:38 IST: rev3 reported (78367ea): prototype approved, `build-v0.4.md` rewritten, one v0.4 in 3 checkpoints. Desk checked
+  the card and joined `spec-v0.4-rev2` into the working branch (5c7bbca). Dickson by pop-up: panel order Plate, Assets,
+  Final comp (reading 15 confirmed); **presets keep Style/Shape/Direction** (reading 5 changed, card 2.2 now seven
+  keys); readings 1-4, 6-19 confirmed; start checkpoint 1 = yes; **two lanes** = yes (card 6.0). Started Build v0.4 A
+  (CP1, `build-v0.4-a`) and Build v0.4 B (CP2, `build-v0.4-b`), both Sonnet. A joins first; B merges A then runs its
+  full check; CP3 after both, fresh chat. build-plan v0.4 entry and CLAUDE.md design link updated.
+- 11 Dec 2026 15:11 IST: Plan v0.4 rev2 handed over at a29fdd6 (`spec-v0.4-rev2`): prototype rounds 1-2, 9 decisions in the card's
+  Report, not yet approved, build card not rewritten. On Dickson's ask it started `Plan v0.4 rev3` (Fable, medium;
+  Dickson's own choice of model), same card and branch. Desk told rev3 to report to the Desk directly. Desk-confirm
+  readings 1-4 in the card when rev3 reports. Note: default preset is now "Clear change", so test 6.1 becomes
+  "Clean preset = v0.3's plan".
+- 11 Dec 2026 14:45 IST: Dickson tested v0.3 on a real shot (ant cut made bigger): wipes show, but what changed is not clear. Asks:
+  before/after + full final at the end, a picture per setting, one-click presets, compact plate/comp boxes, a small
+  preview, a compressed preview file, settings in one place; wipe direction wrong (naming: "horizontal" = horizontal
+  line moving top to bottom). Decisions: fresh Plan chat makes a prototype then rewrites v0.4 (card
+  `docs/tasks/plan-v0.4-rev2.md`, branch `spec-v0.4-rev2`); separate preview file allowed (CLAUDE.md, desk.md);
+  size/split of v0.4 decided in the Plan chat; direction fix folded into v0.4; timeline tab parked in "Later".
+- 11 Dec 2026 14:36 IST: the 3rd Desk (`VFX Breakdown Tool · Desk`) started. Tidy pass: archived both closed Desks; renamed the
+  two Plan chats to the scheme (`VFX Breakdown Tool · Plan v0.4`, `· Plan research v1`), tagged Plan v0.4 `v0.4`.
+  Artist form `reports`: still empty. main still holds only the initial commit; everything is on the branch.
+- 11 Dec 2026 14:35 IST: the Desk started 10 Dec 20:45 UTC renewed itself (293k tokens, over the 150k
+  setting) right after Dickson chose it as the one Desk. It is renamed `VFX Breakdown Tool · Desk (10-11 Dec, closed)`.
+  Artist test form (db, collection `reports`, empty at 14:35 IST): https://claude.ai/artifact/HG3JnMMCCm4QEYjdGPckWa
+  Read it with ArtifactData `list` on `reports` when Dickson says "check the report". It only opens for people in
+  Dickson's organisation; if the artist is outside it, make a file-based version (Forms chat).
+  Plan v0.4 and research chats are done but their work is not on main, so they stay until the merge.
+- 11 Dec 2026 14:33 IST: the Desk method pages (this board, handoff, chats, desk, build plan, cards README, recap) were
+  added by the original build chat, which found afterwards that a second Desk (started 10 Dec 20:45 UTC from the
+  troubleshooting chat) had already built v0.3 and planned v0.4 without these pages. Both histories are now in
+  the repo. The original chat also pushed on 11 Dec: `render.log`, strict frame-count checks after the join,
+  dimmed/desaturated "before" side and a glow edge line so wipes read between near-identical layers, a Settings
+  button beside GENERATE, a step-by-step README install section. These must be kept by the v0.4 build (they
+  do not change `plan.summary()`, so test 6.1 of the v0.4 card still holds).
+- 10 Dec 2026 (IST 02:xx on 11 Dec): v0.3 built and Desk-checked (`docs/tasks/build-v0.3.md` section 6);
+  v0.4 planned and approved (`docs/plan-v0.4.md`, `docs/tasks/build-v0.4.md`). v0.3 not yet merged to main.
+- **Rule change by Dickson (10 Dec):** the brief said no text in the video; he chose a label bar "as an option,
+  off by default", breakdown part only. Written into `docs/desk.md` rules and the build plan.
+
+## Waiting on you
+
+1. The first pop-ups of Build v0.4 C and Build v0.4 D, if they ask any.
+2. Dickson's own test of the 11 Dec build on his real shot: are the wipes visible now? (He reported invisible
+   wipes with full-frame PNG layers on 11 Dec morning; the fix is pushed, untested on his PC.)
+3. The artist's install test of the v0.3 ZIP (the other Desk made a form for the report; say "check the report"
+   there once it is in).
+4. Yes or no to merging the branch `claude/great-babbage-49sell` (v0.3 + the 11 Dec fixes) into main.
+5. Whether assets can be exported from Nuke with alpha (`docs/open-questions.md`).
+
+## The chats
+
+| Chat | State | Doing |
+|---|---|---|
+| `VFX Breakdown Tool · Desk` (the 3rd, started 11 Dec 14:35 IST) | open, THE Desk | Waiting on Dickson's test and the artist's form |
+| `VFX Breakdown Tool · Build v0.4 C` | working | CP3: moving Bottle pictures, no stretch, no dimming, FFmpeg in ZIP (`build-v0.4-c`) |
+| `VFX Breakdown Tool · Build v0.4 D` | working | CP4: Projects screen (`build-v0.4-d`) |
+| `VFX Breakdown Tool · Build v0.5 A` | working | CPU speed (`build-v0.5-a`) |
+| `VFX Breakdown Tool · Build v0.5 B` | working | GPU, fast encoders, Fine-tune speed line (`build-v0.5-b`) |
+| `VFX Breakdown Tool · Plan v0.5` | idle, done | Spec joined |
+| `VFX Breakdown Tool · Plan v0.4 rev4` | idle, done | Spec joined; archive after v0.4 merges |
+| `VFX Breakdown Tool · Build v0.4 A` | idle, done, Desk-checked | CP1 + fix 17d27b7; archive after v0.4 merges |
+| `VFX Breakdown Tool · Build v0.4 B` | idle, done, Desk-checked | CP1+CP2 joined at 7348f3a; archive after v0.4 merges |
+
+Archived: Build v0.3, both closed Desks, Plan v0.4, Plan research v1, Plan v0.4 rev2 and rev3, Windows install troubleshooting (all work pushed). Do not start work in an archived chat; ask the Desk.
+
+## Where to see it
+
+- On Dickson's PC: `D:\01 VFX STUDIO CONSOLE\VFXBreakdownTool`, `run_windows.bat` (v0.1 code; v0.3 ZIP not yet installed there).
+- Handover ZIP: rebuild with `python tools/build_handover_zip.py` (143.6 MB, not committed).
+- v0.4 prototype: https://claude.ai/artifact/LQ3fvxiXjhVnEC3NLR8f89
+- Artist test form: https://claude.ai/artifact/HG3JnMMCCm4QEYjdGPckWa
+- Designs: v0.1 https://claude.ai/artifact/Ha9erc6qX9tVRASjssiuDD · v0.3 https://claude.ai/artifact/78FpVNAAFhRiGoSGAZLKuR · v0.4 https://claude.ai/artifact/WKSidgZbgLNSW8yTXWksMx
+- Code: https://github.com/dicksonpjo-sys/VFX-Breakdown-Tool/tree/claude/great-babbage-49sell
+
+## Tasks
+
+| Card | Chat | State |
+|---|---|---|
+| `docs/tasks/build-v0.3.md` | Build v0.3 (archived) | done, Desk-checked, awaiting Dickson's and the artist's test, then merge |
+| `docs/tasks/plan-v0.4.md` | Plan v0.4 | done |
+| `docs/tasks/plan-v0.4-rev2.md` | Plan v0.4 rev2/rev3 | done, joined |
+| `docs/tasks/build-v0.4.md` | Build v0.4 A (CP1) and B (CP2) | working; CP3 later |
+
+## Coming after that
+
+v0.4 build (large). Then v0.5 candidates parked in `docs/plan-v0.4.md` (dissolve, asset order, card stack...),
+and the brief's Phase 3 (placement, frame pick). The full list is in `docs/build-plan.md`.

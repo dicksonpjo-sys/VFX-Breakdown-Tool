@@ -1,0 +1,15 @@
+PUT FFMPEG HERE
+
+This folder must contain two files:
+
+    ffmpeg.exe
+    ffprobe.exe
+
+Where do they come from? See README.txt, STEP 3:
+
+ 1. Download https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip
+ 2. Unzip it and open its "bin" folder.
+ 3. Copy ffmpeg.exe and ffprobe.exe into THIS folder.
+
+The files go directly in here, not in a sub-folder.
+You can delete this note afterwards.
