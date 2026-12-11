@@ -32,6 +32,7 @@ def test_zip_tree_and_import(tmp_path):
                  "VFXBreakdownTool/bin/FFMPEG_LICENSE.txt", "VFXBreakdownTool/bin/FFMPEG_SOURCE.txt",
                  "VFXBreakdownTool/breakdown_tool/ui/preview_player.py", "VFXBreakdownTool/breakdown_tool/fonts/Inter-Regular.ttf",
                  "VFXBreakdownTool/breakdown_tool/ui/letterbox.py",
+                 "VFXBreakdownTool/speed_test.bat", "VFXBreakdownTool/tools/speed_test.py", "VFXBreakdownTool/tools/make_test_shot.py",
                  "VFXBreakdownTool/breakdown_tool/assets/app_icon.ico", "VFXBreakdownTool/breakdown_tool/assets/app_icon.png"):
         assert need in names, need
     assert not any("PUT_FFMPEG_HERE" in n for n in names)

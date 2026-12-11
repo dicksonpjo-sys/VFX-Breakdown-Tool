@@ -12,7 +12,7 @@ Layout inside the ZIP:
     README.txt                     (the beginner guide, outside the program folder)
     VFXBreakdownTool/
         run_windows.bat, VFXBreakdownTool.py, requirements.txt, README.md, test_*.bat
-        breakdown_tool/**/*.py, breakdown_tool/fonts/*, breakdown_tool/assets/*, tools/make_test_shot.py, wheels/*.whl
+        breakdown_tool/**/*.py, breakdown_tool/fonts/*, breakdown_tool/assets/*, tools/make_test_shot.py, speed_test.bat, tools/speed_test.py, wheels/*.whl
         bin/ffmpeg.exe, ffprobe.exe, FFMPEG_LICENSE.txt, FFMPEG_SOURCE.txt
 
 .bat and .txt files are written with Windows (CRLF) line endings.
@@ -86,7 +86,7 @@ def collect(ffmpeg_dir: Path, ffmpeg_source: str | None = None) -> list[tuple[Pa
         raise FileNotFoundError(f"The FFmpeg build's licence file (LICENSE) is not in {ffmpeg_dir}.")
     items: list[tuple] = [(ROOT / "README.txt", "README.txt")]
     prog = ["run_windows.bat", "VFXBreakdownTool.py", "requirements.txt", "README.md", "tools/make_test_shot.py",
-            "test_presets.bat", "test_direction.bat"]
+            "test_presets.bat", "test_direction.bat", "speed_test.bat", "tools/speed_test.py"]
     items += [(ROOT / p, f"{PROGRAM}/{p}") for p in prog]
     pkg = ROOT / "breakdown_tool"
     items += [(p, f"{PROGRAM}/breakdown_tool/{p.relative_to(pkg).as_posix()}")
