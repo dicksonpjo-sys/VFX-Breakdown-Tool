@@ -7,7 +7,6 @@ thread so a big file never freezes the window.
 from __future__ import annotations
 
 import atexit
-import html
 import shutil
 import subprocess
 import sys
@@ -16,23 +15,18 @@ import traceback
 from pathlib import Path
 from typing import Optional
 
-from PySide6.QtCore import QPointF, QSettings, QSize, Qt, QThread, QTimer, QUrl, Signal
-from PySide6.QtGui import (QAction, QColor, QDesktopServices, QDragEnterEvent, QDropEvent, QFont, QIcon, QImage,
+from PySide6.QtCore import QPointF, QSize, Qt, QThread, QUrl, Signal
+from PySide6.QtGui import (QColor, QDesktopServices, QFont, QFontDatabase, QIcon, QImage,
                            QPainter, QPainterPath, QPen, QPixmap)
-from PySide6.QtWidgets import (QApplication, QCheckBox, QColorDialog, QComboBox, QDialog, QDoubleSpinBox, QFileDialog,
-                               QFrame, QGridLayout, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidget,
-                               QMainWindow, QMessageBox, QProgressBar, QPushButton, QScrollArea, QSizePolicy,
-                               QSpinBox, QStackedWidget, QTabWidget, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QApplication, QCheckBox, QColorDialog, QComboBox, QFrame, QGridLayout, QHBoxLayout,
+                               QLabel, QLineEdit, QPushButton, QSizePolicy, QVBoxLayout, QWidget)
 
-from . import __version__
-from . import settings as settings_mod
 from .matching import find_asset_frames
 from .media import _POPEN_FLAGS, ffmpeg, probe
-from .project import Shot, ShotError, load_shot
-from .projects import Project, ShotFolder, default_projects_root, newest_version
-from .render import RenderResult, default_output_path, render
-from .settings import ALL_TEMPLATES, Settings
-from .templates import TEMPLATES, build_plan
+from .project import Shot
+from .render import render
+from .settings import Settings
+from .templates import build_plan
 
 # --------------------------------------------------------------------------- design tokens
 
@@ -54,7 +48,7 @@ GREEN = "#4fc27a"
 RED = "#e5564f"
 ON_ACCENT = "#1a1205"
 
-FONT_STACK = '"Segoe UI", "Inter", "Helvetica Neue", "DejaVu Sans", sans-serif'
+FONT_STACK = '"Inter", "Segoe UI", "Helvetica Neue", "DejaVu Sans", sans-serif'
 UI_FONT_PT = 9
 
 
@@ -81,7 +75,9 @@ QFrame#topbar {{ background: {PANEL}; border: none; border-bottom: 1px solid {BO
 QFrame#footer {{ background: transparent; border: none; border-top: 1px solid #2d2e33; }}
 QFrame#panel {{ background: {PANEL}; border: 1px solid {BORDER}; border-radius: 8px; }}
 QFrame#card {{ background: {PANEL}; border: 1px solid {BORDER}; border-radius: 8px; }}
-QFrame#card[hover="true"] {{ border: 1px solid {ACCENT}; }}
+QFrame#card[hover="true"], QFrame#panel[hover="true"] {{ border: 1px solid {ACCENT}; }}
+QFrame#row2 {{ background: {INPUT_BG}; border: 1px solid transparent; border-radius: 6px; }}
+QFrame#row2[on="true"] {{ background: #2e2a22; border: 1px solid {ACCENT}; }}
 QFrame#section {{ background: {PANEL}; border: 1px solid {BORDER}; border-radius: 8px; }}
 QFrame#projectbox {{ background: {INPUT_BG}; border: 1px solid #2f3035; border-radius: 6px; }}
 QFrame#listbox {{ background: {INPUT_BG}; border: 1px solid #2f3035; border-radius: 6px; }}
@@ -258,6 +254,35 @@ _ICON_DIR: Optional[Path] = None
 ICONS: dict[str, str] = {}
 
 
+FONT_DIR = Path(__file__).resolve().parent / "fonts"
+_FONT_FAMILY: Optional[str] = None
+
+
+def load_fonts() -> Optional[str]:
+    """Load the bundled Inter files (card 1.2). Returns the family name, or None so the caller falls back to Segoe UI."""
+    global _FONT_FAMILY
+    if _FONT_FAMILY is None:
+        fam = None
+        for f in ("Inter-Regular", "Inter-Medium", "Inter-SemiBold", "Inter-Bold"):
+            fid = QFontDatabase.addApplicationFont(str(FONT_DIR / f"{f}.ttf"))
+            if fid >= 0 and not fam:
+                fam = (QFontDatabase.applicationFontFamilies(fid) or [None])[0]
+        _FONT_FAMILY = fam or ""
+    return _FONT_FAMILY or None
+
+
+def ui_font() -> QFont:
+    """12 px body text in Inter (Segoe UI if the files are missing), tabular numbers where Qt supports it."""
+    f = QFont(load_fonts() or "Segoe UI")
+    f.setPixelSize(12)
+    if hasattr(f, "setFeature"):
+        try:
+            f.setFeature("tnum", 1)
+        except Exception:  # noqa: BLE001
+            pass
+    return f
+
+
 def apply_style(app: QApplication):
     """Draw the icons, build the stylesheet and set the font. Call once after QApplication exists."""
     global _ICON_DIR, ICONS
@@ -266,7 +291,7 @@ def apply_style(app: QApplication):
         atexit.register(shutil.rmtree, str(_ICON_DIR), True)
         ICONS = make_icons(_ICON_DIR)
     app.setStyleSheet(build_stylesheet(ICONS))
-    app.setFont(QFont("Segoe UI" if sys.platform == "win32" else "Inter", UI_FONT_PT))
+    app.setFont(ui_font())
 
 
 # --------------------------------------------------------------------------- small helpers
@@ -389,6 +414,7 @@ class ColorButton(QPushButton):
         self.setIcon(QIcon(pm))
         self.setIconSize(QSize(18, 18))
         self.setText(self.color.upper())
+        self.setMinimumWidth(18 + 8 + self.fontMetrics().horizontalAdvance("#WWWWWW") + 28)
 
     def _pick(self):
         c = QColorDialog.getColor(QColor(self.color), self, self.title, QColorDialog.ColorDialogOption.DontUseNativeDialog)
@@ -527,248 +553,6 @@ def thumb_pixmap(img: Optional[QImage]) -> QPixmap:
     return pm
 
 
-# --------------------------------------------------------------------------- drop card
-
-class FileRow(QFrame):
-    """One file in a card: thumbnail, name, and an info line."""
-
-    def __init__(self, path: Path):
-        super().__init__()
-        self.path = path
-        self.setObjectName("fileRow")
-        self.setFixedHeight(THUMB_H + 12)
-        lay = QHBoxLayout(self)
-        lay.setContentsMargins(6, 6, 6, 6)
-        lay.setSpacing(10)
-        self.thumb = QLabel()
-        self.thumb.setFixedSize(THUMB_W, THUMB_H)
-        self.thumb.setPixmap(thumb_pixmap(None))
-        lay.addWidget(self.thumb)
-        col = QVBoxLayout()
-        col.setSpacing(2)
-        col.setContentsMargins(0, 0, 0, 0)
-        self.name = ElidedLabel(path.name)
-        f = self.name.font()
-        f.setBold(True)
-        self.name.setFont(f)
-        self.name.setToolTip(str(path))
-        try:
-            fallback = human_size(path.stat().st_size)
-        except OSError:
-            fallback = ""
-        self.info = ElidedLabel(fallback, role="dim")
-        col.addStretch()
-        col.addWidget(self.name)
-        col.addWidget(self.info)
-        col.addStretch()
-        lay.addLayout(col, 1)
-
-    def set_media(self, img: Optional[QImage], info: str):
-        self.thumb.setPixmap(thumb_pixmap(img))
-        if info:
-            self.info.setText(info)
-            self.info.setToolTip(f"{self.path}\n{info}")
-
-
-class DropCard(QFrame):
-    """One of the three folder cards. Dropping files copies them into the shot's folder."""
-    changed = Signal()
-
-    def __init__(self, kind: str, number: int, blurb: str, empty_title: str, single: bool):
-        super().__init__()
-        self.kind, self.single, self.empty_title = kind, single, empty_title
-        self.shot_folder: Optional[ShotFolder] = None
-        self.rows: dict[str, FileRow] = {}
-        self._workers: list[ThumbWorker] = []
-        self.setObjectName("card")
-        self.setAcceptDrops(True)
-        lay = QVBoxLayout(self)
-        lay.setContentsMargins(14, 14, 14, 14)
-        lay.setSpacing(10)
-
-        head = QHBoxLayout()
-        head.setSpacing(10)
-        badge = label(str(number), "badge")
-        badge.setFixedSize(22, 22)
-        badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.title = label(kind, "title")
-        self.count = label("empty", "pill")
-        head.addWidget(badge)
-        head.addWidget(self.title)
-        head.addStretch()
-        head.addWidget(self.count)
-        lay.addLayout(head)
-
-        lay.addWidget(label(blurb, "muted", wrap=True))
-
-        self.listbox = QFrame()
-        self.listbox.setObjectName("listbox")
-        self.listbox.setProperty("empty", True)
-        lb = QVBoxLayout(self.listbox)
-        lb.setContentsMargins(0, 0, 0, 0)
-        self.stack = QStackedWidget()
-        lb.addWidget(self.stack)
-        # page 0: empty state
-        empty = QWidget()
-        el = QVBoxLayout(empty)
-        el.setContentsMargins(20, 20, 20, 20)
-        el.setSpacing(8)
-        el.addStretch()
-        icon = QLabel()
-        icon.setPixmap(self._upload_pixmap())
-        icon.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        el.addWidget(icon)
-        t = label(empty_title, "emptytitle")
-        t.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        t.setWordWrap(True)
-        s = label("or use Add files…", "emptysub")
-        s.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        el.addWidget(t)
-        el.addWidget(s)
-        el.addStretch()
-        self.stack.addWidget(empty)
-        # page 1: file rows
-        self.scroll = QScrollArea()
-        self.scroll.setWidgetResizable(True)
-        self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        inner = QWidget()
-        inner.setObjectName("scrollInner")
-        self.list_layout = QVBoxLayout(inner)
-        self.list_layout.setContentsMargins(8, 8, 8, 8)
-        self.list_layout.setSpacing(6)
-        self.list_layout.addStretch()
-        self.scroll.setWidget(inner)
-        self.stack.addWidget(self.scroll)
-        lay.addWidget(self.listbox, 1)
-
-        self.version_box: Optional[QComboBox] = None
-        if single:
-            self.version_box = QComboBox()
-            self.version_box.currentIndexChanged.connect(lambda _: self.changed.emit())
-            lay.addWidget(self.version_box)
-
-        row = QHBoxLayout()
-        row.setSpacing(8)
-        self.add_btn = button("Add files…", "ghost", 28)
-        self.add_btn.clicked.connect(self.pick_files)
-        self.open_btn = button("Open folder", "ghost", 28)
-        self.open_btn.clicked.connect(lambda: self.shot_folder and open_in_explorer(self.shot_folder.folder(self.kind)))
-        row.addWidget(self.add_btn)
-        row.addWidget(self.open_btn)
-        lay.addLayout(row)
-
-    @staticmethod
-    def _upload_pixmap() -> QPixmap:
-        pm = QPixmap(ICONS["upload"]) if ICONS.get("upload") else QPixmap(56, 56)
-        pm.setDevicePixelRatio(2)
-        return pm
-
-    # -- data
-    def set_shot(self, shot_folder: Optional[ShotFolder]):
-        self.shot_folder = shot_folder
-        self.refresh()
-
-    def files(self) -> list[Path]:
-        return self.shot_folder.files(self.kind) if self.shot_folder else []
-
-    def selected_file(self) -> Optional[Path]:
-        if not self.single or not self.version_box or self.version_box.count() == 0:
-            return None
-        return Path(self.version_box.currentData())
-
-    def refresh(self):
-        while self.list_layout.count() > 1:
-            item = self.list_layout.takeAt(0)
-            if item.widget():
-                item.widget().deleteLater()
-        self.rows.clear()
-        files = self.files()
-        n = len(files)
-        self.count.setText("empty" if n == 0 else f"{n} file" + ("s" if n > 1 else ""))
-        set_prop(self.count, "filled", n > 0)
-        set_prop(self.listbox, "empty", n == 0)
-        self.stack.setCurrentIndex(1 if n else 0)
-        todo: list[Path] = []
-        for f in files:
-            row = FileRow(f)
-            self.rows[str(f)] = row
-            self.list_layout.insertWidget(self.list_layout.count() - 1, row)
-            try:
-                cached = THUMB_CACHE.get(cache_key(f))
-            except OSError:
-                cached = None
-            if cached:
-                row.set_media(*cached)
-            else:
-                todo.append(f)
-        if todo:
-            w = ThumbWorker(todo)
-            w.ready.connect(self._on_thumb)
-            w.finished.connect(lambda w=w: self._worker_done(w))
-            self._workers.append(w)
-            w.start()
-        if self.version_box is not None:
-            self.version_box.blockSignals(True)
-            self.version_box.clear()
-            newest = newest_version(files)
-            for f in sorted(files, key=lambda p: p.name):
-                suffix = " (newest)" if (n > 1 and f == newest) else ""
-                self.version_box.addItem(("Use: " if n > 1 else "") + f.name + suffix, str(f))
-            if newest is not None:
-                self.version_box.setCurrentIndex(self.version_box.findData(str(newest)))
-            self.version_box.setVisible(n > 1)
-            self.version_box.blockSignals(False)
-        self.changed.emit()
-
-    def _on_thumb(self, path: str, img, info: str):
-        row = self.rows.get(path)
-        if row is not None:
-            row.set_media(img, info)
-
-    def _worker_done(self, w: ThumbWorker):
-        if w in self._workers:
-            self._workers.remove(w)
-        w.deleteLater()
-
-    def thumbs_running(self) -> bool:
-        return any(w.isRunning() for w in self._workers)
-
-    def stop_workers(self):
-        for w in list(self._workers):
-            w.requestInterruption()
-            w.wait(5000)
-
-    # -- drops
-    def dragEnterEvent(self, e: QDragEnterEvent):  # noqa: N802
-        if e.mimeData().hasUrls() and self.shot_folder:
-            e.acceptProposedAction()
-            set_prop(self, "hover", True)
-
-    def dragLeaveEvent(self, e):  # noqa: N802
-        set_prop(self, "hover", False)
-
-    def dropEvent(self, e: QDropEvent):  # noqa: N802
-        self.dragLeaveEvent(e)
-        paths = [Path(u.toLocalFile()) for u in e.mimeData().urls() if u.isLocalFile()]
-        self.add_paths(paths)
-
-    def pick_files(self):
-        if not self.shot_folder:
-            return
-        files, _ = QFileDialog.getOpenFileNames(self, f"Add to {self.kind}", "", "Media (*.mov *.mp4 *.mxf *.mkv *.png *.jpg *.jpeg *.tif *.tiff *.exr);;All files (*)")
-        self.add_paths([Path(f) for f in files])
-
-    def add_paths(self, paths: list[Path]):
-        if not self.shot_folder:
-            return
-        for p in paths:
-            if p.is_dir():
-                self.add_paths(sorted(p.iterdir()))
-            elif p.is_file():
-                self.shot_folder.add_file(self.kind, p)
-        self.refresh()
-
-
 # --------------------------------------------------------------------------- dialog building blocks
 
 class GroupPanel(QFrame):
@@ -822,7 +606,7 @@ class GroupPanel(QFrame):
         self._grid.addWidget(lb, self._row, 0, Qt.AlignmentFlag.AlignVCenter)
         if isinstance(widget, QWidget):
             if self.field_width and not isinstance(widget, QCheckBox):
-                widget.setFixedWidth(self.field_width + (16 if isinstance(widget, QComboBox) else 0))
+                widget.setFixedWidth(max(widget.minimumWidth(), self.field_width + (16 if isinstance(widget, QComboBox) else 0)))
                 self._grid.addWidget(widget, self._row, 1, Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignRight)
             elif isinstance(widget, (QComboBox, QLineEdit)):
                 self._grid.addWidget(widget, self._row, 1, Qt.AlignmentFlag.AlignVCenter)
@@ -869,790 +653,8 @@ def dialog_bar(left: Optional[QPushButton], *right: QPushButton) -> QFrame:
 
 # --------------------------------------------------------------------------- settings dialog
 
-class SettingsDialog(QDialog):
-    def __init__(self, st: Settings, parent=None):
-        super().__init__(parent)
-        self.setWindowTitle("Settings")
-        self.st = st
-        self.setMinimumWidth(680)
-        self.resize(680, 640)
-        lay = QVBoxLayout(self)
-        lay.setContentsMargins(18, 16, 18, 16)
-        lay.setSpacing(12)
-        self.tabs = QTabWidget()
-        self.tabs.tabBar().setDrawBase(False)
-        lay.addWidget(self.tabs, 1)
-        self.widgets: dict[str, QWidget] = {}
-
-        def dbl(name, lo, hi, step=0.05, suffix=" s"):
-            w = QDoubleSpinBox()
-            w.setRange(lo, hi)
-            w.setSingleStep(step)
-            w.setDecimals(2)
-            w.setSuffix(suffix)
-            w.setValue(getattr(st, name))
-            self.widgets[name] = w
-            return w
-
-        def integer(name, lo, hi, suffix=""):
-            w = QSpinBox()
-            w.setRange(lo, hi)
-            w.setSuffix(suffix)
-            w.setValue(getattr(st, name))
-            self.widgets[name] = w
-            return w
-
-        def check(name, text=""):
-            w = QCheckBox(text)
-            w.setChecked(bool(getattr(st, name)))
-            self.widgets[name] = w
-            return w
-
-        def combo(name, options):
-            w = QComboBox()
-            w.addItems(options)
-            w.setCurrentText(str(getattr(st, name)))
-            self.widgets[name] = w
-            return w
-
-        def panel() -> GroupPanel:
-            return GroupPanel(label_width=0, field_width=96)
-
-        def tab(title: str, left: list[GroupPanel], right: list[GroupPanel]):
-            inner = QWidget()
-            inner.setObjectName("scrollInner")
-            cols = QHBoxLayout(inner)
-            cols.setContentsMargins(12, 12, 12, 12)
-            cols.setSpacing(12)
-            for col in (left, right):
-                v = QVBoxLayout()
-                v.setSpacing(12)
-                for p in col:
-                    v.addWidget(p)
-                v.addStretch()
-                cols.addLayout(v, 1)
-            sc = QScrollArea()
-            sc.setWidgetResizable(True)
-            sc.setFrameShape(QFrame.Shape.NoFrame)
-            sc.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-            sc.setWidget(inner)
-            self.tabs.addTab(sc, title)
-
-        # Pacing
-        a = panel()
-        a.group("AROUND EACH WIPE")
-        a.row("Hold before each wipe", dbl("hold_before_wipe", 0, 5))
-        a.row("Wipe duration", dbl("wipe_duration", 0.1, 5))
-        a.row("Hold after each wipe", dbl("hold_after_wipe", 0, 5))
-        a.group("INTO THE FINAL COMP")
-        a.row("Morph into final comp", dbl("morph_duration", 0.1, 5))
-        a.row("Hold on comp frame before it plays", dbl("hold_on_comp", 0, 5))
-        b = panel()
-        b.group("STYLE TIMING")
-        b.row("Rewind speed (style C)", dbl("reverse_speed", 1, 8, 1, "x"))
-        b.row("Split-screen rest (style E)", dbl("split_hold", 0, 5))
-        b.row("Matte flash length (style F)", dbl("matte_flash", 0.05, 2))
-        b.group("FLICKER (STYLE G)")
-        b.row("Flicker count", integer("flicker_count", 1, 10))
-        b.row("Flicker length", dbl("flicker_duration", 0.05, 1))
-        tab("Pacing", [a], [b])
-
-        # Wipe look
-        self.widgets["line_color"] = ColorButton(st.line_color, "Edge line colour")
-        a = panel()
-        a.group("EDGE LINE")
-        a.row("Line width (at 1080p)", integer("line_width_px", 0, 60, " px"))
-        a.row("Line brightness", dbl("line_brightness", 0, 1, 0.05, ""))
-        a.row("Line colour", self.widgets["line_color"])
-        a.row("Glow width (at 1080p)", integer("glow_px", 0, 300, " px"))
-        a.group("NOT-YET-REVEALED SIDE")
-        a.row("Dim to", dbl("before_dim", 0.2, 1.0, 0.05, ""))
-        a.row("Desaturate to", dbl("before_saturation", 0.0, 1.0, 0.05, ""))
-        a.row("Final morph feather", dbl("morph_softness", 0.01, 0.9, 0.01, ""))
-        b = panel()
-        b.group("ANGLES AND FEATHER")
-        b.row("Wipe direction", combo("direction", ["random", "forward", "reverse"]))
-        b.row("Angled wipes: min angle", dbl("angle_min", 0, 89, 1, " deg"))
-        b.row("Angled wipes: max angle", dbl("angle_max", 0, 89, 1, " deg"))
-        b.row("Soft wipes: min feather", dbl("softness_min", 0.01, 0.9, 0.01, ""))
-        b.row("Soft wipes: max feather", dbl("softness_max", 0.01, 0.9, 0.01, ""))
-        b.group("ALLOWED WIPES")
-        b.checks([check("allow_vertical", "Vertical"), check("allow_horizontal", "Horizontal"),
-                  check("allow_angled", "Angled"), check("allow_soft", "Soft edge")])
-        tab("Wipe look", [a], [b])
-
-        # Templates
-        a = panel()
-        a.group("ALLOWED STYLES")
-        self.template_checks: dict[str, QCheckBox] = {}
-        for key in ALL_TEMPLATES:
-            c = QCheckBox(f"{key}. {TEMPLATES[key]}")
-            c.setChecked(key in st.allowed_templates)
-            self.template_checks[key] = c
-            a.full(c)
-        b = panel()
-        b.group("VARIETY")
-        b.full(check("avoid_repeat_template", "Never the same style twice in a row"))
-        b.group("ASSET FRAMES")
-        b.full(check("auto_match_asset_frame", "Find each still asset's plate frame automatically"))
-        b.row("Otherwise, pick from", combo("asset_frame_zone", ["middle", "start", "end", "random"]))
-        tab("Templates", [a], [b])
-
-        # Output
-        a = panel()
-        a.group("VERIFICATION")
-        a.full(check("verify_comp", "Verify final comp is identical after export"))
-        b = panel()
-        b.group("SCALING")
-        b.row("Upscale filter", combo("upscale_filter", ["lanczos", "cubic"]))
-        tab("Output", [a], [b])
-
-        restore = button("Restore defaults", "ghost")
-        restore.clicked.connect(self.restore)
-        cancel = button("Cancel", "secondary")
-        cancel.clicked.connect(self.reject)
-        save = button("Save", "primary")
-        save.setDefault(True)
-        save.setAutoDefault(True)
-        save.clicked.connect(self.accept)
-        lay.addWidget(dialog_bar(restore, cancel, save))
-
-    def restore(self):
-        self.st = Settings()
-        self.done(2)
-
-    def result_settings(self) -> Settings:
-        st = self.st
-        for name, w in self.widgets.items():
-            if isinstance(w, (QDoubleSpinBox, QSpinBox)):
-                setattr(st, name, w.value())
-            elif isinstance(w, QCheckBox):
-                setattr(st, name, w.isChecked())
-            elif isinstance(w, QComboBox):
-                setattr(st, name, w.currentText())
-            elif isinstance(w, ColorButton):
-                setattr(st, name, w.color or "#FFFFFF")
-            elif isinstance(w, QLineEdit):
-                setattr(st, name, w.text().strip() or "#FFFFFF")
-        st.allowed_templates = [k for k, c in self.template_checks.items() if c.isChecked()] or ALL_TEMPLATES[:]
-        if st.angle_max < st.angle_min:
-            st.angle_min, st.angle_max = st.angle_max, st.angle_min
-        if st.softness_max < st.softness_min:
-            st.softness_min, st.softness_max = st.softness_max, st.softness_min
-        return st
-
-
-# --------------------------------------------------------------------------- options shown before each render
-
-WIPE_CHOICES = [
-    ("random", "Random mix (a different wipe per asset)"),
-    ("vertical", "Vertical line"),
-    ("horizontal", "Horizontal line"),
-    ("angled", "Angled line"),
-    ("soft_vertical", "Soft edge, vertical"),
-    ("soft_angled", "Soft edge, angled"),
-]
-TEMPLATE_HELP = {
-    "A": "Plate plays, then cuts to the asset frame and wipes each asset in.",
-    "B": "Plate plays, replays up to the asset frame, then the wipes.",
-    "C": "Plate plays, rewinds fast to the asset frame, then the wipes.",
-    "D": "Plate plays and stops at each asset's frame for its wipe.",
-    "E": "Each wipe parks half way, showing before and after side by side.",
-    "F": "Each asset's black-and-white matte flashes before it wipes in.",
-    "G": "Quick flips between plate and final comp, then the wipes.",
-}
-
-
-class GenerateDialog(QDialog):
-    """Pick the breakdown style and transition before the video is made."""
-
-    def __init__(self, st: Settings, shot: Shot, parent=None):
-        super().__init__(parent)
-        self.setWindowTitle("Breakdown options")
-        self.setFixedWidth(600)
-        self.st = st
-        self.open_more = False
-        lay = QVBoxLayout(self)
-        lay.setContentsMargins(18, 16, 18, 16)
-        lay.setSpacing(12)
-
-        chips = QHBoxLayout()
-        chips.setSpacing(8)
-
-        def chip(name: str, value: str):
-            c = label(f"{name} <span style='color:{TEXT}; font-weight:600'>{html.escape(value)}</span>", "chip")
-            c.setTextFormat(Qt.TextFormat.RichText)
-            c.setToolTip(value)
-            return c
-        chips.addWidget(chip("Plate", short(Path(shot.plate.path).name)))
-        chips.addWidget(chip("Comp", short(Path(shot.comp.path).name)))
-        chips.addWidget(chip("Assets", str(len(shot.assets))))
-        chips.addStretch()
-        lay.addLayout(chips)
-
-        # 1. style
-        p1 = GroupPanel(1, "BREAKDOWN STYLE", label_width=130)
-        self.template = QComboBox()
-        self.template.addItem("Random (different from the last shot)", "random")
-        for k in ALL_TEMPLATES:
-            self.template.addItem(f"{k}. {TEMPLATES[k]}", k)
-        self.template.setCurrentIndex(max(0, self.template.findData(st.template_choice)))
-        self.template_help = label("", "dim", wrap=True)
-        self.template_help.setStyleSheet("font-size: 12px;")
-        self.template.currentIndexChanged.connect(self._update_help)
-        p1.row("Style", self.template, "a0a3ab")
-        p1.full(self.template_help)
-        lay.addWidget(p1)
-
-        # 2. transition
-        p2 = GroupPanel(2, "TRANSITION", label_width=130)
-        self.wipe = QComboBox()
-        for key, text in WIPE_CHOICES:
-            self.wipe.addItem(text, key)
-        self.wipe.setCurrentIndex(max(0, self.wipe.findData(st.wipe_style_choice)))
-        p2.row("Wipe type", self.wipe, "a0a3ab")
-        self.direction = QComboBox()
-        for key, text in [("random", "Random"), ("forward", "Left to right / top to bottom"),
-                          ("reverse", "Right to left / bottom to top")]:
-            self.direction.addItem(text, key)
-        self.direction.setCurrentIndex(max(0, self.direction.findData(st.direction)))
-        p2.row("Direction", self.direction, "a0a3ab")
-        self.line_on = QCheckBox("Show a bright line on the wipe edge")
-        self.line_on.setChecked(st.line_width_px > 0 or st.glow_px > 0)
-        p2.row("Edge line", self.line_on, "a0a3ab")
-        self.line_width = QSpinBox()
-        self.line_width.setRange(1, 60)
-        self.line_width.setSuffix(" px")
-        self.line_width.setValue(max(1, st.line_width_px))
-        self.line_width.setFixedWidth(110)
-        self.color_btn = ColorButton(st.line_color, "Edge line colour")
-        wl = QHBoxLayout()
-        wl.setSpacing(10)
-        wl.addWidget(self.line_width)
-        cl = QLabel("Colour")
-        cl.setStyleSheet(f"color: {TEXT_2};")
-        wl.addSpacing(4)
-        wl.addWidget(cl)
-        wl.addWidget(self.color_btn)
-        wl.addStretch()
-        p2.row("Line width", wl, "a0a3ab")
-        self.line_on.toggled.connect(lambda on: (self.line_width.setEnabled(on), self.color_btn.setEnabled(on)))
-        self.line_width.setEnabled(self.line_on.isChecked())
-        self.color_btn.setEnabled(self.line_on.isChecked())
-        lay.addWidget(p2)
-
-        # 3. timing
-        p3 = GroupPanel(3, "TIMING", label_width=130)
-        self.wipe_dur = QDoubleSpinBox()
-        self.wipe_dur.setRange(0.1, 5)
-        self.wipe_dur.setSingleStep(0.1)
-        self.wipe_dur.setSuffix(" s")
-        self.wipe_dur.setValue(st.wipe_duration)
-        self.wipe_dur.setFixedWidth(110)
-        p3.row("Wipe duration", self.wipe_dur, "a0a3ab")
-        self.hold_after = QDoubleSpinBox()
-        self.hold_after.setRange(0, 5)
-        self.hold_after.setSingleStep(0.1)
-        self.hold_after.setSuffix(" s")
-        self.hold_after.setValue(st.hold_after_wipe)
-        self.hold_after.setFixedWidth(110)
-        p3.row("Hold after each wipe", self.hold_after, "a0a3ab")
-        self.match = QCheckBox("Find the plate frame each asset image was made from")
-        self.match.setChecked(st.auto_match_asset_frame)
-        p3.row("Asset frames", self.match, "a0a3ab")
-        lay.addWidget(p3)
-
-        lay.addStretch()
-        more = button("More settings…", "ghost")
-        more.clicked.connect(self._more)
-        cancel = button("Cancel", "secondary")
-        cancel.clicked.connect(self.reject)
-        go = button("GENERATE", "primary", 38, big=True)
-        go.setProperty("big", True)
-        go.setStyleSheet("padding: 0 30px;")
-        go.setDefault(True)
-        go.setAutoDefault(True)
-        go.clicked.connect(self.accept)
-        lay.addWidget(dialog_bar(more, cancel, go))
-        self._update_help()
-
-    def _update_help(self):
-        k = self.template.currentData()
-        self.template_help.setText(TEMPLATE_HELP.get(k, "A style is picked at random, never the same as the previous shot."))
-
-    def _more(self):
-        self.open_more = True
-        self.reject()
-
-    def result_settings(self) -> Settings:
-        st = self.st
-        st.template_choice = self.template.currentData()
-        st.wipe_style_choice = self.wipe.currentData()
-        st.direction = self.direction.currentData()
-        if self.line_on.isChecked():
-            st.line_width_px = self.line_width.value()
-            if st.glow_px <= 0:
-                st.glow_px = Settings().glow_px
-        else:
-            st.line_width_px, st.glow_px = 0, 0
-        st.line_color = self.color_btn.color
-        st.wipe_duration = self.wipe_dur.value()
-        st.hold_after_wipe = self.hold_after.value()
-        st.auto_match_asset_frame = self.match.isChecked()
-        return st
-
-
-# --------------------------------------------------------------------------- main window
-
-class MainWindow(QMainWindow):
-    def __init__(self):
-        super().__init__()
-        self.setWindowTitle("VFX Breakdown Tool")
-        self.resize(1280, 800)
-        self.setMinimumSize(1000, 660)
-        self.st = settings_mod.load()
-        self.qs = QSettings("VFXBreakdownTool", "app")
-        self.project: Optional[Project] = None
-        self.shot_folder: Optional[ShotFolder] = None
-        self.worker: Optional[RenderWorker] = None
-        self.last_result: Optional[RenderResult] = None
-        self._status_timer = QTimer(self)
-        self._status_timer.setSingleShot(True)
-        self._status_timer.setInterval(0)
-        self._status_timer.timeout.connect(self._refresh_status_now)
-
-        self._build_menu()
-        central = QWidget()
-        self.setCentralWidget(central)
-        root = QVBoxLayout(central)
-        root.setContentsMargins(0, 0, 0, 0)
-        root.setSpacing(0)
-
-        # top bar
-        top = QFrame()
-        top.setObjectName("topbar")
-        top.setFixedHeight(52)
-        tl = QHBoxLayout(top)
-        tl.setContentsMargins(20, 0, 20, 0)
-        tl.setSpacing(14)
-        tl.addWidget(label("VFX BREAKDOWN TOOL", "brand"))
-        vb = label(f"v{__version__}", "verbadge")
-        vb.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
-        vb.setFixedHeight(20)
-        tl.addWidget(vb, 0, Qt.AlignmentFlag.AlignVCenter)
-        vd = QFrame()
-        vd.setObjectName("vdivider")
-        vd.setFixedSize(1, 20)
-        tl.addWidget(vd)
-        self.crumb = QLabel()
-        self.crumb.setTextFormat(Qt.TextFormat.RichText)
-        tl.addWidget(self.crumb)
-        tl.addStretch()
-        gd = QLabel()
-        gd.setObjectName("greendot")
-        gd.setFixedSize(8, 8)
-        tl.addWidget(gd)
-        tl.addSpacing(-6)
-        tl.addWidget(label("Offline · nothing leaves this machine", "muted"))
-        root.addWidget(top)
-
-        body = QHBoxLayout()
-        body.setContentsMargins(20, 16, 20, 16)
-        body.setSpacing(16)
-        root.addLayout(body, 1)
-
-        # left: project / shots
-        side = QFrame()
-        side.setObjectName("panel")
-        side.setFixedWidth(232)
-        sl = QVBoxLayout(side)
-        sl.setContentsMargins(14, 14, 14, 14)
-        sl.setSpacing(10)
-        sl.addWidget(label("PROJECT", "caption"))
-        pbox = QFrame()
-        pbox.setObjectName("projectbox")
-        pl = QVBoxLayout(pbox)
-        pl.setContentsMargins(12, 10, 12, 10)
-        pl.setSpacing(2)
-        self.project_name = ElidedLabel("No project", role="boldline")
-        self.project_path = ElidedLabel("Create or open one below", role="dim", mode=Qt.TextElideMode.ElideMiddle)
-        pl.addWidget(self.project_name)
-        pl.addWidget(self.project_path)
-        sl.addWidget(pbox)
-        pr = QHBoxLayout()
-        pr.setSpacing(8)
-        newp = button("New", height=30)
-        newp.clicked.connect(self.new_project)
-        openp = button("Open", height=30)
-        openp.clicked.connect(self.open_project)
-        self.save_btn = button("Save", height=30)
-        self.save_btn.clicked.connect(self.save_project)
-        self.save_btn.setEnabled(False)
-        for b in (newp, openp, self.save_btn):
-            pr.addWidget(b, 1)
-        sl.addLayout(pr)
-        sl.addSpacing(2)
-        sl.addWidget(hline())
-        sh = QHBoxLayout()
-        sh.addWidget(label("SHOTS", "caption"))
-        sh.addStretch()
-        self.shot_count = label("0", "dim")
-        sh.addWidget(self.shot_count)
-        sl.addLayout(sh)
-        self.shot_list = QListWidget()
-        self.shot_list.currentTextChanged.connect(self.select_shot)
-        sl.addWidget(self.shot_list, 1)
-        adds = button("+ Add shot", height=30)
-        adds.clicked.connect(self.add_shot)
-        sl.addWidget(adds)
-        openshot = button("Open shot folder", "ghost")
-        openshot.clicked.connect(lambda: self.shot_folder and open_in_explorer(self.shot_folder.path))
-        sl.addWidget(openshot)
-        body.addWidget(side)
-
-        # middle: cards + generate bar
-        mid = QVBoxLayout()
-        mid.setSpacing(16)
-        body.addLayout(mid, 1)
-        grid = QGridLayout()
-        grid.setSpacing(14)
-        self.card_in = DropCard("INPUT", 1, "The plate. One video file straight from editorial.", "Drop the plate here", single=True)
-        self.card_as = DropCard("ASSETS", 2, "Everything used in the shot: stock, paint-overs, PNGs, AI clips. One wipe per file.", "Drop the assets here", single=False)
-        self.card_out = DropCard("OUTPUT", 3, "The final comp from Nuke. Never re-encoded.", "Drop the final comp here", single=True)
-        for i, c in enumerate((self.card_in, self.card_as, self.card_out)):
-            c.setMinimumWidth(0)
-            grid.addWidget(c, 0, i)
-            grid.setColumnStretch(i, 1)
-            c.changed.connect(self.refresh_status)
-        mid.addLayout(grid, 1)
-
-        bar = QFrame()
-        bar.setObjectName("panel")
-        bl = QVBoxLayout(bar)
-        bl.setContentsMargins(16, 14, 16, 14)
-        bl.setSpacing(10)
-        row = QHBoxLayout()
-        row.setSpacing(10)
-        self.dot = QLabel()
-        self.dot.setObjectName("dot")
-        self.dot.setFixedSize(10, 10)
-        self.dot.setProperty("state", "idle")
-        row.addWidget(self.dot)
-        row.addSpacing(4)
-        txt = QVBoxLayout()
-        txt.setSpacing(2)
-        self.status_main = ElidedLabel("Open or create a project to begin.", role="boldline")
-        self.status_sub = ElidedLabel("", role="muted")
-        txt.addWidget(self.status_main)
-        txt.addWidget(self.status_sub)
-        row.addLayout(txt, 1)
-        self.percent = label("", "percent")
-        self.percent.setVisible(False)
-        row.addWidget(self.percent)
-        row.addSpacing(4)
-        self.settings_btn = button("Settings", height=34)
-        self.settings_btn.clicked.connect(self.open_settings)
-        row.addWidget(self.settings_btn)
-        self.open_video_btn = button("Open video", height=34)
-        self.open_video_btn.clicked.connect(lambda: self.last_result and open_in_explorer(Path(self.last_result.output_path)))
-        self.open_video_btn.setVisible(False)
-        row.addWidget(self.open_video_btn)
-        self.show_folder_btn = button("Show in folder", height=34)
-        self.show_folder_btn.clicked.connect(self.show_result_in_folder)
-        self.show_folder_btn.setVisible(False)
-        row.addWidget(self.show_folder_btn)
-        self.cancel_btn = button("Cancel", height=34)
-        self.cancel_btn.clicked.connect(self.cancel_render)
-        self.cancel_btn.setVisible(False)
-        row.addWidget(self.cancel_btn)
-        self.generate_btn = button("GENERATE", "primary", 42, big=True)
-        self.generate_btn.clicked.connect(self.generate)
-        self.generate_btn.setEnabled(False)
-        row.addWidget(self.generate_btn)
-        bl.addLayout(row)
-        self.progress = QProgressBar()
-        self.progress.setTextVisible(False)
-        self.progress.setFixedHeight(6)
-        self.progress.setVisible(False)
-        bl.addWidget(self.progress)
-        mid.addWidget(bar)
-
-        # footer
-        foot = QFrame()
-        foot.setObjectName("footer")
-        foot.setFixedHeight(28)
-        fl = QHBoxLayout(foot)
-        fl.setContentsMargins(20, 0, 20, 0)
-        fl.addWidget(label("Breakdowns are saved in the shot's BREAKDOWN folder, auto-versioned.", "dim"))
-        fl.addStretch()
-        fl.addWidget(label(f"v{__version__}", "dim"))
-        root.addWidget(foot)
-
-        self.update_crumb()
-        self._set_status("idle", "Open or create a project to begin.", "")
-        last = self.qs.value("last_project", "")
-        if last and Path(last, "project.json").exists():
-            self.load_project(Project.open(Path(last)))
-
-    # -- menu
-    def _build_menu(self):
-        m = self.menuBar().addMenu("File")
-        self.save_action: Optional[QAction] = None
-        for text, fn, key in (("New project", self.new_project, "Ctrl+N"), ("Open project", self.open_project, "Ctrl+O"),
-                              ("Save project", self.save_project, "Ctrl+S"), ("Add shot", self.add_shot, "Ctrl+Shift+N"),
-                              (None, None, None), ("Settings", self.open_settings, "Ctrl+,"), (None, None, None),
-                              ("Quit", self.close, "Ctrl+Q")):
-            if text is None:
-                m.addSeparator()
-                continue
-            a = QAction(text, self)
-            a.setShortcut(key)
-            a.triggered.connect(fn)
-            m.addAction(a)
-            if text == "Save project":
-                self.save_action = a
-                a.setEnabled(False)
-        h = self.menuBar().addMenu("Help")
-        a = QAction("How it works", self)
-        a.triggered.connect(lambda: QMessageBox.information(self, "How it works",
-            "1. New project, then Add shot.\n2. Drop the plate on INPUT, every asset on ASSETS, the final comp on OUTPUT.\n"
-            "3. Press GENERATE. The breakdown is written to the shot's BREAKDOWN folder.\n\n"
-            "The final comp is copied without re-encoding and verified frame by frame.\n"
-            "Everything runs on this machine. No internet is used."))
-        h.addAction(a)
-
-    # -- projects
-    def new_project(self):
-        name, ok = QInputDialog.getText(self, "New project", "Project name:")
-        if not ok or not name.strip():
-            return
-        root = Path(self.qs.value("projects_root", str(default_projects_root())))
-        self.load_project(Project.create(root, name.strip()))
-        self.add_shot()
-
-    def open_project(self):
-        root = Path(self.qs.value("projects_root", str(default_projects_root())))
-        root.mkdir(parents=True, exist_ok=True)
-        d = QFileDialog.getExistingDirectory(self, "Open project folder", str(root))
-        if not d:
-            return
-        p = Path(d)
-        if not (p / "project.json").exists():
-            if QMessageBox.question(self, "Not a project", "This folder has no project.json. Turn it into a project?") != QMessageBox.StandardButton.Yes:
-                return
-            proj = Project.create(p.parent, p.name)
-        else:
-            proj = Project.open(p)
-        self.load_project(proj)
-
-    def save_project(self):
-        if not self.project:
-            return
-        self.project.save()
-        prev = self.status_sub.fullText()
-        self.status_sub.setText("Project saved")
-
-        def restore():
-            if self.status_sub.fullText() == "Project saved":
-                self.status_sub.setText(prev)
-        QTimer.singleShot(3000, restore)
-
-    def load_project(self, proj: Project):
-        self.project = proj
-        self.qs.setValue("last_project", str(proj.path))
-        self.project_name.setText(proj.name)
-        self.project_path.setText(str(proj.path))
-        self.save_btn.setEnabled(True)
-        if self.save_action:
-            self.save_action.setEnabled(True)
-        self.shot_count.setText(str(len(proj.shots)))
-        self.shot_list.blockSignals(True)
-        self.shot_list.clear()
-        self.shot_list.addItems(proj.shots)
-        self.shot_list.blockSignals(False)
-        if proj.shots:
-            self.shot_list.setCurrentRow(len(proj.shots) - 1)
-        else:
-            self.select_shot("")
-        self._bold_current_shot()
-        self.update_crumb()
-
-    def add_shot(self):
-        if not self.project:
-            QMessageBox.information(self, "No project", "Create or open a project first.")
-            return
-        name, ok = QInputDialog.getText(self, "Add shot", "Shot name (e.g. SH0420):")
-        if not ok or not name.strip():
-            return
-        s = self.project.add_shot(name.strip())
-        self.load_project(self.project)
-        self.shot_list.setCurrentRow(self.project.shots.index(s.name))
-
-    def select_shot(self, name: str):
-        self.shot_folder = self.project.shot(name) if (self.project and name) else None
-        for c in (self.card_in, self.card_as, self.card_out):
-            c.set_shot(self.shot_folder)
-        self.last_result = None
-        self.open_video_btn.setVisible(False)
-        self.show_folder_btn.setVisible(False)
-        self.generate_btn.setText("GENERATE")
-        self._bold_current_shot()
-        self.update_crumb()
-        self.refresh_status()
-
-    def _bold_current_shot(self):
-        cur = self.shot_list.currentRow()
-        for i in range(self.shot_list.count()):
-            it = self.shot_list.item(i)
-            f = it.font()
-            f.setBold(i == cur)
-            it.setFont(f)
-
-    def update_crumb(self):
-        def part(name, value):
-            return f"<span style='color:{TEXT_2}'>{name}</span> <b>{html.escape(value)}</b>"
-        if not self.project:
-            self.crumb.setText(f"<span style='color:{TEXT_2}'>No project open</span>")
-        elif not self.shot_folder:
-            self.crumb.setText(part("Project", self.project.name))
-        else:
-            self.crumb.setText(part("Project", self.project.name) + f" <span style='color:#5f626a'>&nbsp;›&nbsp;</span> " +
-                               part("Shot", self.shot_folder.name))
-
-    # -- status
-    def _set_status(self, state: str, main: str, sub: str):
-        set_prop(self.dot, "state", state)
-        self.status_main.setText(main)
-        self.status_sub.setText(sub)
-
-    def refresh_status(self):
-        self._status_timer.start()
-
-    def _refresh_status_now(self):
-        if self.worker and self.worker.isRunning():
-            return
-        if not self.shot_folder:
-            self._set_status("idle", "Open or create a project, then add a shot.", "")
-            self.generate_btn.setEnabled(False)
-            return
-        try:
-            shot = self.current_shot()
-        except ShotError as e:
-            self._set_status("idle", "Not ready yet", str(e))
-            self.generate_btn.setEnabled(False)
-            return
-        except Exception as e:  # noqa: BLE001
-            self._set_status("failed", "Could not read a file.", str(e))
-            self.generate_btn.setEnabled(False)
-            return
-        notes = [f"Export will match the comp: {shot.comp.describe()}. Press GENERATE to choose the style."] + shot.warnings[:3]
-        self._set_status("ready", "Ready. Three folders filled.", "  ".join(notes))
-        self.generate_btn.setEnabled(True)
-
-    def current_shot(self) -> Shot:
-        sf = self.shot_folder
-        return load_shot(sf.folder("INPUT"), sf.folder("ASSETS"), sf.folder("OUTPUT"),
-                         plate_file=self.card_in.selected_file(), comp_file=self.card_out.selected_file())
-
-    # -- settings
-    def open_settings(self):
-        dlg = SettingsDialog(self.st, self)
-        r = dlg.exec()
-        if r == QDialog.DialogCode.Accepted:
-            self.st = dlg.result_settings()
-        elif r == 2:
-            self.st = Settings()
-        else:
-            return
-        settings_mod.save(self.st)
-
-    # -- generate
-    def generate(self):
-        try:
-            shot = self.current_shot()
-        except Exception as e:  # noqa: BLE001
-            QMessageBox.warning(self, "Not ready", str(e))
-            return
-        dlg = GenerateDialog(self.st, shot, self)
-        if dlg.exec() != QDialog.DialogCode.Accepted:
-            if dlg.open_more:
-                self.open_settings()
-                self.generate()          # back to the options window with the new settings
-            return
-        self.st = dlg.result_settings()
-        settings_mod.save(self.st)
-        template = None if self.st.template_choice == "random" else self.st.template_choice
-        out = default_output_path(shot, self.shot_folder.folder("BREAKDOWN"))
-        self.worker = RenderWorker(shot, None, template, out, self.st)
-        self.worker.progress.connect(self.on_progress)
-        self.worker.finished_ok.connect(self.on_done)
-        self.worker.failed.connect(self.on_failed)
-        self.generate_btn.setEnabled(False)
-        self.cancel_btn.setVisible(True)
-        self.open_video_btn.setVisible(False)
-        self.show_folder_btn.setVisible(False)
-        self.progress.setVisible(True)
-        self.progress.setValue(0)
-        self.percent.setText("0%")
-        self.percent.setVisible(True)
-        self._set_status("working", "Generating…", "Reading the plate")
-        self.worker.start()
-
-    def cancel_render(self):
-        if self.worker:
-            self.worker.cancel()
-            self.status_sub.setText("Cancelling after the current frame...")
-
-    def on_progress(self, done: int, total: int, msg: str):
-        self.progress.setMaximum(max(1, total))
-        self.progress.setValue(done)
-        self.percent.setText(f"{100 * done / max(1, total):.0f}%")
-        self.status_sub.setText(msg)
-
-    def _render_finished_ui(self):
-        self.progress.setVisible(False)
-        self.percent.setVisible(False)
-        self.cancel_btn.setVisible(False)
-
-    def on_done(self, res: RenderResult):
-        self.last_result = res
-        self._render_finished_ui()
-        self.open_video_btn.setVisible(True)
-        self.show_folder_btn.setVisible(True)
-        self.generate_btn.setEnabled(True)
-        self.generate_btn.setText("GENERATE AGAIN")
-        fps = res.plan_fps
-        verified = {True: "Final comp untouched, verified.", False: "WARNING: final comp verification FAILED.", None: "Final comp not verified."}[res.comp_verified]
-        p = res.plan
-        sub = (f"Style {p.template} ({TEMPLATES[p.template]}) · {len(p.asset_order)} assets · {res.total_frames / fps:.1f} s · "
-               f"saved as {Path(res.output_path).name}" + ("  " + "  ".join(res.warnings) if res.warnings else ""))
-        self._set_status("failed" if res.comp_verified is False else "done", f"Done in {res.seconds:.0f} s. {verified}", sub)
-        if self.shot_folder:
-            self.shot_folder.add_history({"template": p.template, "seed": p.seed, "output": Path(res.output_path).name,
-                                          "verified": res.comp_verified, "asset_order": p.asset_order, "wipes": p.wipe_styles})
-
-    def on_failed(self, msg: str):
-        self._render_finished_ui()
-        self.generate_btn.setEnabled(True)
-        cancelled = "Cancelled" in msg
-        self._set_status("idle" if cancelled else "failed", "Cancelled." if cancelled else "Generation failed.", msg.splitlines()[0])
-        if not cancelled:
-            QMessageBox.critical(self, "Generation failed", msg)
-
-    def show_result_in_folder(self):
-        if self.last_result:
-            show_in_folder(Path(self.last_result.output_path))
-
-    def closeEvent(self, e):  # noqa: N802
-        if self.worker and self.worker.isRunning():
-            self.worker.cancel()
-            self.worker.wait(15000)
-        for c in (self.card_in, self.card_as, self.card_out):
-            c.stop_workers()
-        super().closeEvent(e)
-
-
 def main() -> int:
+    from .ui.window import MainWindow          # imported here: the window modules import this file
     app = QApplication(sys.argv)
     apply_style(app)
     w = MainWindow()
