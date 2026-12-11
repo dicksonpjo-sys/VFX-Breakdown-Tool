@@ -102,3 +102,41 @@ Readings so far (not heard from Dickson, for the Desk to confirm):
 3. Before/after length 4.2 s; quick preview file named `<shot>_breakdown_v###_preview.mp4`, 960x540 H.264.
 4. Angled wipes only go Left → Right or Right → Left in the pictures; Top/Bottom use a straight line.
 
+
+### Rev3 chat (11 Dec 2026, 15:11 to 15:36 IST): prototype approved, card rewritten
+Status: **done.** Prototype approved by Dickson by pop-up; `docs/tasks/build-v0.4.md` rewritten (no v0.5 card: no split).
+Prototype (same link, round 3 + tidy pass): https://claude.ai/artifact/LQ3fvxiXjhVnEC3NLR8f89 · source copy updated
+in `docs/design/v0.4-rev2-prototype/`.
+
+Decisions Dickson made by pop-up in this chat (11 Dec 2026):
+10. Note a: the **real video's plate length stays as today**; only the small preview shortens it (about 1 s).
+11. The small preview also shortens the **final comp to about 1.5 s** (preview only).
+12. Notes c and d: **three tabs**: Style & speed · Wipe (shape, direction, movement) · Add-ons (five ON/OFF switches:
+    comp teaser, difference flash, skip tiny, before | after ending, label bar).
+13. The window must fit **1366x768 laptops with no scroll bar** (he chose this over my Full HD recommendation). So the
+    small preview moved to its own right-hand column; the design is 1366 x 696.
+14. His message after round 3: "tidy and alignment", "a better font". Done as a tidy pass (one type scale, matching
+    file panels in the order 1 Plate, 2 Assets, 3 Final comp, even spacing). Then **"Approved"**.
+15. Font in the real tool: **Inter, shipped inside** (not Segoe UI).
+16. Size / split: **one v0.4 in three checkpoints** (1 the video, 2 the new window, 3 moving pictures and the small
+    preview), each large. No v0.5 card.
+17. The small preview and tile pictures in the real tool use the **drawn stand-in ant**, not the real shot's frames.
+
+What was done for note b: every choice now shows in the small preview (each stand-in asset adds its own visible
+thing; label bar, skip tiny, split screen, flicker, matte and angled right-to-left did not really show before).
+Checked by opening the prototype and clicking the three tabs, the add-on switches, Split screen and the
+quick-preview state: no overflow, no errors. Not re-opened after the tidy pass: the other styles, Fine-tune.
+Inter itself could not load in that check (web fonts blocked there), so it was sized with spare room.
+
+Not done / for the Desk:
+- `docs/build-plan.md` still describes the old v0.4 ("all new choices off by default; with defaults the plan is
+  identical to v0.3") and its design link; the Desk owns that file. New truth: Clear change is the default, the
+  Clean preset equals v0.3, three checkpoints, design = the prototype link above.
+- CLAUDE.md lists the 10 Dec interface design as approved; the v0.4 design is now the prototype link.
+- Check targets were worked out from the formulas; the tool was not run here (its libraries are not installed in a Plan chat).
+
+## Readings for the Desk
+The full numbered list (19 points, 4 from rev2 and 15 from rev3) is section 9 of `docs/tasks/build-v0.4.md`. The ones
+most worth a look: 5 (a preset also resets style, shape and direction to Random), 6 (a v0.3 user starts v0.4 on Clear
+change), 8 (GENERATE right after a quick preview reuses its seed), 10 (checkpoint 1 is tested with two drop-a-folder
+.bat files), 15 (file panels reordered to 1, 2, 3).

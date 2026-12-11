@@ -1,1 +1,29 @@
-{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-11T09:30:00Z"},"title":"VFX Breakdown Tool v0.4 rev2 prototype","launch":{"view":"focused","file":"Main.dc.html"},"pages":[],"boards":{"Main.dc.html":{"x":0,"y":0,"w":1280,"h":940,"title":"Main window (click through)","is_interactive":true}},"order":["Main.dc.html"],"notes":{},"designSystems":[]}
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Main.dc.html": {
+      "h": 696,
+      "is_interactive": true,
+      "title": "Main window (click through) · fits a 1366x768 laptop",
+      "w": 1366,
+      "x": 0,
+      "y": 0
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-11T09:30:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "file": "Main.dc.html",
+    "view": "focused"
+  },
+  "notes": {},
+  "order": [
+    "Main.dc.html"
+  ],
+  "pages": [],
+  "title": "VFX Breakdown Tool v0.4 rev2 prototype"
+}

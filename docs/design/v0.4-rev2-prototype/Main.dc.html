@@ -8,6 +8,7 @@
 <body>
 <x-dc>
 <helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#111214}
 a{color:#f0a62b}a:hover{color:#f7b94f}
@@ -18,6 +19,8 @@ button{font-family:inherit;cursor:pointer}button:focus-visible{outline:2px solid
 @keyframes lw{0%,15%{left:var(--l0);top:var(--t0);opacity:1}70%{left:var(--l1);top:var(--t1);opacity:1}85%,100%{left:var(--l1);top:var(--t1);opacity:0}}
 @keyframes mw{0%,15%{-webkit-mask-position:var(--m0);mask-position:var(--m0)}70%,100%{-webkit-mask-position:var(--m1);mask-position:var(--m1)}}
 @keyframes ca{0%,15%{clip-path:polygon(0 0,0 0,-35% 100%,-35% 100%)}70%,100%{clip-path:polygon(0 0,135% 0,100% 100%,0 100%)}}
+@keyframes cb{0%,15%{clip-path:polygon(135% 0,135% 0,135% 100%,100% 100%)}70%,100%{clip-path:polygon(0 0,135% 0,135% 100%,-35% 100%)}}
+@keyframes fk{0%,49%{opacity:0}50%,100%{opacity:1}}
 @keyframes sl{0%,15%{transform:translate(var(--sx),var(--sy))}70%,100%{transform:translate(0,0)}}
 @keyframes sc{0%,15%{transform:scale(.55)}70%,100%{transform:scale(1)}}
 @keyframes fl{0%,20%,100%{opacity:0}30%,70%{opacity:1}}
@@ -29,14 +32,14 @@ button{font-family:inherit;cursor:pointer}button:focus-visible{outline:2px solid
 @keyframes mo{0%,20%{opacity:0}80%,100%{opacity:1}}
 </style>
 </helmet>
-<div style="width: 1280px; height: 940px; box-sizing: border-box; display: flex; flex-direction: column; background: #1b1c1f; color: #e4e5e8; font-family: 'Segoe UI', Inter, system-ui, sans-serif; font-size: 12px; position: relative; overflow: hidden">
+<div style="width: 1366px; height: 696px; box-sizing: border-box; display: flex; flex-direction: column; background: #1b1c1f; color: #e4e5e8; font-family: Inter, 'Segoe UI', system-ui, sans-serif; font-size: 12px; line-height: 1.35; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; position: relative; overflow: hidden">
 
-<div style="height: 26px; display: flex; align-items: center; gap: 18px; padding: 0 12px; background: #161719; border-bottom: 1px solid #2a2b2f; color: #a0a3ab"><span>File</span><span>Help</span></div>
+<div style="height: 24px; flex-shrink: 0; display: flex; align-items: center; gap: 18px; padding: 0 12px; background: #161719; border-bottom: 1px solid #2a2b2f; color: #a0a3ab"><span>File</span><span>Help</span></div>
 
-<div style="height: 50px; display: flex; align-items: center; gap: 12px; padding: 0 16px; border-bottom: 1px solid #36373c">
+<div style="height: 36px; flex-shrink: 0; display: flex; align-items: center; gap: 12px; padding: 0 14px; border-bottom: 1px solid #36373c">
 <strong style="font-size: 13px; letter-spacing: .5px">VFX BREAKDOWN TOOL</strong>
-<span style="font-size: 10.5px; color: #f0a62b; border: 1px solid #f0a62b; border-radius: 4px; padding: 1px 6px">v0.4</span>
-<span style="width: 1px; height: 22px; background: #36373c"></span>
+<span style="font-size: 11px; color: #f0a62b; border: 1px solid #f0a62b; border-radius: 4px; padding: 1px 6px">v0.4</span>
+<span style="width: 1px; height: 20px; background: #36373c"></span>
 <span style="color: #a0a3ab">Project</span><strong>ANT_SPOT</strong><span style="color: #a0a3ab">›</span><span style="color: #a0a3ab">Shot</span><strong>SH010</strong>
 <span style="flex-grow: 1"></span>
 <span style="width: 8px; height: 8px; border-radius: 50%; background: #4fc27a"></span><span style="color: #a0a3ab">Offline · nothing leaves this machine</span>
@@ -44,66 +47,123 @@ button{font-family:inherit;cursor:pointer}button:focus-visible{outline:2px solid
 
 <div style="flex-grow: 1; display: flex; min-height: 0">
 
-<div style="width: 210px; flex-shrink: 0; box-sizing: border-box; padding: 14px 12px; background: #242528; border-right: 1px solid #36373c; display: flex; flex-direction: column; gap: 10px">
-<span style="font-size: 10.5px; color: #a0a3ab; letter-spacing: 1px">PROJECT</span>
-<div style="background: #1e1f22; border: 1px solid #36373c; border-radius: 6px; padding: 8px 10px"><strong>ANT_SPOT</strong><div style="color: #a0a3ab; font-size: 11px">D:\Projects\ANT_SPOT</div></div>
-<div style="display: flex; gap: 6px"><button class="btn2" style="flex: 1; height: 28px; background: #33343a; border: 1px solid #44454c; border-radius: 6px; color: #e4e5e8">New</button><button class="btn2" style="flex: 1; height: 28px; background: #33343a; border: 1px solid #44454c; border-radius: 6px; color: #e4e5e8">Open</button><button class="btn2" style="flex: 1; height: 28px; background: #33343a; border: 1px solid #44454c; border-radius: 6px; color: #e4e5e8">Save</button></div>
+<div style="width: 176px; flex-shrink: 0; box-sizing: border-box; padding: 10px; background: #242528; border-right: 1px solid #36373c; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 11px; color: #a0a3ab; letter-spacing: 1px">PROJECT</span>
+<div style="background: #1e1f22; border: 1px solid #36373c; border-radius: 6px; padding: 6px 8px"><strong>ANT_SPOT</strong><div style="color: #a0a3ab; font-size: 11px">D:\Projects\ANT_SPOT</div></div>
+<div style="display: flex; gap: 5px"><button class="btn2" style="flex: 1; height: 26px; background: #33343a; border: 1px solid #44454c; border-radius: 6px; color: #e4e5e8">New</button><button class="btn2" style="flex: 1; height: 26px; background: #33343a; border: 1px solid #44454c; border-radius: 6px; color: #e4e5e8">Open</button><button class="btn2" style="flex: 1; height: 26px; background: #33343a; border: 1px solid #44454c; border-radius: 6px; color: #e4e5e8">Save</button></div>
 <div style="height: 1px; background: #36373c"></div>
-<div style="display: flex; justify-content: space-between; font-size: 10.5px; color: #a0a3ab; letter-spacing: 1px"><span>SHOTS</span><span>3</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 11px; color: #a0a3ab; letter-spacing: 1px"><span>SHOTS</span><span>3</span></div>
 <div style="display: flex; flex-direction: column; gap: 2px">
-<div style="padding: 7px 10px; background: #3a3b41; border-left: 3px solid #f0a62b; border-radius: 4px; font-weight: 700">SH010</div>
-<div style="padding: 7px 13px; color: #a0a3ab">SH020</div>
-<div style="padding: 7px 13px; color: #a0a3ab">SH030</div>
+<div style="padding: 6px 10px; background: #3a3b41; border-left: 3px solid #f0a62b; border-radius: 4px; font-weight: 700">SH010</div>
+<div style="padding: 6px 13px; color: #a0a3ab">SH020</div>
+<div style="padding: 6px 13px; color: #a0a3ab">SH030</div>
 </div>
 <span style="flex-grow: 1"></span>
-<button class="btn2" style="height: 30px; background: #33343a; border: 1px solid #44454c; border-radius: 6px; color: #e4e5e8">+ Add shot</button>
-<button class="ghost" style="height: 30px; background: transparent; border: 1px solid #3c3d43; border-radius: 6px; color: #a0a3ab">Open shot folder</button>
+<button class="btn2" style="height: 28px; background: #33343a; border: 1px solid #44454c; border-radius: 6px; color: #e4e5e8">+ Add shot</button>
+<button class="ghost" style="height: 28px; background: transparent; border: 1px solid #3c3d43; border-radius: 6px; color: #a0a3ab">Open shot folder</button>
 </div>
 
-<div style="flex-grow: 1; min-width: 0; box-sizing: border-box; padding: 14px; display: flex; gap: 14px">
+<div style="flex-grow: 1; min-width: 0; box-sizing: border-box; padding: 10px; display: flex; gap: 8px">
 
-<div style="width: 396px; flex-shrink: 0; display: flex; flex-direction: column; gap: 10px">
-<sc-for list="{{ singles }}" as="f" hint-placeholder-count="2">
-<div style="height: 62px; flex-shrink: 0; box-sizing: border-box; padding: 0 12px; background: #242528; border: 1px solid #36373c; border-radius: 8px; display: flex; align-items: center; gap: 10px">
-<span style="width: 22px; height: 22px; border-radius: 6px; background: #f0a62b; color: #1a1205; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{ f.num }}</span>
+<div style="width: 290px; flex-shrink: 0; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{ plateBox }}" as="f" hint-placeholder-count="1">
+<div style="flex-shrink: 0; box-sizing: border-box; padding: 12px; background: #242528; border: 1px solid #36373c; border-radius: 8px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px; height: 22px">
+<span style="width: 20px; height: 20px; border-radius: 6px; background: #f0a62b; color: #1a1205; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{ f.num }}</span>
+<strong style="font-size: 13px; white-space: nowrap">{{ f.title }}</strong><span style="color: #a0a3ab; font-size: 11px; white-space: nowrap">1 file · {{ f.ver }}</span><span style="flex-grow: 1"></span>
+<button class="ghost" style="height: 22px; padding: 0 8px; flex-shrink: 0; font-size: 11px; background: transparent; border: 1px solid #3c3d43; border-radius: 6px; color: #a0a3ab">Change…</button>
+</div>
+<div style="{{ f.row }}">
 <div style="{{ f.thumb }}"></div>
-<div style="flex-grow: 1; min-width: 0">
-<div style="font-size: 10.5px; color: #a0a3ab; letter-spacing: 1px; white-space: nowrap">{{ f.title }} · one file · {{ f.ver }}</div><strong style="display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ f.name }}</strong>
+<div style="min-width: 0; flex-grow: 1; display: flex; flex-direction: column; gap: 1px">
+<strong style="display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ f.file }}</strong>
 <div style="color: #a0a3ab; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ f.info }}</div>
+<div style="{{ f.noteStyle }}">{{ f.note }}</div>
 </div>
-<button class="ghost" style="height: 26px; padding: 0 8px; background: transparent; border: 1px solid #3c3d43; border-radius: 6px; color: #a0a3ab; font-size: 11px">Change…</button>
+</div>
 </div>
 </sc-for>
 
 <div style="flex-grow: 1; min-height: 0; box-sizing: border-box; padding: 12px; background: #242528; border: 1px solid #36373c; border-radius: 8px; display: flex; flex-direction: column; gap: 8px">
-<div style="display: flex; align-items: center; gap: 8px">
-<span style="width: 22px; height: 22px; border-radius: 6px; background: #f0a62b; color: #1a1205; font-weight: 700; display: flex; align-items: center; justify-content: center">2</span>
-<strong style="font-size: 13px">Assets</strong><span style="flex-grow: 1"></span>
+<div style="display: flex; align-items: center; gap: 8px; height: 22px">
+<span style="width: 20px; height: 20px; border-radius: 6px; background: #f0a62b; color: #1a1205; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0">2</span>
+<strong style="font-size: 13px; white-space: nowrap">Assets</strong><span style="color: #a0a3ab; font-size: 11px; white-space: nowrap">wiped in one by one</span><span style="flex-grow: 1"></span>
 <span style="font-size: 11px; color: #4fc27a; background: #1f3328; border-radius: 10px; padding: 2px 8px">{{ assetCount }}</span>
 </div>
-<div style="color: #a0a3ab">Each asset is wiped in, one by one, on top of the plate.</div>
-<div style="flex-grow: 1; min-height: 0; overflow-y: auto; background: #1e1f22; border: 1px solid #2f3035; border-radius: 6px; padding: 6px; display: flex; flex-direction: column; gap: 5px">
+<div style="flex-grow: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 4px">
 <sc-for list="{{ assets }}" as="a" hint-placeholder-count="4">
 <div style="{{ a.row }}">
 <div style="{{ a.thumb }}"></div>
-<div style="min-width: 0; flex-grow: 1">
+<div style="min-width: 0; flex-grow: 1; display: flex; flex-direction: column; gap: 1px">
 <strong style="display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ a.file }}</strong>
-<div style="color: #a0a3ab; font-size: 11px">{{ a.info }}</div>
+<div style="color: #a0a3ab; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ a.info }}</div>
 <div style="{{ a.noteStyle }}">{{ a.note }}</div>
 </div>
 </div>
 </sc-for>
 </div>
-<div style="display: flex; gap: 6px"><button class="ghost" style="height: 28px; padding: 0 10px; background: transparent; border: 1px solid #3c3d43; border-radius: 6px; color: #a0a3ab">Add files…</button><button class="ghost" style="height: 28px; padding: 0 10px; background: transparent; border: 1px solid #3c3d43; border-radius: 6px; color: #a0a3ab">Open folder</button></div>
+<div style="display: flex; gap: 8px"><button class="ghost" style="height: 26px; padding: 0 10px; background: transparent; border: 1px solid #3c3d43; border-radius: 6px; color: #a0a3ab">Add files…</button><button class="ghost" style="height: 26px; padding: 0 10px; background: transparent; border: 1px solid #3c3d43; border-radius: 6px; color: #a0a3ab">Open folder</button></div>
 </div>
-</div>
-
-<div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px">
-
+<sc-for list="{{ compBox }}" as="f" hint-placeholder-count="1">
 <div style="flex-shrink: 0; box-sizing: border-box; padding: 12px; background: #242528; border: 1px solid #36373c; border-radius: 8px; display: flex; flex-direction: column; gap: 8px">
-<div style="display: flex; align-items: baseline; gap: 8px"><strong style="font-size: 10.5px; letter-spacing: 1px">SMALL PREVIEW</strong><span style="color: #a0a3ab; font-size: 11px">your whole video from your choices, with a drawn stand-in shot</span><span style="flex-grow: 1"></span><span style="color: #a0a3ab; font-size: 11px">Total ≈ {{ total }} s</span></div>
-<div style="display: flex; gap: 14px">
-<div style="position: relative; width: 320px; height: 180px; flex-shrink: 0">
+<div style="display: flex; align-items: center; gap: 8px; height: 22px">
+<span style="width: 20px; height: 20px; border-radius: 6px; background: #f0a62b; color: #1a1205; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{ f.num }}</span>
+<strong style="font-size: 13px; white-space: nowrap">{{ f.title }}</strong><span style="color: #a0a3ab; font-size: 11px; white-space: nowrap">1 file · {{ f.ver }}</span><span style="flex-grow: 1"></span>
+<button class="ghost" style="height: 22px; padding: 0 8px; flex-shrink: 0; font-size: 11px; background: transparent; border: 1px solid #3c3d43; border-radius: 6px; color: #a0a3ab">Change…</button>
+</div>
+<div style="{{ f.row }}">
+<div style="{{ f.thumb }}"></div>
+<div style="min-width: 0; flex-grow: 1; display: flex; flex-direction: column; gap: 1px">
+<strong style="display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ f.file }}</strong>
+<div style="color: #a0a3ab; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ f.info }}</div>
+<div style="{{ f.noteStyle }}">{{ f.note }}</div>
+</div>
+</div>
+</div>
+</sc-for>
+
+</div>
+
+<div style="flex-grow: 1; min-width: 0; box-sizing: border-box; padding: 12px; background: #242528; border: 1px solid #36373c; border-radius: 8px; display: flex; flex-direction: column; gap: 8px; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 8px; height: 22px; flex-shrink: 0"><strong style="font-size: 11px; letter-spacing: .06em">SHOT SETTINGS</strong><span style="color: #a0a3ab; font-size: 11px">one place, remembered for every shot</span><span style="flex-grow: 1"></span>
+<button class="ghost" onClick="{{ openFine }}" style="height: 22px; padding: 0 8px; font-size: 11px; background: transparent; border: 1px solid #3c3d43; border-radius: 6px; color: #a0a3ab">Fine-tune numbers…</button></div>
+<div style="display: flex; align-items: center; gap: 8px; height: 20px; flex-shrink: 0"><strong style="font-size: 12px">Step 1 · Pick a preset</strong><span style="color: #a0a3ab; font-size: 11px">one click sets everything below</span><span style="flex-grow: 1"></span><span style="{{ customPill }}">{{ presetState }}</span></div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{ presets }}" as="p" hint-placeholder-count="4">
+<button class="tile" onClick="{{ p.pick }}" style="{{ p.box }}">
+<div class="pic" style="{{ p.pic.base }}"><div style="{{ p.pic.a }}"></div><div style="{{ p.pic.b }}"></div><div style="{{ p.pic.c }}"></div><div style="{{ p.pic.d }}"></div></div>
+<strong style="font-size: 12px; font-weight: 600; line-height: 1.3; margin-top: 4px; text-align: left; white-space: nowrap">{{ p.name }}</strong><span style="color: #a0a3ab; font-size: 11px; line-height: 1.3; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ p.sub }}</span>
+</button>
+</sc-for>
+</div>
+<div style="display: flex; align-items: center; gap: 4px; height: 30px; flex-shrink: 0; box-sizing: border-box; border-bottom: 1px solid #36373c"><strong style="font-size: 12px; margin-right: 8px">Step 2 · Or change any choice</strong>
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3">
+<button onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }}</button>
+</sc-for>
+</div>
+<div style="flex-grow: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: baseline; gap: 8px"><strong style="font-size: 11px; letter-spacing: .06em">{{ g.title }}</strong><span style="color: #a0a3ab; font-size: 11px">{{ g.hint }}</span></div>
+<div style="{{ g.grid }}">
+<sc-for list="{{ g.tiles }}" as="t" hint-placeholder-count="5">
+<button class="tile" onClick="{{ t.pick }}" style="{{ t.box }}">
+<div class="pic" style="{{ t.pic.base }}"><div style="{{ t.pic.a }}"></div><div style="{{ t.pic.b }}"></div><div style="{{ t.pic.c }}"></div><div style="{{ t.pic.d }}"></div></div>
+<span style="{{ t.pill }}">{{ t.pillText }}</span>
+<strong style="{{ t.labelStyle }}">{{ t.label }}</strong>
+<span style="{{ t.subStyle }}">{{ t.sub }}</span>
+</button>
+</sc-for>
+</div>
+<span style="{{ g.noteStyle }}">{{ g.note }}</span>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div style="width: 330px; flex-shrink: 0; box-sizing: border-box; padding: 12px; background: #242528; border: 1px solid #36373c; border-radius: 8px; display: flex; flex-direction: column; gap: 8px; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 8px; height: 22px; flex-shrink: 0"><strong style="font-size: 11px; letter-spacing: .06em">SMALL PREVIEW</strong><span style="flex-grow: 1"></span><span style="color: #a0a3ab; font-size: 11px">Real video ≈ {{ total }} s</span></div>
+<div style="position: relative; width: 304px; height: 171px; flex-shrink: 0; border-radius: 4px; overflow: hidden">
 <sc-if value="{{ flipA }}" hint-placeholder-val="{{ true }}">
 <div class="pic" style="{{ pp.base }}"><div style="{{ pp.a }}"></div><div style="{{ pp.b }}"></div><div style="{{ pp.c }}"></div><div style="{{ pp.d }}"></div></div>
 </sc-if>
@@ -111,81 +171,47 @@ button{font-family:inherit;cursor:pointer}button:focus-visible{outline:2px solid
 <div class="pic" style="{{ pp.base }}"><div style="{{ pp.a }}"></div><div style="{{ pp.b }}"></div><div style="{{ pp.c }}"></div><div style="{{ pp.d }}"></div></div>
 </sc-if>
 <span style="{{ tagL }}">{{ tagLText }}</span><span style="{{ tagR }}">{{ tagRText }}</span>
+<span style="{{ barStyle }}">{{ barText }}</span>
 <sc-if value="{{ ended }}" hint-placeholder-val="{{ false }}">
 <button class="btn2" onClick="{{ replay }}" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); height: 34px; padding: 0 14px; background: rgba(27,28,31,.88); border: 1px solid #f0a62b; border-radius: 8px; color: #f0a62b; font-weight: 700">▶ Play again</button>
 </sc-if>
 </div>
-<div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
-<strong style="font-size: 12px; margin-bottom: 3px">Your video will do this</strong>
-<sc-for list="{{ summary }}" as="r" hint-placeholder-count="8">
-<div style="display: flex; gap: 8px; font-size: 11px; line-height: 1.35"><span style="width: 70px; flex-shrink: 0; color: #a0a3ab">{{ r.k }}</span><span style="min-width: 0">{{ r.v }}</span></div>
-</sc-for>
-<span style="flex-grow: 1"></span>
-<span style="color: #a0a3ab; font-size: 10.5px">Plate = ant with the small cut. Comp = your bigger cut, graded. Tags show here only, never in the video.</span>
-</div>
-</div>
-<div style="position: relative; display: flex; gap: 2px; height: 22px">
+<div style="position: relative; display: flex; gap: 2px; height: 20px; flex-shrink: 0">
 <sc-for list="{{ segs }}" as="s" hint-placeholder-count="4">
 <button onClick="{{ s.jump }}" style="{{ s.style }}">{{ s.label }}</button>
 </sc-for>
 <div style="{{ marker }}"></div>
 </div>
-<div style="font-size: 12px; min-height: 16px"><strong style="color: #f0a62b">Now: </strong>{{ say }}</div>
+<div style="font-size: 12px; line-height: 1.35; height: 48px; overflow: hidden; flex-shrink: 0"><strong style="color: #f0a62b">Now: </strong>{{ say }}</div>
+
+<strong style="font-size: 12px">Your video will do this</strong>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<sc-for list="{{ summary }}" as="r" hint-placeholder-count="8">
+<div style="display: flex; gap: 8px; font-size: 11px; line-height: 1.3"><span style="width: 68px; flex-shrink: 0; color: #a0a3ab">{{ r.k }}</span><span style="min-width: 0">{{ r.v }}</span></div>
+</sc-for>
+</div>
+<span style="flex-grow: 1"></span>
+<span style="color: #a0a3ab; font-size: 11px; line-height: 1.3">Stand-in shot. Plate and comp are cut short here only.</span>
 </div>
 
-<div style="flex-grow: 1; min-height: 0; box-sizing: border-box; padding: 12px; background: #242528; border: 1px solid #36373c; border-radius: 8px; display: flex; flex-direction: column; gap: 8px">
-<div style="display: flex; align-items: center; gap: 8px"><strong style="font-size: 10.5px; letter-spacing: 1px">SHOT SETTINGS</strong><span style="color: #a0a3ab; font-size: 11px">all choices in one place, remembered for every shot</span><span style="flex-grow: 1"></span>
-<button class="ghost" onClick="{{ openFine }}" style="height: 24px; padding: 0 9px; background: transparent; border: 1px solid #3c3d43; border-radius: 6px; color: #a0a3ab; font-size: 11px">Fine-tune numbers…</button></div>
-<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
-<sc-for list="{{ presets }}" as="p" hint-placeholder-count="4">
-<button onClick="{{ p.pick }}" style="{{ p.box }}">
-<div class="pic" style="{{ p.pic.base }}"><div style="{{ p.pic.a }}"></div><div style="{{ p.pic.b }}"></div><div style="{{ p.pic.c }}"></div><div style="{{ p.pic.d }}"></div></div>
-<span style="display: flex; flex-direction: column; min-width: 0; text-align: left"><strong style="font-size: 12px">{{ p.name }}</strong><span style="color: #a0a3ab; font-size: 10.5px; line-height: 1.3">{{ p.sub }}</span></span>
-</button>
-</sc-for>
-</div>
-<div style="display: flex; align-items: center; gap: 4px; border-bottom: 1px solid #36373c">
-<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5">
-<button onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }}</button>
-</sc-for>
-<span style="flex-grow: 1"></span><span style="{{ customPill }}">{{ presetState }}</span>
-</div>
-<div style="flex-grow: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px">
-<sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
-<div style="display: flex; flex-direction: column; gap: 5px">
-<span style="font-size: 10.5px; color: #a0a3ab; letter-spacing: 1px">{{ g.title }}</span>
-<div style="{{ g.grid }}">
-<sc-for list="{{ g.tiles }}" as="t" hint-placeholder-count="4">
-<button class="tile" onClick="{{ t.pick }}" style="{{ t.box }}">
-<div class="pic" style="{{ t.pic.base }}"><div style="{{ t.pic.a }}"></div><div style="{{ t.pic.b }}"></div><div style="{{ t.pic.c }}"></div><div style="{{ t.pic.d }}"></div></div>
-<span style="display: flex; align-items: center; gap: 4px"><strong style="font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ t.label }}</strong><span style="flex-grow: 1"></span><span style="{{ t.pill }}">{{ t.pillText }}</span></span>
-<span style="color: #a0a3ab; font-size: 10.5px; line-height: 1.3; text-align: left">{{ t.sub }}</span>
-</button>
-</sc-for>
-</div>
-</div>
-</sc-for>
-</div>
-</div>
-</div>
 </div>
 </div>
 
-<div style="height: 74px; flex-shrink: 0; box-sizing: border-box; padding: 0 16px; background: #242528; border-top: 1px solid #36373c; display: flex; align-items: center; gap: 12px">
+<div style="height: 54px; flex-shrink: 0; box-sizing: border-box; padding: 0 14px; background: #242528; border-top: 1px solid #36373c; display: flex; align-items: center; gap: 10px">
 <span style="{{ dot }}"></span>
-<div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
-<strong style="font-size: 13px">{{ statusTitle }}</strong>
+<div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<strong style="font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ statusTitle }}</strong>
 <span style="color: #a0a3ab; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ statusSub }}</span>
-<sc-if value="{{ busy }}" hint-placeholder-val="{{ false }}"><div style="height: 6px; background: #1e1f22; border-radius: 3px; overflow: hidden"><div style="{{ bar }}"></div></div></sc-if>
+<sc-if value="{{ busy }}" hint-placeholder-val="{{ false }}"><div style="height: 5px; background: #1e1f22; border-radius: 3px; overflow: hidden"><div style="{{ bar }}"></div></div></sc-if>
 </div>
-<sc-if value="{{ busy }}" hint-placeholder-val="{{ false }}"><strong style="color: #f0a62b; font-size: 14px; width: 44px">{{ pctText }}</strong><button class="btn2" onClick="{{ cancel }}" style="height: 34px; padding: 0 14px; background: #33343a; border: 1px solid #44454c; border-radius: 6px; color: #e4e5e8">Cancel</button></sc-if>
-<sc-if value="{{ showOpenPreview }}" hint-placeholder-val="{{ false }}"><button class="btn2" style="height: 34px; padding: 0 14px; background: #33343a; border: 1px solid #44454c; border-radius: 6px; color: #e4e5e8">Play preview file</button></sc-if>
-<sc-if value="{{ showDone }}" hint-placeholder-val="{{ false }}"><button class="btn2" style="height: 34px; padding: 0 14px; background: #33343a; border: 1px solid #44454c; border-radius: 6px; color: #e4e5e8">Open video</button><button class="btn2" style="height: 34px; padding: 0 14px; background: #33343a; border: 1px solid #44454c; border-radius: 6px; color: #e4e5e8">Show in folder</button></sc-if>
+<sc-if value="{{ busy }}" hint-placeholder-val="{{ false }}"><strong style="color: #f0a62b; font-size: 14px; width: 44px">{{ pctText }}</strong><button class="btn2" onClick="{{ cancel }}" style="height: 32px; padding: 0 14px; background: #33343a; border: 1px solid #44454c; border-radius: 6px; color: #e4e5e8">Cancel</button></sc-if>
+<sc-if value="{{ showOpenPreview }}" hint-placeholder-val="{{ false }}"><button class="btn2" style="height: 32px; padding: 0 12px; background: #33343a; border: 1px solid #44454c; border-radius: 6px; color: #e4e5e8">Play preview file</button></sc-if>
+<sc-if value="{{ showDone }}" hint-placeholder-val="{{ false }}"><button class="btn2" style="height: 32px; padding: 0 12px; background: #33343a; border: 1px solid #44454c; border-radius: 6px; color: #e4e5e8">Open video</button><button class="btn2" style="height: 32px; padding: 0 12px; background: #33343a; border: 1px solid #44454c; border-radius: 6px; color: #e4e5e8">Show in folder</button></sc-if>
 <button onClick="{{ quick }}" style="{{ quickStyle }}">QUICK PREVIEW</button>
 <button class="prim" onClick="{{ generate }}" style="{{ genStyle }}">{{ genText }}</button>
 </div>
 
-<div style="height: 26px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; color: #a0a3ab; font-size: 11px; background: #161719"><span>Breakdowns are saved in the shot's BREAKDOWN folder, auto-versioned. Quick previews sit next to them (_preview.mp4).</span><span>v0.4</span></div>
+<div style="height: 20px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; color: #a0a3ab; font-size: 11px; background: #161719"><span>Breakdowns are saved in the shot's BREAKDOWN folder, auto-versioned. Quick previews sit next to them (_preview.mp4).</span><span>v0.4</span></div>
 
 <sc-if value="{{ fine }}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center">
@@ -203,9 +229,9 @@ button{font-family:inherit;cursor:pointer}button:focus-visible{outline:2px solid
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":940}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":696}}'>
 const BODY = '#15110d';
-const ST = (ang, x, y, w, h) => 'linear-gradient(' + ang + 'deg,transparent 46%,' + BODY + ' 46% 54%,transparent 54%) ' + x + '% ' + y + '%/' + w + '% ' + h + '% no-repeat';
+const ST = (ang, x, y, w, h, c) => 'linear-gradient(' + ang + 'deg,transparent 46%,' + (c || BODY) + ' 46% 54%,transparent 54%) ' + x + '% ' + y + '%/' + w + '% ' + h + '% no-repeat';
 const ANT = [
   'radial-gradient(ellipse 6.5% 8.5% at 28% 45%,' + BODY + ' 0 97%,transparent 100%)',
   'radial-gradient(ellipse 9% 6% at 41% 50%,' + BODY + ' 0 97%,transparent 100%)',
@@ -213,13 +239,24 @@ const ANT = [
   ST(40, 21, 30, 8, 26), ST(25, 27, 30, 6, 26),
   ST(140, 36, 70, 7, 24), ST(90, 44, 70, 5, 24), ST(40, 52, 70, 7, 24)
 ].join(',');
+const cutG = (a, b) => 'radial-gradient(ellipse 9% 3.6% at 62% 46%,' + a + ' 0 45%,' + b + ' 50% 97%,transparent 100%)';
+const dripG = (c) => 'radial-gradient(ellipse 1.7% 3% at 62.8% 72%,' + c + ' 0 97%,transparent 100%),linear-gradient(' + c + ',' + c + ') 63.3% 62%/1.5% 20% no-repeat';
+const legG = (c) => ST(140, 66, 72, 8, 26, c);
+const dustG = (c) => 'radial-gradient(circle at 80% 24%,' + c + ' 0 3%,transparent 4%)';
 const CUT_S = 'radial-gradient(ellipse 2.6% 2% at 63% 45%,#b3261e 0 97%,transparent 100%)';
-const CUT_B = 'radial-gradient(ellipse 9% 3.6% at 62% 46%,#ff5a3c 0 45%,#b3261e 50% 97%,transparent 100%)';
+const CUT_B = cutG('#ff5a3c', '#b3261e');
 const SKY_P = 'linear-gradient(transparent 74%,#2c2618 74%),linear-gradient(#5f6b58,#3b4335)';
 const SKY_C = 'linear-gradient(transparent 74%,#3a2c18 74%),linear-gradient(#7d6c45,#4a3e27)';
-const PL = CUT_S + ',' + ANT + ',' + SKY_P;
-const MID = CUT_B + ',' + ANT + ',' + SKY_P;
-const CO = CUT_B + ',' + ANT + ',' + SKY_C;
+const ASSETS = [
+  { n: 'cut_bigger', file: 'cut_bigger_v002.png', info: 'PNG still with alpha · 1920x1080 · 2.1 MB', l: CUT_B, m: cutG('#fff', '#fff'), org: '62% 46%' },
+  { n: 'blood_drip', file: 'blood_drip_v001.mov', info: 'ProRes 4444 · 1920x1080 · 24 fps · 4.0 s', l: dripG('#c22a20'), m: dripG('#fff'), org: '63% 62%' },
+  { n: 'leg_cleanup', file: 'leg_cleanup_v001.png', info: 'PNG still · 1280x720 · will be upscaled', l: legG(BODY), m: legG('#fff'), org: '66% 66%' },
+  { n: 'dust_fix', file: 'dust_fix_v001.png', info: 'PNG still with alpha · 1920x1080 · 0.4 MB', l: dustG('#ff5a3c'), m: dustG('#fff'), org: '80% 24%', tiny: true }
+];
+const frame = (idx) => idx.map(i => ASSETS[i].l).reverse().concat([CUT_S, ANT, SKY_P]).join(',');
+const PL = frame([]);
+const MID = frame([0]);
+const CO = ASSETS.map(a => a.l).reverse().concat([ANT, SKY_C]).join(',');
 const AS = CUT_B;
 const GR = CO;
 const FULL = 'position:absolute;inset:0;';
@@ -234,6 +271,7 @@ const VARS = {
 const GDIR = { L: 'to right', R: 'to left', T: 'to bottom', B: 'to top' };
 const ARROW = { L: 'Left → Right', R: 'Right → Left', T: 'Top → Bottom', B: 'Bottom → Top' };
 const SHAPE = { hard: 'hard edge', soft: 'soft edge', angled: 'angled', grading: 'grading' };
+const TPL_NAME = { A: 'Direct jump', B: 'Replay', C: 'Reverse', D: 'Play-stop-wipe', E: 'Split screen', F: 'Matte flash', G: 'Flicker' };
 const PACE = {
   custom: { first: 0.9, decay: 0, min: 0.9, hold: 0.35 },
   fast: { first: 0.9, decay: 0.15, min: 0.5, hold: 0.3 },
@@ -243,15 +281,9 @@ const PACE = {
 const KEYS = ['template', 'shape', 'dir', 'move', 'pace', 'teaser', 'ending', 'diff', 'skip', 'label'];
 const PRESETS = [
   { id: 'clean', name: 'Clean', sub: 'Plain wipes, as v0.3', v: { template: 'random', shape: 'random', dir: 'random', move: 'none', pace: 'custom', teaser: false, ending: false, diff: false, skip: false, label: false } },
-  { id: 'clear', name: 'Clear change', sub: 'Default. Flash + before/after', v: { template: 'random', shape: 'random', dir: 'random', move: 'none', pace: 'normal', teaser: false, ending: true, diff: true, skip: false, label: false } },
-  { id: 'show', name: 'Showcase', sub: 'Teaser, slide-in, ending', v: { template: 'random', shape: 'random', dir: 'random', move: 'slide', pace: 'normal', teaser: true, ending: true, diff: false, skip: false, label: false } },
-  { id: 'quick', name: 'Quick', sub: 'Fast, no extras', v: { template: 'random', shape: 'random', dir: 'random', move: 'none', pace: 'fast', teaser: false, ending: false, diff: false, skip: false, label: false } }
-];
-const ASSETS = [
-  { n: 'cut_bigger', file: 'cut_bigger_v002.png', info: 'PNG still with alpha · 1920x1080 · 2.1 MB' },
-  { n: 'blood_drip', file: 'blood_drip_v001.mov', info: 'ProRes 4444 · 1920x1080 · 24 fps · 4.0 s' },
-  { n: 'leg_cleanup', file: 'leg_cleanup_v001.png', info: 'PNG still · 1280x720 · will be upscaled' },
-  { n: 'dust_fix', file: 'dust_fix_v001.png', info: 'PNG still with alpha · 1920x1080 · 0.4 MB', tiny: true }
+  { id: 'clear', name: 'Clear change', sub: 'Flash + before/after', v: { template: 'random', shape: 'random', dir: 'random', move: 'none', pace: 'normal', teaser: false, ending: true, diff: true, skip: false, label: false } },
+  { id: 'show', name: 'Showcase', sub: 'Teaser, slide, ending', v: { template: 'random', shape: 'random', dir: 'random', move: 'slide', pace: 'normal', teaser: true, ending: true, diff: false, skip: false, label: false } },
+  { id: 'quick', name: 'Quick', sub: 'Fast, no add-ons', v: { template: 'random', shape: 'random', dir: 'random', move: 'none', pace: 'fast', teaser: false, ending: false, diff: false, skip: false, label: false } }
 ];
 
 function anim(names, o, timing) {
@@ -260,8 +292,8 @@ function anim(names, o, timing) {
   const it = o.once ? '1 both' : 'infinite';
   return 'animation:' + names.map(n => n + ' ' + d + 's ' + (timing || 'ease-in-out') + ' ' + del + 's ' + it).join(',') + ';animation-play-state:' + (o.run ? 'running' : 'paused') + ';';
 }
-function mask(dir) {
-  const g = 'linear-gradient(' + GDIR[dir] + ',#000 40%,transparent 60%)';
+function mask(dir, wide) {
+  const g = 'linear-gradient(' + GDIR[dir] + ',#000 ' + (wide ? 28 : 40) + '%,transparent ' + (wide ? 72 : 60) + '%)';
   const sz = (dir === 'L' || dir === 'R') ? '250% 100%' : '100% 250%';
   return '-webkit-mask-image:' + g + ';mask-image:' + g + ';-webkit-mask-size:' + sz + ';mask-size:' + sz + ';-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;';
 }
@@ -269,7 +301,7 @@ function line(dir) {
   return (dir === 'L' || dir === 'R') ? 'position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;' + LINE : 'position:absolute;left:0;right:0;height:2px;margin-top:-1px;' + LINE;
 }
 function base(bg, h) {
-  return 'position:relative;overflow:hidden;flex-shrink:0;border-radius:4px;width:100%;height:' + (h || 46) + 'px;background:' + bg + ';';
+  return 'position:relative;overflow:hidden;flex-shrink:0;border-radius:4px;width:100%;height:' + (h || 32) + 'px;background:' + bg + ';';
 }
 function head(o) {
   return 'position:absolute;left:0;bottom:0;height:3px;background:#f0a62b;' + anim(['ph'], o, 'linear');
@@ -277,18 +309,22 @@ function head(o) {
 function wipePic(dir, shape, move, o) {
   const v = VARS[dir];
   const mv = shape === 'grading' ? [] : (move === 'slide' ? ['sl'] : move === 'scale' ? ['sc'] : []);
-  const bg = mv.length ? AS : MID;
-  const r = { base: base(PL, o.h), a: H, b: H, c: H, d: H };
-  const extra = move === 'scale' ? 'transform-origin:62% 46%;' : '';
+  const bg = mv.length ? (o.layer || AS) : (o.after || MID);
+  const r = { base: base(o.before || PL, o.h), a: H, b: H, c: H, d: H };
+  const extra = move === 'scale' ? 'transform-origin:' + (o.org || '62% 46%') + ';' : '';
   if (shape === 'soft') {
     r.a = FULL + v + 'background:' + bg + ';' + mask(dir) + extra + anim(['mw'].concat(mv), o);
   } else if (shape === 'grading') {
-    r.a = FULL + v + 'background:' + GR + ';' + mask(dir) + anim(['mw'], Object.assign({}, o, { dur: (o.dur || 2.6) * 1.3 }));
-  } else if (shape === 'angled' && dir === 'L') {
-    r.a = FULL + v + 'background:' + bg + ';' + extra + anim(['ca'].concat(mv), o);
+    r.a = FULL + v + 'background:' + (o.after || GR) + ';' + mask(dir, true) + anim(['mw'], o.once ? o : Object.assign({}, o, { dur: (o.dur || 2.6) * 1.3 }));
+  } else if (shape === 'angled' && (dir === 'L' || dir === 'R')) {
+    r.a = FULL + v + 'background:' + bg + ';' + extra + anim([dir === 'L' ? 'ca' : 'cb'].concat(mv), o);
   } else {
     r.a = FULL + v + 'background:' + bg + ';' + extra + anim(['cw'].concat(mv), o);
     r.b = line(dir) + v + anim(['lw'], o);
+  }
+  if (o.split) {
+    r.c = FULL + 'background:' + PL + ';clip-path:inset(0 50% 0 0);';
+    r.d = 'position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:#fff;';
   }
   return r;
 }
@@ -310,17 +346,17 @@ const TPL_MID = {
   B: PL, C: PL,
   D: 'linear-gradient(90deg,transparent 36%,#fff 36% 45%,transparent 45% 55%,#fff 55% 64%,transparent 64%) center/100% 44% no-repeat,' + PL,
   E: 'linear-gradient(90deg,transparent 48%,#fff 48% 52%,transparent 52%),' + MID,
-  F: 'radial-gradient(ellipse 9% 3.6% at 62% 46%,#fff 0 97%,transparent 100%),#000',
+  F: cutG('#fff', '#fff') + ',#000',
   G: CO
 };
 function tplPic(t, o) {
-  const f = 'position:absolute;top:20%;height:52%;width:28%;border-radius:2px;overflow:hidden;';
+  const f = 'position:absolute;top:16%;height:56%;width:28%;border-radius:2px;overflow:hidden;';
   return {
     base: base('#17181b', o.h),
     a: f + 'left:5%;background:' + PL + ';',
     b: f + 'left:36%;background:' + TPL_MID[t] + ';' + (t === 'G' ? anim(['fl'], Object.assign({}, o, { dur: 0.9 })) : ''),
     c: f + 'left:67%;background:' + CO + ';',
-    d: 'position:absolute;bottom:10%;height:3px;width:28%;border-radius:2px;background:#f0a62b;' + anim(['st'], o, 'steps(3,end)')
+    d: 'position:absolute;bottom:8%;height:3px;width:28%;border-radius:2px;background:#f0a62b;' + anim(['st'], o, 'steps(3,end)')
   };
 }
 function pic(kind, o) {
@@ -329,11 +365,12 @@ function pic(kind, o) {
   else if (kind === 'reverse') { r.d = head(o) + 'animation-direction:reverse;'; }
   else if (kind === 'comp') { r.base = base(CO, o.h); r.d = head(o); }
   else if (kind === 'teaser') { if (o.tile) { r.a = FULL + 'background:' + CO + ';' + anim(['ts'], o); } else { r.base = base(CO, o.h); r.d = head(o); } }
-  else if (kind === 'matte') { r.base = base('#000', o.h); r.a = FULL + 'background:radial-gradient(ellipse 9% 3.6% at 62% 46%,#fff 0 97%,transparent 100%);' + anim(['fl'], o); }
-  else if (kind === 'diff') { r.base = base('#000', o.h); r.a = FULL + 'background:' + CUT_B + ';' + anim(['fl'], o); }
-  else if (kind === 'morph') { r.base = base(MID, o.h); r.a = FULL + 'background:' + CO + ';' + anim(['mo'], o); }
+  else if (kind === 'matte') { r.base = base('#000', o.h); r.a = FULL + 'background:' + (o.matte || cutG('#fff', '#fff')) + ';' + anim(['fl'], o); }
+  else if (kind === 'diff') { r.base = base('#000', o.h); r.a = FULL + 'background:' + (o.layer || CUT_B) + ';' + anim(['fl'], o); }
+  else if (kind === 'flicker') { r.base = base(o.before || PL, o.h); r.a = FULL + 'background:' + (o.after || MID) + ';animation:fk .22s linear 0s infinite;'; }
+  else if (kind === 'morph') { r.base = base(o.before || MID, o.h); r.a = FULL + 'background:' + CO + ';' + anim(['mo'], o); }
   else if (kind === 'swing') { const so = Object.assign({}, o, { dur: o.dur || 4.2 }); r.a = FULL + 'background:' + CO + ';' + anim(['sw'], so); r.b = 'position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;' + LINE + anim(['dv'], so); }
-  else if (kind === 'skip') { r.a = FULL + 'background:radial-gradient(circle at 80% 24%,#ff5a3c 0 3%,transparent 4%);' + anim(['fl'], o); }
+  else if (kind === 'skip') { r.a = FULL + 'background:' + dustG('#ff5a3c') + ';' + anim(['fl'], o); }
   else if (kind === 'label') { r.base = base(CO, o.h); r.a = 'position:absolute;left:6%;bottom:9%;width:46%;height:16%;border-radius:2px;background:rgba(0,0,0,.75);'; r.b = 'position:absolute;left:10%;bottom:14.5%;width:34%;height:5%;border-radius:1px;background:rgba(255,255,255,.9);'; }
   else if (kind === 'randomwipe') { r.a = FULL + VARS.L + 'background:' + MID + ';' + anim(['cw'], o); r.b = FULL + VARS.B + 'background:' + MID + ';' + mask('B') + anim(['mw'], Object.assign({}, o, { dur: 3.4 })); }
   return r;
@@ -342,7 +379,7 @@ function pic(kind, o) {
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = Object.assign({ tab: 'wipe', mode: 'ready', pct: 0, playing: true, ended: false, stage: 0, el: 0, flip: false, fine: false }, PRESETS[1].v);
+    this.state = Object.assign({ tab: 'look', mode: 'ready', pct: 0, playing: true, ended: false, stage: 0, el: 0, flip: false, fine: false }, PRESETS[1].v);
   }
   componentDidMount() { this.timer = setInterval(() => this.tick(), 100); }
   componentWillUnmount() { clearInterval(this.timer); }
@@ -350,28 +387,34 @@ class Component extends DCLogic {
     const P = PACE[s.pace];
     const tpl = s.template === 'random' ? 'D' : s.template;
     const out = [];
-    const add = (o) => { o.play = Math.max(0.9, o.secs); out.push(o); };
-    if (s.teaser) add({ kind: 'teaser', part: 'start', tag: 'COMP', label: 'Comp teaser: a short look at the finished shot first', secs: 1.5 });
-    add({ kind: 'plate', part: 'start', tag: 'PLATE', label: tpl === 'D' ? 'The original plate plays, then stops on the frame where your work goes' : 'The original plate plays', secs: 4.0 });
-    if (tpl === 'B') add({ kind: 'replay', part: 'start', tag: 'PLATE', label: 'The plate plays again up to the frame where your work goes', secs: 2.0 });
-    if (tpl === 'C') add({ kind: 'reverse', part: 'start', tag: 'PLATE', label: 'The plate runs backwards to the frame where your work goes', secs: 2.0 });
-    const list = ASSETS.filter(a => !(s.skip && a.tiny));
+    const add = (o) => { if (o.play === undefined) o.play = Math.max(0.9, o.secs); out.push(o); };
+    if (s.teaser) add({ kind: 'teaser', part: 'start', tag: 'COMP', bar: 'Final comp', label: 'Comp teaser: a short look at the finished shot first', secs: 1.5 });
+    const plateSay = tpl === 'D' ? 'The original plate plays, then stops on the frame where your work goes' : tpl === 'A' ? 'The original plate plays, then jumps straight to the frame where your work goes' : 'The original plate plays';
+    add({ kind: 'plate', part: 'start', tag: 'PLATE', bar: 'Plate', label: plateSay, secs: 4.0, play: 1.0, short: true });
+    if (tpl === 'B') add({ kind: 'replay', part: 'start', tag: 'PLATE AGAIN', bar: 'Plate', label: 'Replay: the plate plays a second time, up to the frame where your work goes', secs: 2.0, play: 0.9, short: true });
+    if (tpl === 'C') add({ kind: 'reverse', part: 'start', tag: 'PLATE, BACKWARDS', bar: 'Plate', label: 'Reverse: the plate runs backwards to the frame where your work goes', secs: 2.0, play: 0.9, short: true });
+    const list = ASSETS.map((a, i) => i).filter(i => !(s.skip && ASSETS[i].tiny));
     const dirs = ['L', 'T', 'R', 'B'];
     const shapes = ['hard', 'soft', 'angled'];
-    list.forEach((a, i) => {
+    list.forEach((ai, i) => {
+      const a = ASSETS[ai];
+      const x = { asset: ai, part: 'work', before: frame(list.slice(0, i)), after: frame(list.slice(0, i + 1)), layer: a.l, matte: a.m, org: a.org };
       const dir = s.dir === 'random' ? dirs[i % 4] : s.dir;
       const shape = s.shape === 'random' ? shapes[i % 3] : s.shape;
       const move = shape === 'grading' ? 'none' : s.move;
       const of = ' (' + (i + 1) + ' of ' + list.length + ')';
-      if (tpl === 'F') add({ kind: 'matte', part: 'work', tag: 'MATTE', label: 'Matte flash: the shape of ' + a.n + of + ' in white', secs: 0.4 });
-      if (s.diff) add({ kind: 'diff', part: 'work', tag: 'CHANGED PIXELS', label: 'Difference flash: only the pixels ' + a.n + of + ' changes', secs: 0.3 });
+      if (tpl === 'F') add(Object.assign({ kind: 'matte', tag: 'MATTE', bar: a.n + ' matte', label: 'Matte flash: the shape of ' + a.n + of + ' in white', secs: 0.4 }, x));
+      if (s.diff) add(Object.assign({ kind: 'diff', tag: 'CHANGED PIXELS', bar: a.n + ' difference', label: 'Difference flash: only the pixels ' + a.n + of + ' changes', secs: 0.3 }, x));
+      if (tpl === 'G') add(Object.assign({ kind: 'flicker', tag: 'FLICKER', bar: a.n, label: 'Flicker: quick cuts between before and after ' + a.n + of, secs: 0.5 }, x));
       const w = (P.decay ? Math.max(P.min, P.first * Math.pow(1 - P.decay, i)) : P.first) * (shape === 'grading' ? 1.3 : 1);
-      const verb = tpl === 'E' ? 'Split wipe' : tpl === 'G' ? 'Flicker, then wipe' : 'Wipe in';
-      add({ kind: 'wipe', part: 'work', tag: 'WIPE ' + (i + 1) + '/' + list.length, dir, shape, move, label: verb + ' ' + a.n + of + ': ' + SHAPE[shape] + ', ' + ARROW[dir] + (move === 'slide' ? ', sliding in' : move === 'scale' ? ', scaling up' : ''), secs: Math.round((w + P.hold) * 10) / 10 });
+      const split = tpl === 'E';
+      add(Object.assign({ kind: 'wipe', tag: split ? 'PLATE' : 'WIPE ' + (i + 1) + '/' + list.length, tagR: split ? 'WIPE ' + (i + 1) + '/' + list.length : '', bar: a.n, dir, shape, move, split,
+        label: (split ? 'Split screen, plate left: wipe in ' : 'Wipe in ') + a.n + of + ': ' + SHAPE[shape] + ', ' + ARROW[dir] + (move === 'slide' ? ', sliding in' : move === 'scale' ? ', scaling up' : ''),
+        secs: Math.round((w + P.hold) * 10) / 10 }, x));
     });
-    add({ kind: 'morph', part: 'work', tag: 'GRADE', label: 'The colours blend from the plate grade into the comp grade', secs: 1.0 });
-    if (s.ending) add({ kind: 'swing', part: 'ba', tag: 'PLATE', tagR: 'COMP', label: 'Before | after: plate left, comp right; the divider sweeps across, then away', secs: 4.2 });
-    add({ kind: 'comp', part: 'final', tag: 'FINAL COMP', label: 'Your final comp plays in full, untouched (the exact delivered file)', secs: 4.0 });
+    add({ kind: 'morph', part: 'work', tag: 'GRADE', bar: 'Final comp', before: frame(list), label: 'The colours blend from the plate grade into the comp grade', secs: 1.0 });
+    if (s.ending) add({ kind: 'swing', part: 'ba', tag: 'PLATE', tagR: 'COMP', bar: 'Plate | Final comp', label: 'Before | after: plate left, comp right; the divider sweeps across and back, then slides away', secs: 4.2 });
+    add({ kind: 'comp', part: 'final', tag: 'FINAL COMP', bar: '', label: 'Your final comp plays in full, untouched (the exact delivered file)', secs: 4.0, play: 1.5, short: true });
     return out;
   }
   tick() {
@@ -379,9 +422,9 @@ class Component extends DCLogic {
     const u = {};
     if (s.mode === 'previewing') { const p = s.pct + 5; if (p >= 100) { Object.assign(u, { mode: 'previewReady', pct: 100 }); } else u.pct = p; }
     else if (s.mode === 'rendering') { const p = s.pct + 1.6; if (p >= 100) Object.assign(u, { mode: 'done', pct: 100 }); else u.pct = p; }
-    if (s.playing && u.stage === undefined) {
+    if (s.playing) {
       const st = this.stages(s);
-      const cur = st[s.stage % st.length];
+      const cur = st[Math.min(s.stage, st.length - 1)];
       const el = s.el + 0.1;
       if (el < cur.play) u.el = el;
       else if (s.stage >= st.length - 1) { u.playing = false; u.ended = true; }
@@ -394,58 +437,49 @@ class Component extends DCLogic {
     const reset = (s.mode === 'previewReady' || s.mode === 'done') ? { mode: 'ready' } : {};
     this.setState(Object.assign({ stage: 0, el: 0, flip: !s.flip, playing: true, ended: false }, reset, patch));
   }
-  tile(kind, label, sub, selected, pick, p, toggle) {
+  tile(label, sub, selected, pick, p, toggle, wrap) {
     return {
-      label, sub, pick, pic: Object.assign(p, {}),
-      box: 'display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:6px;min-width:0;color:#e4e5e8;background:' + (selected ? '#2e2a22' : '#1e1f22') + ';border:1px solid ' + (selected ? '#f0a62b' : '#2f3035') + ';',
-      pill: toggle ? ('font-size:10px;border-radius:8px;padding:1px 6px;' + (selected ? 'color:#4fc27a;background:#1f3328;' : 'color:#a0a3ab;background:#2b2c30;')) : (selected ? 'width:7px;height:7px;border-radius:50%;background:#f0a62b;' : 'display:none;'),
+      label, sub, pick, pic: p,
+      box: 'position:relative;display:flex;flex-direction:column;align-items:stretch;gap:1px;padding:5px 5px 6px;border-radius:6px;min-width:0;text-align:left;color:#e4e5e8;background:' + (selected ? '#2e2a22' : '#1e1f22') + ';border:1px solid ' + (selected ? '#f0a62b' : '#2f3035') + ';',
+      labelStyle: 'font-size:12px;font-weight:600;line-height:1.3;margin-top:4px;text-align:left;' + (wrap ? '' : 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;'),
+      pill: 'position:absolute;top:9px;right:9px;' + (toggle ? ('font-size:10px;font-weight:700;border-radius:8px;padding:1px 6px;' + (selected ? 'color:#0f2417;background:#4fc27a;' : 'color:#c8cad0;background:rgba(20,21,24,.85);')) : (selected ? 'width:8px;height:8px;border-radius:50%;background:#f0a62b;box-shadow:0 0 0 2px rgba(20,21,24,.8);' : 'display:none;')),
+      subStyle: 'color:#a0a3ab;font-size:11px;line-height:1.3;text-align:left;' + (wrap ? '' : 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;'),
       pillText: toggle ? (selected ? 'ON' : 'OFF') : ''
     };
   }
   groups(s) {
-    const T = (kind, label, sub, key, val, p) => this.tile(kind, label, sub, s[key] === val, () => this.choose({ [key]: val }), p, false);
-    const TG = (label, sub, key, p) => this.tile('', label, sub, s[key], () => this.choose({ [key]: !s[key] }), p, true);
+    const T = (label, sub, key, val, p) => this.tile(label, sub, s[key] === val, () => this.choose({ [key]: val }), p, false, false);
+    const TG = (label, sub, key, p) => this.tile(label, sub, s[key], () => this.choose({ [key]: !s[key] }), p, true, true);
     const sel = (key, val) => ({ run: s[key] === val });
-    if (s.tab === 'style') {
-      const tp = [['random', 'Random', 'A new style each shot'], ['A', 'A · Direct jump', 'Plate, wipes, comp'], ['B', 'B · Replay', 'Plate twice, then wipes'], ['C', 'C · Reverse', 'Plate runs back to the frame'], ['D', 'D · Play-stop-wipe', 'Plate stops, wipes on it'], ['E', 'E · Split screen', 'Plate | build-up side by side'], ['F', 'F · Matte flash', 'White matte, then the wipe'], ['G', 'G · Flicker', 'Before/after cuts, then wipe']];
-      return [{ title: 'BREAKDOWN STYLE', grid: 'display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;', tiles: tp.map(([k, l, sb]) => T('', l, sb, 'template', k, tplPic(k, sel('template', k)))) }];
-    }
-    if (s.tab === 'wipe') {
-      const sh = [['random', 'Random', 'A different one per asset'], ['hard', 'Hard edge', 'Sharp line, glow'], ['soft', 'Soft edge', 'Feathered, no line'], ['angled', 'Angled', 'Slanted line'], ['grading', 'Grading', 'Slow colour wipe']];
-      const dr = [['random', 'Random', 'Mixed, never repeats'], ['L', 'Left → Right', 'Line moves to the right'], ['R', 'Right → Left', 'Line moves to the left'], ['T', 'Top → Bottom', 'Line moves down'], ['B', 'Bottom → Top', 'Line moves up']];
-      const g5 = 'display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;';
-      const d0 = s.dir === 'random' ? 'L' : s.dir;
-      return [
-        { title: 'WIPE SHAPE', grid: g5, tiles: sh.map(([k, l, sb]) => T('', l, sb, 'shape', k, k === 'random' ? pic('randomwipe', sel('shape', k)) : wipePic(d0, k, 'none', sel('shape', k)))) },
-        { title: 'DIRECTION · the way the line moves', grid: g5, tiles: dr.map(([k, l, sb]) => T('', l, sb, 'dir', k, k === 'random' ? pic('randomwipe', sel('dir', k)) : wipePic(k, s.shape === 'random' || s.shape === 'angled' ? 'hard' : s.shape, 'none', sel('dir', k)))) }
-      ];
-    }
-    if (s.tab === 'motion') {
-      const mv = [['none', 'No movement', 'Wipe only'], ['slide', 'Slide in', 'From the wipe side'], ['scale', 'Scale up', 'Grows from the centre']];
+    const G = (title, hint, cols, tiles, note) => ({ title, hint, tiles, grid: 'display:grid;grid-template-columns:repeat(' + cols + ',minmax(0,1fr));gap:6px;', note: note || '', noteStyle: note ? 'color:#a0a3ab;font-size:11px;line-height:1.35;margin-top:2px;' : 'display:none;' });
+    if (s.tab === 'look') {
+      const tp = [['random', 'Random', 'New each shot'], ['A', 'A · Direct jump', 'Plate, wipes, comp'], ['B', 'B · Replay', 'Plate twice'], ['C', 'C · Reverse', 'Plate runs back'], ['D', 'D · Play-stop-wipe', 'Stops, then wipes'], ['E', 'E · Split screen', 'Plate | build-up'], ['F', 'F · Matte flash', 'White matte first'], ['G', 'G · Flicker', 'Quick cuts first']];
       const pc = [['custom', 'Custom', 'Your own numbers'], ['fast', 'Fast', '0.9 s, then shorter'], ['normal', 'Normal', '1.4 s, then shorter'], ['slow', 'Slow', '2.0 s, then shorter']];
       return [
-        { title: 'MOVEMENT · rides along with the wipe', grid: 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;', tiles: mv.map(([k, l, sb]) => T('', l, sb, 'move', k, wipePic('L', 'hard', k, sel('move', k)))) },
-        { title: 'PACING · later wipes get shorter', grid: 'display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;', tiles: pc.map(([k, l, sb]) => T('', l, sb, 'pace', k, pacePic(k, sel('pace', k)))) }
+        G('STYLE', 'how the shot is laid out · pick one', 4, tp.map(([k, l, sb]) => T(l, sb, 'template', k, tplPic(k, sel('template', k))))),
+        G('SPEED', 'how long each wipe takes · pick one', 4, pc.map(([k, l, sb]) => T(l, sb, 'pace', k, pacePic(k, sel('pace', k)))))
       ];
     }
-    if (s.tab === 'ends') {
-      const g2 = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;';
+    if (s.tab === 'wipe') {
+      const sh = [['random', 'Random', 'Mixed per asset'], ['hard', 'Hard edge', 'Sharp, glowing'], ['soft', 'Soft edge', 'Feathered'], ['angled', 'Angled', 'Slanted line'], ['grading', 'Grading', 'Slow, very soft']];
+      const dr = [['random', 'Random', 'Mixed per asset'], ['L', 'Left → Right', 'Moves right'], ['R', 'Right → Left', 'Moves left'], ['T', 'Top → Bottom', 'Moves down'], ['B', 'Bottom → Top', 'Moves up']];
+      const mv = [['none', 'No movement', 'Wipe only'], ['slide', 'Slide in', 'From the side'], ['scale', 'Scale up', 'Grows in']];
+      const d0 = s.dir === 'random' ? 'L' : s.dir;
+      const sh0 = s.shape === 'random' || s.shape === 'angled' ? 'hard' : s.shape;
       return [
-        { title: 'START · how the video opens', grid: g2, tiles: [
-          T('', 'Plate first', 'As today', 'teaser', false, pic('plate', { run: !s.teaser })),
-          T('', 'Comp teaser first', '1.5 s of the finished shot, then the plate', 'teaser', true, pic('teaser', { run: s.teaser, tile: true }))
-        ] },
-        { title: 'END · after the breakdown (the full final comp always plays last, untouched)', grid: g2, tiles: [
-          T('', 'Comp only', 'Straight into the full final comp', 'ending', false, pic('comp', { run: !s.ending })),
-          T('', 'Before | after, then comp', 'Plate | comp: divider sweeps across and away', 'ending', true, pic('swing', { run: s.ending }))
-        ] }
+        G('SHAPE', 'what the wipe edge looks like · pick one', 5, sh.map(([k, l, sb]) => T(l, sb, 'shape', k, k === 'random' ? pic('randomwipe', sel('shape', k)) : wipePic(d0, k, 'none', sel('shape', k))))),
+        G('DIRECTION', 'the way the wipe moves · pick one', 5, dr.map(([k, l, sb]) => T(l, sb, 'dir', k, k === 'random' ? pic('randomwipe', sel('dir', k)) : wipePic(k, sh0, 'none', sel('dir', k))))),
+        G('MOVEMENT', 'the asset moves while it is wiped in · pick one', 5, mv.map(([k, l, sb]) => T(l, sb, 'move', k, wipePic(d0, 'hard', k, sel('move', k)))))
       ];
     }
-    return [{ title: 'EXTRAS · each one on or off', grid: 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;', tiles: [
-      TG('Difference flash', 'Only the changed pixels, before each wipe', 'diff', pic('diff', { run: s.diff })),
-      TG('Skip tiny assets', 'Leaves out assets under 1 % change', 'skip', pic('skip', { run: s.skip })),
-      TG('Label bar', 'Shot name | stage, breakdown part only', 'label', pic('label', { run: s.label }))
-    ] }];
+    const o = (on) => ({ run: on, h: 58 });
+    return [G('ADD-ONS', 'click a tile to switch it on or off', 5, [
+      TG('Comp teaser first', 'Opens with 1.5 s of the finished shot', 'teaser', pic('teaser', Object.assign(o(s.teaser), { tile: true }))),
+      TG('Difference flash', 'Only the changed pixels, before each wipe', 'diff', pic('diff', o(s.diff))),
+      TG('Skip tiny assets', 'Leaves out assets under 1 % change', 'skip', pic('skip', o(s.skip))),
+      TG('Before | after ending', 'Plate | comp, the divider sweeps, then away', 'ending', pic('swing', o(s.ending))),
+      TG('Label bar', 'Shot name | stage. Never on the final comp', 'label', pic('label', o(s.label)))
+    ], 'In the order they appear in the video. Whatever is on or off, the full final comp always plays last, untouched.')];
   }
   renderVals() {
     const s = this.state;
@@ -453,16 +487,22 @@ class Component extends DCLogic {
     const cur = st[Math.min(s.stage, st.length - 1)];
     const match = PRESETS.find(p => KEYS.every(k => p.v[k] === s[k]));
     const total = Math.round(st.reduce((t, x) => t + x.secs, 0) * 10) / 10;
-    const po = { run: true, once: true, dur: cur.play, h: 180 };
+    const po = { run: true, once: true, dur: cur.play, h: 171, before: cur.before, after: cur.after, layer: cur.layer, matte: cur.matte, org: cur.org, split: cur.split };
     const pp = cur.kind === 'wipe' ? wipePic(cur.dir, cur.shape, cur.move, po) : pic(cur.kind, po);
     const playSum = st.reduce((t, x) => t + x.play, 0);
-    const done = st.slice(0, Math.min(s.stage, st.length - 1)).reduce((t, x) => t + x.play, 0) + (s.ended ? cur.play : Math.min(s.el, cur.play));
-    const PART = { start: ['PLATE', '#4b5546'], work: ['YOUR WORK, ONE BY ONE', '#6b4a1f'], ba: ['BEFORE | AFTER', '#3f4a5e'], final: ['FINAL COMP, UNTOUCHED', '#2e4c38'] };
+    const PART = { start: ['PLATE', '#4b5546'], work: ['YOUR WORK, 1 BY 1', '#6b4a1f'], ba: ['BEFORE | AFTER', '#3f4a5e'], final: ['FINAL COMP', '#2e4c38'] };
     const parts = ['start', 'work', 'ba', 'final'].filter(k => st.some(x => x.part === k));
+    const partPlay = (k) => st.filter(x => x.part === k).reduce((t, x) => t + x.play, 0);
+    const wOf = (k) => Math.max(partPlay(k), playSum * (k === 'work' ? 0 : k === 'ba' ? 0.36 : k === 'final' ? 0.27 : 0.17));
+    const wSum = parts.reduce((t, k) => t + wOf(k), 0);
+    const curIdx = Math.min(s.stage, st.length - 1);
+    const inPart = st.slice(0, curIdx).filter(x => x.part === cur.part).reduce((t, x) => t + x.play, 0) + (s.ended ? cur.play : Math.min(s.el, cur.play));
+    const done = parts.slice(0, parts.indexOf(cur.part)).reduce((t, k) => t + wOf(k), 0) + wOf(cur.part) * inPart / partPlay(cur.part);
     const tagBase = 'position:absolute;top:8px;font-size:10px;font-weight:700;letter-spacing:.5px;padding:2px 6px;border-radius:4px;background:rgba(0,0,0,.72);color:#fff;';
-    const tpl = s.template === 'random' ? 'Random (this time D · Play-stop-wipe)' : s.template;
+    const tplText = s.template === 'random' ? 'Random (this time D · Play-stop-wipe)' : s.template + ' · ' + TPL_NAME[s.template];
     const nAssets = ASSETS.filter(a => !(s.skip && a.tiny)).length;
     const busy = s.mode === 'previewing' || s.mode === 'rendering';
+    const addons = [s.teaser ? 'comp teaser' : '', s.diff ? 'difference flash' : '', s.skip ? 'skip tiny' : '', s.ending ? 'before | after' : '', s.label ? 'label bar' : ''].filter(Boolean);
     const T = {
       ready: ['Ready. Plate, comp and 4 assets loaded.', 'Export will match the comp: ProRes 422 HQ · 1920x1080 · 24 fps. Try QUICK PREVIEW first, then GENERATE.', '#4fc27a'],
       previewing: ['Making the quick preview…', 'Half size (960x540), H.264, fast settings. The real export is not touched.', '#f0a62b'],
@@ -470,20 +510,21 @@ class Component extends DCLogic {
       rendering: ['Rendering the full breakdown…', 'Breakdown part at 1920x1080 ProRes 422 HQ, then the final comp joined untouched.', '#f0a62b'],
       done: ['Done. Final comp untouched, verified (identical).', 'SH010_breakdown_v004.mov · 1920x1080 · ProRes 422 HQ · ' + total + ' s · also SH010_breakdown_v004_preview.mp4', '#4fc27a']
     }[s.mode];
+    const thumb = 'width:56px;height:32px;border-radius:4px;flex-shrink:0;background:';
+    const ROW = 'display:flex;gap:8px;align-items:center;padding:6px;border-radius:6px;min-height:46px;box-sizing:border-box;';
     return {
-      singles: [
-        { num: '1', title: 'PLATE', name: 'SH010_plate_v001.mov', info: 'ProRes 422 HQ · 1920x1080 · 24 fps · 4.0 s', ver: 'v001 ▾', thumb: 'width:72px;height:40px;border-radius:4px;flex-shrink:0;background:' + PL + ';' },
-        { num: '3', title: 'FINAL COMP', name: 'SH010_comp_v003.mov', info: 'ProRes 422 HQ · 1920x1080 · 24 fps · 4.0 s', ver: 'v003 ▾', thumb: 'width:72px;height:40px;border-radius:4px;flex-shrink:0;background:' + CO + ';' }
-      ],
+      plateBox: [{ num: '1', title: 'Plate', file: 'SH010_plate_v001.mov', info: 'ProRes 422 HQ · 1920x1080 · 24 fps · 4.0 s', ver: 'v001 ▾', thumb: thumb + PL + ';', row: ROW + 'background:#1e1f22;border:1px solid transparent;', note: '', noteStyle: 'display:none;' }],
+      compBox: [{ num: '3', title: 'Final comp', file: 'SH010_comp_v003.mov', info: 'ProRes 422 HQ · 1920x1080 · 24 fps · 4.0 s', ver: 'v003 ▾', thumb: thumb + CO + ';', row: ROW + 'background:#1e1f22;border:1px solid transparent;', note: '', noteStyle: 'display:none;' }],
       assetCount: '4 files',
-      assets: ASSETS.map(a => {
+      assets: ASSETS.map((a, i) => {
         const skipped = s.skip && a.tiny;
+        const now = !s.ended && cur.asset === i;
         return {
           file: a.file, info: a.info,
-          row: 'display:flex;gap:10px;align-items:center;padding:6px;border-radius:5px;background:#26272b;' + (skipped ? 'opacity:.55;' : ''),
-          thumb: 'width:72px;height:40px;border-radius:4px;flex-shrink:0;background:' + (a.tiny ? 'radial-gradient(circle at 80% 24%,#ff5a3c 0 3%,transparent 4%),' + PL : MID) + ';',
-          note: skipped ? 'Will be skipped: changes 0.3 % of the picture (limit 1 %)' : (a.tiny ? 'Changes only 0.3 % of the picture' : ''),
-          noteStyle: (a.tiny ? 'font-size:11px;color:#f0a62b;' : 'display:none;')
+          row: ROW + 'background:' + (now ? '#2e2a22' : '#1e1f22') + ';border:1px solid ' + (now ? '#f0a62b' : 'transparent') + ';' + (skipped ? 'opacity:.55;' : ''),
+          thumb: thumb + a.l + ',' + PL + ';',
+          note: skipped ? 'Skipped: only 0.3 % change' : (now ? 'In the preview now' : (a.tiny ? 'Changes only 0.3 % of the picture' : '')),
+          noteStyle: (skipped || now || a.tiny) ? 'font-size:11px;color:#f0a62b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;' : 'display:none;'
         };
       }),
       total,
@@ -491,44 +532,44 @@ class Component extends DCLogic {
       replay: () => this.setState({ stage: 0, el: 0, flip: !s.flip, playing: true, ended: false }),
       tagL: tagBase + 'left:8px;', tagLText: cur.tag,
       tagR: cur.tagR ? tagBase + 'right:8px;' : 'display:none;', tagRText: cur.tagR || '',
-      say: s.ended ? 'Finished: that is the whole video, ' + total + ' s. Change a choice and it plays again.' : cur.label + ' · ' + cur.secs + ' s',
+      barStyle: (s.label && cur.bar && !s.ended) ? 'position:absolute;left:9px;bottom:9px;font-size:9.5px;padding:2px 7px;border-radius:3px;background:rgba(0,0,0,.75);color:rgba(255,255,255,.92);' : 'display:none;',
+      barText: 'SH010  |  ' + (cur.bar || ''),
+      say: s.ended ? 'Finished: that is the whole video. The real one runs about ' + total + ' s. Change a choice and it plays again.' : cur.label + (cur.short ? ' · cut short here, ' + cur.secs.toFixed(1) + ' s in the real video' : ' · ' + cur.secs.toFixed(1) + ' s'),
       summary: [
-        { k: 'Style', v: tpl === 'Random (this time D · Play-stop-wipe)' ? tpl : tpl + ' · ' + { A: 'Direct jump', B: 'Replay', C: 'Reverse', D: 'Play-stop-wipe', E: 'Split screen', F: 'Matte flash', G: 'Flicker' }[tpl] },
+        { k: 'Style', v: tplText },
         { k: 'Opens with', v: s.teaser ? 'Comp teaser (1.5 s), then the plate' : 'The plate' },
-        { k: 'Your work', v: nAssets + ' assets wiped in one by one' + (s.diff ? ', each after a difference flash' : '') },
-        { k: 'Wipes', v: (s.shape === 'random' ? 'mixed shapes' : SHAPE[s.shape]) + ', ' + (s.dir === 'random' ? 'mixed directions' : ARROW[s.dir]) },
-        { k: 'Movement', v: s.move === 'none' ? 'none' : s.move === 'slide' ? 'slides in with the wipe' : 'scales up with the wipe' },
-        { k: 'Pacing', v: { custom: 'Custom (0.9 s each)', fast: 'Fast, later wipes shorter', normal: 'Normal, later wipes shorter', slow: 'Slow, later wipes shorter' }[s.pace] },
+        { k: 'Your work', v: nAssets + ' assets, one by one' + (s.skip ? ' (dust_fix skipped)' : '') },
+        { k: 'Wipes', v: (s.shape === 'random' ? 'mixed shapes' : SHAPE[s.shape]) + ', ' + (s.dir === 'random' ? 'mixed directions' : ARROW[s.dir]) + (s.shape === 'grading' || s.move === 'none' ? ', no movement' : s.move === 'slide' ? ', sliding in' : ', scaling up') },
+        { k: 'Speed', v: { custom: 'Custom (0.9 s each)', fast: 'Fast, later wipes shorter', normal: 'Normal, later wipes shorter', slow: 'Slow, later wipes shorter' }[s.pace] },
         { k: 'Ends with', v: (s.ending ? 'Before | after, then ' : '') + 'the full final comp, untouched' },
-        { k: 'Extras', v: [s.skip ? 'skip tiny' : '', s.label ? 'label bar' : ''].filter(Boolean).join(', ') || 'none' }
+        { k: 'Add-ons on', v: addons.join(', ') || 'none' }
       ],
       segs: parts.map(k => {
         const idx = st.findIndex(x => x.part === k);
-        const w = st.filter(x => x.part === k).reduce((t, x) => t + x.play, 0);
+        const w = wOf(k);
         const on = cur.part === k && !s.ended;
         return {
           label: PART[k][0],
           jump: () => this.setState({ stage: idx, el: 0, flip: !s.flip, playing: true, ended: false }),
-          style: 'flex:' + w + ' 1 0;min-width:0;border:0;border-radius:3px;font-size:9.5px;font-weight:700;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px;color:' + (on ? '#fff' : '#c8cad0') + ';background:' + PART[k][1] + ';' + (on ? 'box-shadow:inset 0 0 0 1px #f0a62b;' : 'opacity:.8;')
+          style: 'flex:' + w + ' 1 0;min-width:0;border:0;border-radius:3px;font-size:8.5px;font-weight:700;white-space:nowrap;overflow:hidden;padding:0 2px;color:' + (on ? '#fff' : '#c8cad0') + ';background:' + PART[k][1] + ';' + (on ? 'box-shadow:inset 0 0 0 1px #f0a62b;' : 'opacity:.8;')
         };
       }),
-      marker: 'position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1px;border-radius:2px;background:#f0a62b;pointer-events:none;left:' + (100 * done / playSum) + '%;',
+      marker: 'position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1px;border-radius:2px;background:#f0a62b;pointer-events:none;left:' + (100 * done / wSum) + '%;',
       presets: PRESETS.map(p => {
-        const on = match && match.id === p.id;
-        const o = { run: on };
+        const on = !!match && match.id === p.id;
+        const o = { run: on, h: 26 };
         const pc = p.id === 'clean' ? wipePic('L', 'hard', 'none', o) : p.id === 'clear' ? pic('swing', o) : p.id === 'show' ? wipePic('L', 'hard', 'slide', o) : pacePic('fast', o);
-        pc.base = pc.base.replace('width:100%', 'width:64px').replace('height:46px', 'height:38px');
         return {
           name: p.name, sub: p.sub, pic: pc,
           pick: () => this.choose(Object.assign({}, p.v)),
-          box: 'display:flex;align-items:center;gap:8px;padding:6px;border-radius:6px;min-width:0;color:#e4e5e8;background:' + (on ? '#2e2a22' : '#1e1f22') + ';border:1px solid ' + (on ? '#f0a62b' : '#2f3035') + ';'
+          box: 'display:flex;flex-direction:column;align-items:stretch;gap:1px;padding:5px 5px 6px;border-radius:6px;min-width:0;color:#e4e5e8;background:' + (on ? '#2e2a22' : '#1e1f22') + ';border:1px solid ' + (on ? '#f0a62b' : '#2f3035') + ';'
         };
       }),
-      presetState: match ? 'Preset: ' + match.name : 'Custom (changed by hand)',
-      customPill: 'font-size:10.5px;border-radius:9px;padding:2px 8px;margin-bottom:4px;' + (match ? 'color:#4fc27a;background:#1f3328;' : 'color:#f0a62b;background:#3a3324;'),
-      tabs: [['style', 'Style'], ['wipe', 'Wipe'], ['motion', 'Movement & pace'], ['ends', 'Start & end'], ['extras', 'Extras']].map(([id, l]) => ({
+      presetState: match ? 'Preset: ' + match.name + (match.id === 'clear' ? ' (default)' : '') : 'Custom (changed by hand)',
+      customPill: 'font-size:11px;border-radius:9px;padding:2px 8px;' + (match ? 'color:#4fc27a;background:#1f3328;' : 'color:#f0a62b;background:#3a3324;'),
+      tabs: [['look', 'Style & speed'], ['wipe', 'Wipe'], ['addons', 'Add-ons' + (addons.length ? ' · ' + addons.length + ' on' : ' · all off')]].map(([id, l]) => ({
         label: l, pick: () => this.setState({ tab: id }),
-        style: 'height:28px;padding:0 10px;background:transparent;border:0;border-bottom:2px solid ' + (s.tab === id ? '#f0a62b' : 'transparent') + ';color:' + (s.tab === id ? '#e4e5e8' : '#a0a3ab') + ';font-weight:' + (s.tab === id ? '700' : '400') + ';font-size:12px;'
+        style: 'height:30px;box-sizing:border-box;padding:0 10px;background:transparent;border:0;border-bottom:2px solid ' + (s.tab === id ? '#f0a62b' : 'transparent') + ';color:' + (s.tab === id ? '#e4e5e8' : '#a0a3ab') + ';font-weight:' + (s.tab === id ? '700' : '400') + ';font-size:12px;white-space:nowrap;'
       })),
       groups: this.groups(s),
       openFine: () => this.setState({ fine: true }), closeFine: () => this.setState({ fine: false }), fine: s.fine,
@@ -542,8 +583,8 @@ class Component extends DCLogic {
       cancel: () => this.setState({ mode: 'ready', pct: 0 }),
       quick: () => { if (!busy) this.setState({ mode: 'previewing', pct: 0 }); },
       generate: () => { if (!busy) this.setState({ mode: 'rendering', pct: 0 }); },
-      quickStyle: 'height:42px;padding:0 16px;border-radius:8px;font-weight:700;font-size:13px;background:#2b2a26;border:1px solid #f0a62b;color:' + (busy ? '#7a6a45' : '#f0a62b') + ';',
-      genStyle: 'height:42px;padding:0 22px;border-radius:8px;border:0;font-weight:700;font-size:14px;' + (busy ? 'background:#3a3324;color:#7a6a45;' : 'background:#f0a62b;color:#1a1205;'),
+      quickStyle: 'height:38px;padding:0 14px;border-radius:8px;font-weight:700;font-size:13px;white-space:nowrap;background:#2b2a26;border:1px solid #f0a62b;color:' + (busy ? '#7a6a45' : '#f0a62b') + ';',
+      genStyle: 'height:38px;padding:0 20px;border-radius:8px;border:0;font-weight:700;font-size:14px;white-space:nowrap;' + (busy ? 'background:#3a3324;color:#7a6a45;' : 'background:#f0a62b;color:#1a1205;'),
       genText: s.mode === 'done' ? 'GENERATE AGAIN' : 'GENERATE'
     };
   }
