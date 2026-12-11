@@ -107,6 +107,22 @@ Changed by Dickson, 12 Dec 2026 02:30 IST: option B (one row, short text), not t
    Check (1366 x 696, scale 1.0 and 1.25): every visible button in the Assets panel has width >= its sizeHint width,
    all three on one row (same y); no scroll bar outside the asset list.
 
+### U6. Left panel project box: folder name only, full path on hover (Option B) — `ui/sidebar.py`
+Asked by Dickson 12 Dec 2026 ("the left panel looks congested, the project save location area"); picked option B by
+pop-up (the page's pick button did not save). Panel width stays 176 px; only the project box changes.
+1. Box `#projectbox`: inner margins 10, 8, 10, 8 (was 8, 6, 8, 6); spacing 4 between its lines (was 0).
+2. Line 1: the project name, ElidedLabel, bold, 13 px (as today, one size up).
+3. Line 2 (replaces the middle-cut full path): one ElidedLabel, 11 px, elided at the end, rich text
+   `<span style="color:#74777f">Saved in</span> <parent folder name>` with the name in #a0a3ab. The parent folder is the
+   folder that holds the project folder (`Path(proj.path).parent.name`; if empty, the drive, e.g. "D:\").
+   No project: line 2 stays "Create or open one below".
+4. Hover (tooltip, never drawn in a video): the whole box shows the full path with Windows separators
+   (`QDir.toNativeSeparators(str(proj.path))`). No project: no tooltip.
+5. 12 px between the box and the New / Open / Save row (layout spacing 8 + 4 extra); the row itself is unchanged.
+   Check (1366 x 696, scale 1.0 and 1.25): with the test project, line 2 text is "Saved in <parent name>" and is not
+   elided for a parent name up to 16 characters; the box's toolTip equals the native full path; the name label is not
+   elided for "ANT_SPOT"; no scroll bar anywhere (cp3 rule); the shots list keeps at least 200 px height.
+
 ### U5. Release notes (suggestion; the Desk decides)
 Add to the v0.5 entry of `releases.json`: "Changed: The two steps in Shot settings look like buttons." and
 "New: A Settings menu next to File, with Fine-tune, the small-screen choice and About."
@@ -118,6 +134,8 @@ Add to the v0.5 entry of `releases.json`: "Changed: The two steps in Shot settin
   its own window and shows the newest updates.
 - R3. Assets panel: "Add…", "A–Z order" and "Open folder" sit on one row, fully readable at your window size; A–Z order
   puts the assets back in name order.
+- R4. Left panel: the project box shows the project name and "Saved in <folder>" with room to breathe; resting the mouse
+  on it shows the full path.
 
 ## How to ask for small look changes (note for Dickson; the Desk places it in `docs/about-dickson.md`)
 
@@ -139,7 +157,8 @@ Add to the v0.5 entry of `releases.json`: "Changed: The two steps in Shot settin
   page has a small database only for the step pick: `picks/steps` = option A).
 - Dickson's picks: steps Option A (on the page), Settings menu = Fine-tune + small screen + About (About leaves the tabs),
   About fold = one "Older updates (n)" row, Assets buttons = option B, one row "Add…" / "A–Z order" / "Open folder"
-  (Dickson changed it from two rows at 02:30 IST; measured 235 of ~266 px with 10 px padding). Spec items U1-U4 (+ U5 suggestion) and rows R1-R3 above.
+  (Dickson changed it from two rows at 02:30 IST; measured 235 of ~266 px with 10 px padding). Later (02:33 IST) Dickson asked for the crowded left-panel project box: option B -> U6, row R4.
+  Spec items U1-U4, U6 (+ U5 suggestion) and rows R1-R4 above.
 - Readings (offscreen on `build-v0.5-ship` 44df4d2, 1366 x 696): Step 2 label cut; Assets buttons 83 px each vs 91/145/97 needed.
 - Not done: no app code (as the card says). Not measured: Option A's real fit in Qt (estimated ~430 of 510 px from text
   widths); the Build check in U1 proves it. The drag-to-reorder fix is not in this card (Desk's fix round item a).

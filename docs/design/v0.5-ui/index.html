@@ -74,6 +74,15 @@ a{color:var(--amb)}
 .cell.chosen{border-color:var(--amb)}
 .pickstate{font-size:14px;color:var(--ink);background:var(--ambbg);border:1px solid #5a4a2a;border-radius:6px;padding:8px 12px;display:inline-block}
 h2 .tag{vertical-align:middle;margin:0 0 0 8px}
+.lp{width:176px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:12px}
+.cap{font-size:11px;font-weight:700;letter-spacing:1px;color:var(--ink2)}
+.pbox{background:var(--in);border:1px solid #2f3035;border-radius:6px;padding:10px;margin:6px 0 10px}
+.pbox .nm{font-weight:700;font-size:13px}
+.pbox .pt{font-size:11px;color:var(--ink2);line-height:1.4;margin-top:4px;overflow-wrap:anywhere}
+.pbox .pt span{color:var(--ink3)}
+.lb{display:flex;gap:5px}
+.lb span{flex:1;height:26px;display:grid;place-items:center;border-radius:6px;background:#33343a;border:1px solid #44454c;color:var(--ink)}
+.tip{display:inline-block;margin-top:6px;font-size:11px;background:#33343a;border:1px solid var(--hi);border-radius:4px;padding:3px 6px;color:var(--ink)}
 ol.src{padding-left:20px}
 ol.src li{margin:4px 0}
 @media(max-width:600px){h1{font-size:28px}}
@@ -87,7 +96,7 @@ ol.src li{margin:4px 0}
 
 <div class="band"><div class="wrap">
   <h2>1 · The steps should look clickable <span class="tag rec">You picked: option A</span></h2>
-  <p id="pickstate" class="pickstate">Click "Pick option …" under the look you want. Your pick is saved here and the Plan chat reads it.</p>
+  <p id="pickstate-steps" class="pickstate">Click "Pick option …" under the look you want. Your pick is saved here and the Plan chat reads it.</p>
   <p class="muted">Today "Step 1" and "Step 2" are bold text, and the four choices after Step 2 are words with a thin amber line under the open one. At 1366 wide "Step 2 · Or change any choice" is also cut ("…any choi").</p>
   <div class="row">
     <div class="cell"><span class="tag today">Today</span><div class="scroll"><img class="shot" src="today_steps.png" width="534" alt="Today's step area"></div></div>
@@ -181,6 +190,30 @@ ol.src li{margin:4px 0}
 </div></div>
 
 <div class="band"><div class="wrap">
+  <h2>5 · The left panel's project box looks crowded <span class="tag rec">You picked: option B</span></h2>
+  <p id="pickstate-leftpanel" class="pickstate">Click "Pick option …" under the look you want. Your pick is saved here and the Plan chat reads it.</p>
+  <p class="muted">Today the project name, a path cut in the middle and three buttons sit tight in a 176 px panel. On your PC the path is long (for example D:\01 VFX STUDIO CONSOLE\Projects\ANT_SPOT), so most of it is cut away. The panel keeps its width; only the box changes.</p>
+  <div class="row">
+    <div class="cell"><span class="tag today">Today</span><div class="scroll"><img class="shot" src="today_left.png" width="180" alt="Today's left panel"></div></div>
+    <div class="cell"><span class="tag rec">Option A · recommended · full path on two lines, more air</span>
+      <div class="scroll"><div class="lp"><div class="cap">PROJECT</div>
+        <div class="pbox"><div class="nm">ANT_SPOT</div><div class="pt"><span>Saved in</span><br>D:\01 VFX STUDIO CONSOLE\Projects\ANT_SPOT</div></div>
+        <div class="lb"><span>New</span><span>Open</span><span>Save</span></div></div></div>
+      <p class="note">A small "Saved in" line, then the whole path wrapped on up to two lines (a very long path keeps the drive and the last two folders, with … between). More space inside the box and before the buttons. Hovering shows the full path.</p>
+      <button class="pick" data-key="leftpanel" data-opt="A">Pick option A</button>
+    </div>
+    <div class="cell"><span class="tag">Option B · short folder name, full path on hover</span>
+      <div class="scroll"><div class="lp"><div class="cap">PROJECT</div>
+        <div class="pbox"><div class="nm">ANT_SPOT</div><div class="pt"><span>Saved in</span> Projects</div></div>
+        <div class="lb"><span>New</span><span>Open</span><span>Save</span></div>
+        <div class="tip">D:\01 VFX STUDIO CONSOLE\Projects\ANT_SPOT</div></div></div>
+      <p class="note">Only the folder the project sits in ("Projects"); the full path shows when the mouse rests on the box (grey box above). Calmest, but you must hover to see the drive.</p>
+      <button class="pick" data-key="leftpanel" data-opt="B">Pick option B</button>
+    </div>
+  </div>
+</div></div>
+
+<div class="band"><div class="wrap">
   <h2>What the research says</h2>
   <ol class="src">
     <li>The open tab must stand out clearly, but the others must still look clickable, not faded into text. <a href="https://www.nngroup.com/articles/tabs-used-right/">NN/g, Tabs used right</a></li>
@@ -192,20 +225,20 @@ ol.src li{margin:4px 0}
 
 <script>
 {
-const btns=[...document.querySelectorAll('.pick')];
-const st=document.getElementById('pickstate');
-function show(opt,msg){btns.forEach(b=>{const on=b.dataset.opt===opt;b.classList.toggle('chosen',on);b.textContent=on?'Picked: option '+b.dataset.opt:'Pick option '+b.dataset.opt;b.closest('.cell').classList.toggle('chosen',on)});if(msg)st.textContent=msg}
+const all=[...document.querySelectorAll('.pick')];
+const key=b=>b.dataset.key||'steps';
+function show(k,opt,msg){all.filter(b=>key(b)===k).forEach(b=>{const on=b.dataset.opt===opt;b.classList.toggle('chosen',on);b.textContent=on?'Picked: option '+b.dataset.opt:'Pick option '+b.dataset.opt;b.closest('.cell').classList.toggle('chosen',on)});if(msg)document.getElementById('pickstate-'+k).textContent=msg}
 let db=null;
-btns.forEach(b=>b.addEventListener('click',async()=>{
-  const opt=b.dataset.opt;show(opt,'Saving option '+opt+'…');
+all.forEach(b=>b.addEventListener('click',async()=>{
+  const k=key(b),opt=b.dataset.opt,st=document.getElementById('pickstate-'+k);show(k,opt,'Saving option '+opt+'…');
   if(!db){st.textContent='Could not save here. Tell the Plan chat: option '+opt+'.';return}
-  try{await db.doc('picks/steps').set({option:opt,at:new Date().toString()});show(opt,'Saved: option '+opt+'. Go back to the Plan chat and say "picked".')}
+  try{await db.doc('picks/'+k).set({option:opt,at:new Date().toString()});show(k,opt,'Saved: option '+opt+'. Go back to the Plan chat and say "picked".')}
   catch(e){st.textContent='Could not save ('+(e&&e.code||'error')+'). Tell the Plan chat: option '+opt+'.'}
 }));
 (async()=>{
   try{db=await window.claude?.use?.('db')}catch(e){db=null}
   if(!db)return;
-  try{const snap=await db.doc('picks/steps').get();if(snap.exists){const d=snap.data();if(d&&['A','B','C'].includes(d.option))show(d.option,'Saved: option '+d.option+'. You can change it by clicking another.')}}catch(e){}
+  for(const k of ['steps','leftpanel']){try{const snap=await db.doc('picks/'+k).get();if(snap.exists){const d=snap.data();if(d&&/^[ABC]$/.test(d.option))show(k,d.option,'Saved: option '+d.option+'. You can change it by clicking another.')}}catch(e){}}
 })();
 }
 </script>
