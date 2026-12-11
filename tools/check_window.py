@@ -289,7 +289,7 @@ def main(shots: bool):
     check(lr is not None and lr.plan.seed == seed == pv.plan.seed, "GENERATE after the preview reuses its seed")
     check(lr is not None and lr.total_frames == pv.total_frames, f"export frames = preview frames ({lr and lr.total_frames} vs {pv.total_frames})")
     h = w.shot_folder.history()[-1]
-    check(h.get("preset") == "Custom" and len(h.get("choices", {})) == 10 and h.get("seed") == seed and "skipped" in h, f"history.json entry: {h}")
+    check(h.get("preset") == "Clear change" and len(h.get("choices", {})) == 10 and h.get("seed") == seed and "skipped" in h, f"history.json entry: {h}")
     check("verified" in w.bar.title.fullText(), "done line: " + w.bar.title.fullText())
     check(w.bar.gen_btn.text() == "GENERATE AGAIN" and w.bar.open_btn.isVisibleTo(w), "done buttons")
     pump(100)
