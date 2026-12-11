@@ -1,6 +1,6 @@
 # Board — now
 
-Written by the Desk only, rewritten every session. Last written 11 Dec 2026 18:48 IST.
+Written by the Desk only, rewritten every session. Last written 11 Dec 2026 18:59 IST.
 
 ## Your next step
 
@@ -8,6 +8,11 @@ Nothing needed now. Build v0.4 C (checkpoint 3) and D (checkpoint 4) are working
 report, or ask for a % update.
 
 For the next Desk:
+- 11 Dec 2026 18:59 IST: D final 9ac9e86 -> +`--ffmpeg-source` 50fec65 -> exe deflated 6a44da5. Desk full re-run on 9ac9e86: pytest
+  148/2, window 89/89, cp3 149/149 at 1.0 and 1.5, CLI A-G all verified identical; **check_projects flaky: 2 of 6 runs
+  abort (QThread destroyed while running; projects_screen.py ~147 replaces StillWorker without wait)** -> sent to D,
+  must be 10/10 before shipping. ZIP built at 6a44da5 with BtbN FFmpeg: 280.2 MB, 68 files, unpacks, ffmpeg.exe sha256
+  40b300db…, CLI export verified + preview from the unzipped folder (Linux ffmpeg). Rebuild the ZIP after D's fix.
 - 11 Dec 2026 18:48 IST: C reported CP3 final fa7ea8c; Desk re-run 136/2, window 89/89, cp3 149/149 (match). D joined C at 476d0b5:
   148/2, window 89, projects 17, cp3 145/4 (4 = test expects shot page, CP4 opens on Projects; Desk let D fix
   tools/check_cp3.py, and add `--ffmpeg-source` to build_handover_zip.py). gyan.dev refuses this cloud (503): FFmpeg
