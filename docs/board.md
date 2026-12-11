@@ -13,8 +13,8 @@ For the next Desk:
 - 12 Dec 2026 02:19 IST: **Plan v0.5 UI done** (`spec-v0.5-ui` eddd704, joined into the working branch). Design page
   https://claude.ai/artifact/UKQf86EiKZes6QpaVC5yH4. Dickson's picks: steps Option A (amber 1/2 boxes + segmented bar),
   Settings menu = Fine-tune + small-screen choice + About (About leaves the tabs, own window), About fold row, Assets
-  buttons in one row with short words "Add…" / "A–Z order" / "Open folder" (his change 02:30 IST, 3f778fd). Spec U1-U4 + rows R1-R3 in `docs/tasks/plan-v0.5-ui.md`; **U5 (release notes) accepted by the
-  Desk**. How-to note placed in `docs/about-dickson.md`. Fix round for B = drag (a) + U1-U5 (U4 replaces (b)) + his ZIP 3
+  buttons in one row with short words "Add…" / "A–Z order" / "Open folder" (his change 02:30 IST); **U6 project box** (left panel: "Saved in <folder>", full path as tooltip; his pick 02:33 IST) + row R4 (8559c91). Spec U1-U4 + rows R1-R3 in `docs/tasks/plan-v0.5-ui.md`; **U5 (release notes) accepted by the
+  Desk**. How-to note placed in `docs/about-dickson.md`. Fix round for B = drag (a) + U1-U6 (U4 replaces (b)) + his ZIP 3
   rows. Plan chat idle; offer to archive at the v0.5 merge.
 - 12 Dec 2026 02:03 IST: Dickson asked: the Step 1 / Step 2 headings look like plain text (make them button-like), a
   Settings menu next to File, About shows only the 3 latest updates (rest folded), plus UI/UX research and how he can
@@ -202,7 +202,7 @@ For the next Desk:
 | Chat | State | Doing |
 |---|---|---|
 | `VFX Breakdown Tool · Desk` (the 5th) | open, THE Desk | Waiting for Dickson's test ZIP 3 rows and `ffmpeg_check.txt` |
-| `VFX Breakdown Tool · Plan v0.5 UI` | done, idle | Spec U1-U5 + rows R1-R3 (`spec-v0.5-ui` 3f778fd, joined) |
+| `VFX Breakdown Tool · Plan v0.5 UI` | done, idle | Spec U1-U5 + rows R1-R3 (`spec-v0.5-ui` 8559c91, joined) |
 | `VFX Breakdown Tool · Build v0.5 A` | done, parked | CPU speed (`build-v0.5-a` 0d751df) = v0.6 material |
 | `VFX Breakdown Tool · Build v0.5 B` | waiting for the fix round | v0.5 ship at `build-v0.5-ship` 44df4d2; drag fails on Windows; `build-v0.5-b` 1cac414 = v0.6 base |
 
