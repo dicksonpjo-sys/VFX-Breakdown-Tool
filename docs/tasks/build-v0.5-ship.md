@@ -38,6 +38,12 @@ Size: **medium**. Chat: Build v0.5 B (it wrote 4.9-4.11). Branch: **`build-v0.5-
       For each: count, the hashes, and **"MATCHES comp: yes/no"** against d. Then the same five once more with the
       command passed as **one string** (`shell=False`, `subprocess.list2cmdline`), to separate quoting from filter behaviour.
    f. `ffmpeg -v info -i joined.mov -f null -` stderr (decoder, frame count, any warning).
+   g. (added by the Desk, Lane A's hypothesis) **Where does the comp start?** framemd5 of joined.mov, all frames: report the
+      total frame count, the frame count of part.mov decoded on its own (expected 24), and the **position of the first
+      comp hash inside the joined list** (expected 24; "not found" if absent), plus whether the next 24 match in order.
+      Also encode part.mov a second time the way the tool does it (rawvideo rgb24 piped on stdin, `-r 24/1` before and after
+      `-i -`, 24 frames of testsrc2 drawn with numpy) and report its decoded frame count (expected 24; an off-by-one here is
+      the finding).
    Test: on Linux the file is written and ways 1-5 all say MATCHES comp: yes.
 5. `VFXBreakdownTool.spec` datas + `tools/build_handover_zip.py`: include `breakdown_tool/assets`, `check_ffmpeg.bat`,
    `tools/check_ffmpeg.py`; `tests/test_zip.py` asserts them. **Remove** `speed_test.bat`/`tools/speed_test.py` from the recipe
@@ -54,6 +60,10 @@ pytest (all), `tools/check_window.py`, `tools/check_cp3.py` at 1.0 and 1.25, CLI
 3. A shot with 3+ assets: drag the last asset to the top, QUICK PREVIEW: it is revealed first; close and reopen: order kept;
    "Reset to name order" restores it.
 4. (Any time) double-click `check_ffmpeg.bat`, send `ffmpeg_check.txt` to the Desk.
+
+## 3b. For v0.6 (not this card)
+Lane A's second suspect: the comp's hashes and the export's tail must go through the same decode path (no `-hwaccel` in
+`frame_hashes`, ever). v0.6's card inherits this line.
 
 ## 4. Report
 Fill in below: branch, commit, every number from section 2, the list of files that differ from origin/main, and what you
