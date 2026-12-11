@@ -11,3 +11,4 @@ shots/*/*
 !shots/*/.keep
 bin/*
 !bin/PUT_FFMPEG_HERE.txt
+review/
