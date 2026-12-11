@@ -21,7 +21,7 @@ if len(sys.argv) > 3 and sys.argv[3] == "clean":
     apply_preset(Settings(), "clean")
 
 SPEC_FIELDS = ["style", "direction", "angle_deg", "softness", "line", "line_width_px", "line_brightness", "line_color",
-               "glow_px", "before_dim", "before_saturation"]
+               "glow_px"]
 SKIP = {"stack", "layer", "before", "after", "label"}
 
 

@@ -280,11 +280,9 @@ def build_plan(shot: Shot, seed: Optional[int] = None, template: Optional[str] =
     def is_still(layer: Layer) -> bool:
         return layer.asset.info.is_image
 
-    morph_spec = WipeSpec(style="soft_vertical", direction=rng.choice([1, -1]), softness=st.morph_softness, line=False,
-                          before_dim=st.before_dim, before_saturation=st.before_saturation)
+    morph_spec = WipeSpec(style="soft_vertical", direction=rng.choice([1, -1]), softness=st.morph_softness, line=False)
     # Taking a still back off when the plate plays on: a quick soft wipe, no dimming.
-    back_spec = WipeSpec(style="soft_vertical", direction=rng.choice([1, -1]), softness=st.morph_softness, line=False,
-                         before_dim=1.0, before_saturation=1.0)
+    back_spec = WipeSpec(style="soft_vertical", direction=rng.choice([1, -1]), softness=st.morph_softness, line=False)
 
     segs: list[Segment] = []
     base = Stack(W, H)
