@@ -1,12 +1,40 @@
 # Board — now
 
-Written by the Desk only, rewritten every session. Last written 11 Dec 2026 20:44 IST.
+Written by the Desk only, rewritten every session. Last written 11 Dec 2026 21:03 IST.
 
 ## Your next step
 
-Nothing needed now. v0.5 (speed) is being built in two lanes; the Desk sends a tool-only test ZIP when it is checked.
+**Nothing needed from you.** The two v0.5 build chats are working; the Desk checks their result and then sends you a
+small test ZIP with the rows to try. Keep using the chat named `VFX Breakdown Tool · Desk`.
 
 For the next Desk:
+- 11 Dec 2026 21:11 IST: Dickson asked for drag-to-reorder in the assets panel. Pop-ups: list order = video reveal order, always (random
+  shuffle goes; reveal order changes from v0.4 by his word), saved per shot, Lane B in v0.5 -> card item 4.11, row 2.6.
+- 11 Dec 2026 21:07 IST: A final 8f43e20 (every row faster than v0.4; numbers in card section 11 addendum). B told to go (merge A, then the
+  working branch at ee8d472). **ProRes choice open**: Dickson skipped the pop-up (aw fastest but ~1.7x bigger files on
+  grain / ks -bits_per_mb 1500 / ks as v0.4); default stays aw; ask again with the v0.5 review. Dickson asked for an
+  **About section in Settings** (developer card, release notes); pop-up: Lane B adds it in v0.5 -> card item 4.10, row 2.5.
+- 11 Dec 2026 21:03 IST: the 4th Desk (`VFX Breakdown Tool · Desk`, session_01SRrqnSe7HAbzEAyxNNjqVh) took over. Tidy pass: archived the
+  3rd Desk (all its work pushed, a1b27ce); told Build v0.5 A and B to report to this session from now on (A: 20:42 rulings
+  restated, send numbers, Desk picks; B: wait for A's final). A last at ca73522 (WIP), B last at 35d2874. Open items
+  1-5 of the handover below still stand.
+- 11 Dec 2026 21:02 IST: **HANDOVER from the 3rd Desk (457k tokens, over the 150k setting).** Open work:
+  1. **v0.5 Lane A** (`VFX Breakdown Tool · Build v0.5 A`, session_01SRrqnQq4YTDgWHfHRToVi5, `build-v0.5-a`, last ca73522
+     WIP): doing the Desk rulings of 20:42 IST (never slower than v0.4: workers=C for x264/x265, single piece for previews
+     and short plans; measure prores_ks-in-chunks vs prores_aw at higher quality on noisy + clean, 1080p + 4K; **the Desk
+     picks** — if it is a real speed/quality trade-off, ask Dickson by pop-up; previews accepted if faster than v0.4).
+  2. **v0.5 Lane B** (`· Build v0.5 B`, session_01SRrqnU7KQtTsFm9BhbzQnz, `build-v0.5-b`, last 35d2874): waits for A's
+     final; then merges A, merges the working branch (3252bc9: app icon assets + card 4.9), wires accel into render,
+     icon everywhere (window, taskbar, desktop shortcut incl. existing one, spec, ZIP), full check 5.1-5.6.
+     B's caveat: app-start GPU probe runs one black frame even with the fast switch off (detection only); Dickson not asked.
+  3. Then: Desk full re-run of B's final; build a **tool-only test ZIP** (rule in desk.md; libraries unchanged since
+     v0.3, so Dickson's install works) and send it with the card's Dickson rows (section 6, incl. 2.4 icon) and
+     `speed_test.bat`; pop-up checklist; merge question for main.
+  4. v0.4 shipping ZIP (complete, 280 MB) is NOT in the repo: rebuild with `tools/build_handover_zip.py --ffmpeg-dir <dir>
+     --ffmpeg-source "BtbN FFmpeg-Builds, ffmpeg-master-latest-win64-gpl (GPL, with libx264): https://github.com/BtbN/FFmpeg-Builds/releases"`;
+     FFmpeg from https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip
+     (gyan.dev answers 503 from the cloud). Linux re-runs need `apt-get install libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1`.
+  5. Parked: timeline tab, batch mode, Phase 2 and 3 (build-plan "Later"); open questions: Nuke alpha, EXR comps, GPU model.
 - 11 Dec 2026 20:44 IST: v0.5 A reported CP1 (9db9575): same picture 0 diffs, v0.4 kit green; 1080p ProRes 25.3->9.8 s, 4K ProRes
   82.7->37.0 s, but 1080p H.264 15.0->16.2 s (slower) and prores_aw 43 dB on noisy clip (target 48). Desk rulings sent:
   never slower than v0.4 (workers=C for x264/x265, single path when chunking won't win); measure prores_ks-in-chunks vs
@@ -104,28 +132,23 @@ For the next Desk:
 
 ## Waiting on you
 
-1. The first pop-ups of Build v0.4 C and Build v0.4 D, if they ask any.
-2. Dickson's own test of the 11 Dec build on his real shot: are the wipes visible now? (He reported invisible
-   wipes with full-frame PNG layers on 11 Dec morning; the fix is pushed, untested on his PC.)
-3. The artist's install test of the v0.3 ZIP (the other Desk made a form for the report; say "check the report"
-   there once it is in).
-4. Yes or no to merging the branch `claude/great-babbage-49sell` (v0.3 + the 11 Dec fixes) into main.
-5. Whether assets can be exported from Nuke with alpha (`docs/open-questions.md`).
+1. ProRes default (asked once, skipped; ask with the v0.5 review). Next: the v0.5 test ZIP and its rows, after both lanes report and the Desk re-runs.
+2. Open questions still undecided (`docs/open-questions.md`): Nuke alpha, EXR comps, GPU model.
 
 ## The chats
 
 | Chat | State | Doing |
 |---|---|---|
-| `VFX Breakdown Tool · Desk` (the 3rd) | open, THE Desk | v0.5 oversight |
-| `VFX Breakdown Tool · Build v0.5 A` | working | CPU speed (`build-v0.5-a`) |
-| `VFX Breakdown Tool · Build v0.5 B` | working | GPU, fast switch, Fine-tune speed line (`build-v0.5-b`) |
+| `VFX Breakdown Tool · Desk` (the 4th) | open, THE Desk | Runs v0.5 to the test ZIP |
+| `VFX Breakdown Tool · Build v0.5 A` | working | CPU speed rework (`build-v0.5-a`) |
+| `VFX Breakdown Tool · Build v0.5 B` | waiting on A | GPU, fast switch, Speed line, app icon (`build-v0.5-b`) |
 
-Archived: everything else, incl. Build v0.4 A-D, Plan v0.4 rev2-rev4, Plan v0.5 (all work in main). Do not start work in an archived chat; ask the Desk.
+Archived: everything else, incl. the 3rd Desk, Build v0.4 A-D, Plan v0.4 rev2-rev4, Plan v0.5. Do not start work in an archived chat; ask the Desk.
 
 ## Where to see it
 
-- On Dickson's PC: `D:\01 VFX STUDIO CONSOLE\VFXBreakdownTool`, `run_windows.bat` (v0.1 code; v0.3 ZIP not yet installed there).
-- Handover ZIP: rebuild with `python tools/build_handover_zip.py` (143.6 MB, not committed).
+- On Dickson's PC: `D:\01 VFX STUDIO CONSOLE\VFXBreakdownTool`, `run_windows.bat` (v0.4 installed and tested there, 11 Dec).
+- Shipping ZIP: rebuild with `python tools/build_handover_zip.py --ffmpeg-dir <dir> --ffmpeg-source ...` (~280 MB, not committed; see item 4 above).
 - v0.4 prototype: https://claude.ai/artifact/LQ3fvxiXjhVnEC3NLR8f89
 - Artist test form: https://claude.ai/artifact/HG3JnMMCCm4QEYjdGPckWa
 - Designs: v0.1 https://claude.ai/artifact/Ha9erc6qX9tVRASjssiuDD · v0.3 https://claude.ai/artifact/78FpVNAAFhRiGoSGAZLKuR · v0.4 https://claude.ai/artifact/WKSidgZbgLNSW8yTXWksMx
@@ -135,12 +158,9 @@ Archived: everything else, incl. Build v0.4 A-D, Plan v0.4 rev2-rev4, Plan v0.5 
 
 | Card | Chat | State |
 |---|---|---|
-| `docs/tasks/build-v0.3.md` | Build v0.3 (archived) | done, Desk-checked, awaiting Dickson's and the artist's test, then merge |
-| `docs/tasks/plan-v0.4.md` | Plan v0.4 | done |
-| `docs/tasks/plan-v0.4-rev2.md` | Plan v0.4 rev2/rev3 | done, joined |
-| `docs/tasks/build-v0.4.md` | Build v0.4 A (CP1) and B (CP2) | working; CP3 later |
+| `docs/tasks/build-v0.4.md` | Build v0.4 A-D (archived) | done, on main (432a19b) |
+| `docs/tasks/build-v0.5.md` | Build v0.5 A and B | working |
 
 ## Coming after that
 
-v0.4 build (large). Then v0.5 candidates parked in `docs/plan-v0.4.md` (dissolve, asset order, card stack...),
-and the brief's Phase 3 (placement, frame pick). The full list is in `docs/build-plan.md`.
+v0.5 test ZIP and Dickson's rows, then merge to main. Later: timeline tab, batch mode, Phase 2 and 3 (`docs/build-plan.md` "Later").

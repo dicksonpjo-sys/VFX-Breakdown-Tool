@@ -144,6 +144,47 @@ Lane B. Files are ready: `breakdown_tool/assets/app_icon.png` (1024 px, transpar
 Dickson row 2.4: after `run_windows.bat`, the desktop shortcut, the window title bar and the taskbar all show the
 amber split-frame icon.
 
+### 4.10 About section in Settings (added by the Desk, 11 Dec 2026 21:07 IST; Dickson: "Incorparage it in setting pannel", and by pop-up: "Lane B adds it in v0.5")
+Lane B, last item, after 4.9. An **About** section inside the existing Settings panel (the one opened beside GENERATE;
+a tab or a section at the bottom, whichever fits the panel's existing layout). Top to bottom:
+1. App icon (`app_icon.png` from 4.9), name "VFX Breakdown Tool", one line "Turns a plate, assets and final comp into a
+   client-ready VFX breakdown video.", and `v{__version__}` read from `breakdown_tool.__version__` (never typed by hand).
+2. **What's new**: release notes from `breakdown_tool/assets/releases.json`, newest version first with its date; each
+   line starts with `New:`, `Changed:` or `Fixed:`. Seed it with v0.5 (this card) and v0.4, v0.3 (from `docs/build-log.md`).
+   Each release adds one entry at the top.
+3. **Developer card** from `breakdown_tool/assets/developer.json` (not written into code): Name "Dickson P Jo";
+   Role "Developer"; Headline "Made in the middle of the madness."; Bio "I'm from the world of film and VFX, where
+   deadlines, render bars, and last-minute changes are practically part of the creative process. I build software to
+   bring some order to that chaos. Mixing real production experience with code and AI, I make tools that solve actual
+   problems, not imaginary ones."; Instagram "@dickson_p_jo" -> https://www.instagram.com/dickson_p_jo; Email
+   dicksonpjo@gmail.com as a mailto link (Dickson's own published card).
+4. Foot: "© <current year> Dickson P Jo". **No "Check for updates" button**: the app has no updater and makes no network
+   call (CLAUDE.md offline rule).
+Rules: links and the email open with `QDesktopServices.openUrl` in the system browser / mail app, never in the app; the app
+itself fetches nothing. Use the app's existing fonts and colours, no new style. Fits about 480 x 640 px and scrolls when
+longer. Both JSON files go into the spec's `datas` and the ZIP (they live in `breakdown_tool/assets/`, already added by 4.9).
+Test: the section builds offscreen; version label equals `__version__`; notes come from the JSON (newest first); the
+developer name comes from the JSON; no QNetwork import anywhere.
+Dickson row 2.5: open Settings -> About. Expect the icon, the version, the v0.5 notes on top, your card; click Instagram
+and the email: they open in your browser and mail app.
+
+### 4.11 Drag to reorder assets (added by the Desk, 11 Dec 2026 21:11 IST; Dickson: "Haave a option to move the assets order in the assets pannel (Click and drag)"; pop-ups: "Video order too", "Remember per shot", "Lane B adds it in v0.5", "Always the list order")
+Lane B, after 4.10.
+- Assets panel: click and drag an asset row to a new place. A small "Reset to name order" action restores name order.
+- **The list order is the reveal order in the video, always** (preview and export). The random shuffle of assets
+  (`templates.py`, `rng.shuffle(assets)`) goes. A shot never dragged uses name order (`list_media`'s sort).
+  This changes reveal order from v0.4 on purpose (Dickson's word). Keep every other seeded choice (template, wipes,
+  frames) the same for a given seed: still draw from `rng` as before (e.g. shuffle a throwaway copy), so only the
+  order moves.
+- Saved per shot in that shot's `project.json` (file names, not paths). New files in the assets folder go at the end
+  in name order; files that are gone are dropped from the saved order.
+- Tests: drag order = `plan.summary()` asset order; reopening the shot keeps it; reset = name order; same seed gives
+  the same template and wipe choices as v0.4. `tests/test_clean_equals_v03.py` (and any test that pins v0.4's
+  shuffled order) is updated to the list order, **only for asset order**, with a note citing this item; say in the
+  report exactly which expected values changed.
+Dickson row 2.6: in a shot with 3 or more assets, drag the last asset to the top, press QUICK PREVIEW. Expect it to be
+revealed first. Close and reopen the shot: the order is kept. "Reset to name order" puts it back.
+
 ## 5. Tests
 
 1. **Same picture.** For templates A-G and presets Clean / Clear change / Showcase, seed 7, 720p test shot: drawn frames
@@ -173,6 +214,9 @@ Checkpoint 2:
 2.2 Run `speed_test.bat` again. Expect `Speed:` to name the same GPU and `Same picture: yes`.
 2.3 If it says a GPU was found: run `speed_test.bat h264` (makes an H.264 test comp). Expect `New way` (GPU) clearly
     under `Old way` (CPU), and `Same picture: yes (within tolerance)`. Send the four lines to the Desk.
+2.4 After `run_windows.bat`: desktop shortcut, title bar and taskbar show the amber split-frame icon (item 4.9).
+2.5 Settings -> About: icon, version, v0.5 notes on top, your card; Instagram and email open outside the app (item 4.10).
+2.6 Assets panel: drag the last asset to the top, QUICK PREVIEW: it is revealed first; reopen keeps the order; reset restores name order (item 4.11).
 
 ## 7. Two lanes
 

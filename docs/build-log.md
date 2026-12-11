@@ -28,3 +28,5 @@ One dated line per session, newest last: date — which chat (and card) — what
 - 11 Dec 2026 20:15 IST — Build v0.5 B (Lane B, checkpoint 2, first part): `encoder_args(ref, fast, threads)` pushed first; new `accel.py` (probe, GPU/prores_aw choice, hw-decode gate, CPU fallback helper, VFX_ACCEL test seam); Fine-tune Speed block; 3 settings keys; `tests/test_accel.py` (14). Merge of A and wiring into FrameWriter/render.py waiting: origin/build-v0.5-a did not exist.
 - 11 Dec 2026 — Desk (3rd): Dickson tested v0.4 on Windows (all rows ticked); v0.4 merged into main.
 - 11 Dec 2026 — Build v0.5 A (Lane A): checkpoint 1 (CPU speed) built on `build-v0.5-a`: strip drawing, chunks in parallel, writer/reader threads, hash while drawing, small preview decode, prores_aw, speed_test.bat; same picture 21/21, pytest 150/2, window 89, cp3 149; 1080p ProRes 25.3 -> 9.8 s, H.264 and previews miss targets (see card Report).
+- 11 Dec 2026 — Desk (3rd): v0.5 A CP1 reported, rulings sent; app icon assets added; Desk renewed (4th).
+- 11 Dec 2026 — Desk (4th): took over; tidy pass, 3rd Desk archived, v0.5 lanes A and B now report to the 4th Desk.
