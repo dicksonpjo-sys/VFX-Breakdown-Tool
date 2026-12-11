@@ -262,3 +262,7 @@ At the start of any session where Dickson asks what's next:
 - 11 Dec 2026 14:33 IST: two Desk chats existed by accident; Dickson chooses which continues (see the board).
 - 11 Dec 2026 14:44 IST: a separate **compressed preview file** is allowed (Dickson: "Separate preview file"). It may re-encode the
   comp; the real export still joins the comp with `-c copy` and hash-verifies it. Wipe-direction naming fix folded into v0.4.
+- 11 Dec 2026 19:59 IST: **test builds = a small tool-only ZIP** (code, fonts, start files; no FFmpeg, no wheels) to unzip over Dickson's
+  existing install, plus a separate support-files ZIP only when FFmpeg or the libraries change; **the shipped release
+  = one complete ZIP** (Dickson: "currently give me only the build, when we export a shippable file give me everything in
+  single zip").
