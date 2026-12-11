@@ -252,3 +252,11 @@ At the start of any session where Dickson asks what's next:
 4. Anything waiting on Dickson → on the board, most blocking first.
 5. A chat waiting on Dickson (a pop-up open, or asking to begin) → tell Dickson which and what.
 6. Rewrite `board.md` (new notes on top, each with its time). Say the one next step.
+
+
+## Rules changed by Dickson
+
+- 10 Dec 2026 (recorded by the second Desk in `docs/plan-v0.4.md`): a label bar with shot name and stage is allowed
+  "as an option", off by default, on the breakdown part only. This relaxes the brief's "no text or captions"
+  rule for that one option; the final comp stays untouched.
+- 11 Dec 2026 14:33 IST: two Desk chats existed by accident; Dickson chooses which continues (see the board).

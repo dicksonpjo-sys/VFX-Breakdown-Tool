@@ -4,13 +4,15 @@ Started 11 Dec 2026. Once Dickson approves the release list, it changes only wit
 
 ## Shipped
 
-- Nothing merged to main yet. Release 1 (Phase 1) is built and pushed on branch `claude/great-babbage-49sell`, awaiting Dickson's test and the merge.
+- Nothing merged to main yet. v0.1 (Phase 1) and v0.3 are built and pushed on branch `claude/great-babbage-49sell`, awaiting Dickson's and the artist's tests and the merge.
 
 ## Where we are
 
-- [x] Release 1 — Phase 1, built (10 Dec 2026), on Dickson's PC, first test in progress
-- [ ] Release 2 — Phase 2: random variations, grading wipes, Re-roll, template lock
-- [ ] Release 3 — Phase 3: smart asset placement and frame selection, full-frame fallback
+- [x] v0.1 — Phase 1, built 10 Dec 2026, on Dickson's PC
+- [x] v0.3 — interface redesign, options window before each render, offline wheels, handover ZIP; built and Desk-checked 10 Dec 2026; not merged
+- [ ] v0.4 — breakdown choices before each shot (teaser, finale, pacing presets, skip tiny, grading wipe, slide/scale, difference flash, label bar); planned, card ready
+- [ ] v0.5 — parked ideas from the research (dissolve, end hold and loop, asset order, motion-aware freeze, picture-in-picture, card stack)
+- [ ] Phase 3 — smart asset placement and frame selection, full-frame fallback
 
 ## How a release works
 
@@ -35,7 +37,16 @@ Sizes are token cost for the Build chat: small, medium, large. No calendar dates
 - Windows launcher (`run_windows.bat`) and exe recipe (`build_exe.bat`).
 - **Done when:** Dickson drops his plate, assets and comp, presses GENERATE, sees "Final comp untouched, verified", and the video shows plate, visible wipes, morph, comp.
 
-### Release 2 — Phase 2, variety and control   · size: medium
+### v0.3 — interface and handover   · size: large (built)
+- Card: `docs/tasks/build-v0.3.md`. Approved design: https://claude.ai/artifact/78FpVNAAFhRiGoSGAZLKuR
+- **Done when:** the artist installs from the ZIP on a fresh Windows PC and renders a shot; Dickson sees the new window and a verified breakdown.
+
+### v0.4 — breakdown choices before each shot   · size: large
+- Card: `docs/tasks/build-v0.4.md`. Plan: `docs/plan-v0.4.md`. Design: https://claude.ai/artifact/WKSidgZbgLNSW8yTXWksMx
+- All new choices off by default; with defaults the plan is identical to v0.3.
+- **Done when:** the card's section 6 tests pass and Dickson's rows (to be written by the Desk from the card) pass on his computer.
+
+### Phase 2 of the brief (now folded into v0.4 and later)   · size: medium
 - Re-roll button (new random look, same files) and template lock in the window, as on artboard 2 of the design.
 - Zoom in or out during a wipe; speed variation; simple outline reveal.
 - Grading wipes toward the comp: grain, noise, chromatic aberration, matched from the comp.
